@@ -100,25 +100,27 @@ return {
 	-- {area:16638} Valanaar · {area:16626} Gustberry Lowlands · {area:16629} Shrine of Akir · {faction:2779} High Order · {area:16624} Shen'dar Village · {quest:92701} To Valanaar
 	["Optional: {area:16638}, the {area:16626} and the {area:16629}, about 1,150 {faction:2779} reputation in 35 minutes. Continues from {area:16624}'s {quest:92701} (92701). Skip this step to skip the hub."] = "",
 
-	-- Step 13: The Missing Scholar and Catching Wind
-	-- {quest:92727} The Missing Scholar · {quest:92840} Catching Wind
-	["{quest:92727} and {quest:92840}"] = "",
+	-- Step 13: The Missing Scholar
 	-- {area:16638} Valanaar · {object:581822} Bloodstained Satchel
-	-- plural, as words: Windstone Formations = {object:697118} Windstone Formation
-	["Follow the path west of {area:16638} to the {object:581822}, then north-west to Fillion's camp and the Windstone Formations."] = "",
+	["Follow the path west of {area:16638} to the {object:581822}, then north-west to Fillion's camp."] = "",
 	-- {npc:253002} Fillion Flamebreeze · {area:16638} Valanaar
 	["{npc:253002}, back in {area:16638}"] = "",
+
+	-- Step 14: Catching Wind
+	-- {npc:252475} Elaadrin Evengale · {area:16638} Valanaar
+	-- plural, as words: Windstone Formations = {object:697118} Windstone Formation
+	["Report back to {npc:252475} in {area:16638}, then click the Windstone Formations north-west of town."] = "",
 	-- plural, as words: Windstone Formations = {object:697118} Windstone Formation
 	["Windstone Formations"] = "",
 
-	-- Step 14: Eastern Watchtower and the Turncoat
+	-- Step 15: Eastern Watchtower and the Turncoat
 	["Eastern Watchtower and the Turncoat"] = "",
 	-- {npc:252378} Yorana Windyreed · {area:16638} Valanaar · {npc:273017} Fendaal Windstone
 	["{npc:252378} holds the watchtower north of {area:16638}; the Al'Aketh camp sits just west of it. The dead cultist lies in the secluded house north-west of {area:16638}, just past {npc:273017}."] = "",
 	["Windstone Charms"] = "",
 	["Search the dead cultist"] = "Reviste o sectário morto",
 
-	-- Step 15: Desperate Times and the Shrine of Akir
+	-- Step 16: Desperate Times and the Shrine of Akir
 	-- {quest:92640} Desperate Times · {area:16629} Shrine of Akir
 	["{quest:92640} and the {area:16629}"] = "",
 	-- {quest:92640} Desperate Times · {npc:252475} Elaadrin Evengale · {npc:251968} Ayessa Dawnsinger · {area:16631} Shadowgale Forest · {quest:92741} Unwelcome Visitors · {area:16629} Shrine of Akir · {area:16630} Rohashi Spires
@@ -131,31 +133,31 @@ return {
 	-- {npc:252475} Elaadrin Evengale · {area:16638} Valanaar
 	["{npc:252475}, back in {area:16638}"] = "",
 
-	-- Step 16: A Donation of Silk
+	-- Step 17: A Donation of Silk
 	-- {npc:276170} Belanaa Windveil · {area:279} Dalaran · {area:16638} Valanaar · {zone:2521} Zephras Isle · {item:4306} Silk Cloth · {area:94} Raven Hill
 	["Return to {npc:276170} outside {area:279} (take the skycutter from the dock south of {area:16638} if you are on {zone:2521}). {item:4306} drops from humanoids level 23 to 40: Syndicate in Alterac and Arathi, Defias at {area:94}, Stranglethorn's trolls."] = "",
 
-	-- Step 17: A Donation of Mageweave
+	-- Step 18: A Donation of Mageweave
 	-- {item:4338} Mageweave Cloth · {zone:1446} Tanaris · {zone:1444} Feralas · {zone:1418} Badlands
 	["{item:4338} drops from humanoids level 35 to 50: Dunemaul ogres in {zone:1446}, Hatecrest naga in {zone:1444}, Shadowforge dwarves in the {zone:1418}."] = "",
 
-	-- Step 18: A Donation of Runecloth
+	-- Step 19: A Donation of Runecloth
 	-- {item:14047} Runecloth · {zone:1448} Felwood · {zone:1452} Winterspring · {quest:99195} Additional Runecloth
 	["{item:14047} drops from humanoids level 50 and up: Scourge cultists and Scarlet Crusade in the Plaguelands, Deadwood furbolgs in {zone:1448}, Winterfall furbolgs in {zone:1452}. Keep any {item:14047} past the first 60 for {quest:99195}."] = "",
 
-	-- Step 19: Additional Runecloth to Honored
+	-- Step 20: Additional Runecloth to Honored
 	-- {quest:99195} Additional Runecloth
 	["{quest:99195} to Honored"] = "",
 	-- {quest:99195} Additional Runecloth · {item:14047} Runecloth · {zone:2521} Zephras Isle
 	["{quest:99195}: 50 reputation for 20 {item:14047}, as often as you like. Alliance Skyborne start at Friendly 100 of 6,000, so after the four first donations (600) Honored is 5,300 away: 106 turn-ins, 2,120 {item:14047} (minus your {zone:2521} quests). Human, Dwarf, Night Elf and Gnome characters start at Neutral 0: after the four donations Friendly is 2,400 away (48 turn-ins, 960 {item:14047}) and Honored is 8,400 away (168 turn-ins, 3,360 {item:14047}); doing the optional {zone:2521} hubs above takes about 50 turn-ins (1,000 {item:14047}) off. Hand in all your {item:14047} at once."] = "",
 
-	-- Step 20: Additional Runecloth to Revered
+	-- Step 21: Additional Runecloth to Revered
 	-- {quest:99195} Additional Runecloth
 	["{quest:99195} to Revered"] = "",
 	-- {item:14047} Runecloth
 	["Honored to Revered is 12,000 reputation: 240 turn-ins, 4,800 {item:14047}."] = "",
 
-	-- Step 21: Additional Runecloth to Exalted
+	-- Step 22: Additional Runecloth to Exalted
 	-- {quest:99195} Additional Runecloth
 	["{quest:99195} to Exalted"] = "",
 	-- {item:14047} Runecloth · {npc:265756} Genn Fairweather · {area:17684} Fairweather Stables · {area:16638} Valanaar · {zone:2521} Zephras Isle

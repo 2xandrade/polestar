@@ -212,10 +212,10 @@ step Valanaar and the High Order chain
   accept 92727                        -- Dondallion Whisperwind: The Missing Scholar, +100
   accept 92741                        -- Iaadaria Bitterwind: Unwelcome Visitors, +50
 
-step The Missing Scholar and Catching Wind
+step The Missing Scholar
   when done ho-valanaar
   zone Zephras Isle
-  tip Follow the path west of Valanaar to the Bloodstained Satchel, then north-west to Fillion's camp and the Windstone Formations.
+  tip Follow the path west of Valanaar to the Bloodstained Satchel, then north-west to Fillion's camp.
   turnin 92727                        -- Bloodstained Satchel
   accept 92849                        -- The Missing Scholar, +100
   talk 253002 quest 92849.1
@@ -224,6 +224,11 @@ step The Missing Scholar and Catching Wind
   accept 92850                        -- The Missing Scholar, +100
   collect 257107 quest 92850.1        -- Shriekling Matriarch's Head
   turnin 92850                        -- Fillion Flamebreeze, back in Valanaar
+
+step Catching Wind
+  when done ho-valanaar
+  zone Zephras Isle
+  tip Report back to Elaadrin Evengale in Valanaar, then click the Windstone Formations north-west of town.
   accept 99260                        -- Fillion's Mission, +10
   turnin 99260                        -- Elaadrin Evengale
   accept 92840                        -- Catching Wind, +100
