@@ -14752,7 +14752,7 @@ do
 		Polestar.RegisterGuide({
 			id = "forever/alliance/50-60/03-winterspring",
 			pack = "guides",
-			title = "{zone:1449}, {zone:1448}, {zone:1447} & {zone:1452}",
+			title = "{zone:1452}, {zone:1448}, {zone:1449} & {zone:1447}",
 			faction = "Alliance",
 			minLevel = 51,
 			maxLevel = 54,
