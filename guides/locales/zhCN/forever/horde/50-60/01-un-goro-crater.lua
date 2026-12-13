@@ -144,13 +144,13 @@ return {
 
 	-- Step 25: A-Me 01
 	-- {npc:9623} A-Me 01 · {item:10561} Mithril Casing · {npc:9618} Karna Remtravel · {area:541} Marshal's Refuge
-	["{npc:9623} takes your {item:10561}, then asks you to see her back to {npc:9618} at {area:541}."] = "",
+	["{npc:9623} takes your {item:10561}, then asks you to see her back to {npc:9618} at {area:541}."] = "{npc:9623}收下你的{item:10561}后，会请你护送她回{area:541}找{npc:9618}。",
 
 	-- Step 26: Escort A-Me 01
 	-- {npc:9623} A-Me 01
-	["Escort {npc:9623}"] = "",
+	["Escort {npc:9623}"] = "护送{npc:9623}",
 	-- {npc:9623} A-Me 01 · {area:541} Marshal's Refuge
-	["Stay with {npc:9623} on the walk down to {area:541}: the plateau's gorillas and the crater's beasts go for her on the way."] = "",
+	["Stay with {npc:9623} on the walk down to {area:541}: the plateau's gorillas and the crater's beasts go for her on the way."] = "护送{npc:9623}下山去{area:541}时要紧跟着她。高原上的猩猩和环形山里的野兽沿途都会攻击她。",
 
 	-- Step 27: Un'Goro Crater: Un'Goro Soil
 	-- {quest:3761} Un'Goro Soil · {area:537} Fire Plume Ridge
