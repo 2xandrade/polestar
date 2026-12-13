@@ -620,7 +620,7 @@ local PAINT = {
 		local box = frame.psSkin and frame.psSkin.box
 		if box then
 			if frame.psOnWorld then
-				kit.fill(box):SetVertexColor(0.03, 0.04, 0.06, 0.25)
+				kit.fill(box):SetVertexColor(0.03, 0.04, 0.06, 0.60)
 				kit.border(box, 0.88, 0.72, 0.34, 0.74)
 			else
 				kit.fill(box):SetVertexColor(0.042, 0.050, 0.068, 0.92)

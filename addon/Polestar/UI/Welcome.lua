@@ -1245,6 +1245,8 @@ local function lookCard(p, style)
 	c.Look:SetPoint("TOPLEFT", c, "TOPLEFT", 5, -5)
 	c.Look:SetPoint("TOPRIGHT", c, "TOPRIGHT", -5, -5)
 	c.Look:SetHeight(PREVIEW_H)
+	c.Look:EnableMouse(false)
+	c.Look:EnableMouseWheel(false)
 	c.Ground = solid(c.Look, "BACKGROUND", 0)
 	c.Ground:SetAllPoints(c.Look)
 	c.Marks, c.Shadows = {}, {}
@@ -2435,9 +2437,9 @@ PAGES[#PAGES + 1] = {
 -- What the window and the gamepad need of the look page.
 local loadLooks, previewLook, paintLookRow
 do
-	-- The looks (ui.skin): Theme.SkinChoices, the built-ins and then the skin
-	-- addons (which it loads), as picture cards in two groups (Built in, then
-	-- the concept looks the skin addons bring), six to a row: each the look's
+	-- The looks (ui.skin): Theme.SkinChoices, showing all curated Polestar
+	-- looks and Game looks (plus built-ins when Polestar_Skins is absent, and
+	-- any non-curated starting look pinned for this session), six to a row: each the look's
 	-- own guide window in miniature, drawn by the settings' skin picker
 	-- (Theme.DrawSkinCard, Polestar_Options, as the Theme page draws its
 	-- cards), its name under it; the one in use in the accent outline with an
@@ -2446,13 +2448,13 @@ do
 	-- guide window with a step, the arrow and a button, in the scheme in use),
 	-- its name and what it is beside it. Without that addon the window itself
 	-- shows the look once picked. None of it loads before the page first
-	-- shows: the grid keeps room for three rows, so the window's height does
+	-- shows: the grid keeps room for two rows, so the window's height does
 	-- not wait for it. A click puts the look on, and every Polestar window,
 	-- this one with it, wears it at once; right-click (or the gamepad's Y)
-	-- puts the house look back.
+	-- puts the default look back.
 	local PREVIEW_W, PREVIEW_ART_H = 256, 144
 	local SIDE_X = PREVIEW_W + 20
-	local LOOK_COLS, LOOK_GAP, LOOK_THUMB_H, LOOK_NAME_H, LOOK_RESERVE = 6, 8, 40, 20, 1
+	local LOOK_COLS, LOOK_GAP, LOOK_THUMB_H, LOOK_NAME_H, LOOK_RESERVE = 6, 8, 40, 20, 2
 	local LOOK_W = floor((CW - LOOK_GAP * (LOOK_COLS - 1)) / LOOK_COLS)
 	local LOOK_H = 4 + LOOK_THUMB_H + LOOK_NAME_H
 
@@ -2479,6 +2481,12 @@ do
 	-- The look in use (a saved look whose addon is gone draws the house look).
 	local function lookInUse()
 		return Theme.SkinId and Theme.SkinId() or Theme.SkinKey()
+	end
+
+	-- The Install wizard's curated grid: all Polestar looks and Game looks
+	-- (plus built-in skins when Polestar_Skins is not loaded).
+	local function isCuratedLook(ch)
+		return ch.group == "polestar" or ch.group == "game" or not ch.addon
 	end
 
 	-- Draws look `id` in the preview, with its name and line under it (once:
@@ -2551,6 +2559,8 @@ do
 		r.Art = CreateFrame("Frame", nil, r)
 		r.Art:SetPoint("TOPLEFT", r, "TOPLEFT", 4, -4)
 		r.Art:SetSize(LOOK_W - 8, LOOK_THUMB_H)
+		r.Art:EnableMouse(false)
+		r.Art:EnableMouseWheel(false)
 		if r.Art.SetClipsChildren then r.Art:SetClipsChildren(true) end
 		r.Name = W.Text(r, "small", "textDim")
 		r.Name:SetPoint("TOPLEFT", r.Art, "BOTTOMLEFT", 2, 0)
@@ -2614,11 +2624,11 @@ do
 			p.PreviewHint = para(p, "note", "textMuted", CW - SIDE_X, 3)
 			p.PreviewHint:SetText(L["Point at a look to see it here; click it to wear it."])
 			p.BuiltTitle = W.Text(p, "caption", "textMuted")
-			p.BuiltTitle:SetText(L["Built in"])
-			-- The concept looks the skin addons bring stay in Settings, Theme
-			-- (the one in use shows with the built-ins).
+			p.BuiltTitle:SetText(L["Looks"])
+			-- Class looks and third-party skins stay in Settings, Theme (a
+			-- non-curated look already in use is pinned for this session).
 			p.MoreLooks = para(p, "note", "textMuted", CW, 2)
-			p.MoreLooks:SetText(L["More concept looks are in Settings, Theme."])
+			p.MoreLooks:SetText(L["Class looks and more options are in Settings, Theme."])
 			buildSchemes(p)
 			F.Glyphs = optionGroup(p, { title = L["Button names"],
 				note = L["The names and shapes Polestar shows for your gamepad's buttons. Automatic reads them off the gamepad."],
@@ -2635,7 +2645,7 @@ do
 			-- brings (Theme.LayoutPresets; it loads when picked). Shown only
 			-- with one installed.
 			F.LayoutPick = optionGroup(p, { title = L["Guide window layout"],
-				note = L["How the guide window lays out the step. More in Settings, Guide window, Presets."],
+				note = L["How the guide window lays out the step. More in Settings, Guide window, Layout."],
 				get = function() return Theme.LayoutId and Theme.LayoutId() or "" end,
 				set = function(v)
 					if not Theme.SetLayout then return end
@@ -2660,6 +2670,7 @@ do
 		layout = function(P)
 			local heroH = layoutCompactHero(P.Hero)
 			local p = P.Body
+			local choices = looksLoaded and Theme.SkinChoices() or {}
 			place(p.Preview, 0, 0)
 			p.PreviewName:SetWidth(CW - SIDE_X)
 			if looksLoaded then previewLook(p, lookInUse()) end
@@ -2676,14 +2687,28 @@ do
 			place(p.PreviewHint, SIDE_X, sy)
 			sy = house and laySchemes(p, SIDE_X, sy, CW - SIDE_X, true, 3) or laySchemes(p, SIDE_X, sy, CW - SIDE_X, false, 3) + p.PreviewHint:GetStringHeight()
 			local y = max(PREVIEW_ART_H, sy) + 16
-			-- The cards, once the page has shown (the looks load then): the
-			-- built-ins (and a concept look in use), then a line on the others.
-			local choices = looksLoaded and Theme.SkinChoices() or {}
-			local list, more = {}, false
+			-- The cards, once the page has shown (the looks load then): all
+			-- Polestar and Game looks (and any non-curated starting look pinned
+			-- for this session), then a line on the others.
 			local using = lookInUse()
+			local curChoice
 			for _, ch in ipairs(choices) do
-				if not ch.addon or ch.value == using then list[#list + 1] = ch else more = true end
+				if ch.value == using then curChoice = ch break end
 			end
+			if curChoice and not isCuratedLook(curChoice) then
+				p.psPinnedLook = using
+			end
+			local list, pinned, more = {}, nil, false
+			for _, ch in ipairs(choices) do
+				if isCuratedLook(ch) then
+					list[#list + 1] = ch
+				elseif ch.value == p.psPinnedLook then
+					pinned = ch
+				else
+					more = true
+				end
+			end
+			if pinned then list[#list + 1] = pinned end
 			local top = y
 			p.BuiltTitle:SetShown(#list > 0)
 			if #list > 0 then
@@ -2702,6 +2727,7 @@ do
 						-- fit: the whole window shrunk to the thumbnail, not the
 						-- Theme page's crop at a legible scale.
 						pcall(Theme.DrawSkinCard, r.Art, ch.value, nil, true)
+						if W.DisableMouseTree then W.DisableMouseTree(r.Art) end
 					end
 					r:Show()
 					paintLookRow(r)
@@ -2710,7 +2736,7 @@ do
 			end
 			for k = #list + 1, #F.Skins do F.Skins[k]:Hide() end
 			-- Room for the grid before the looks load, so the height does not wait for them.
-			y = max(y, top + LOOK_RESERVE * (LOOK_H + LOOK_GAP) + 18 + 8)
+			y = max(y, top + 18 + LOOK_RESERVE * (LOOK_H + LOOK_GAP) - LOOK_GAP + 8)
 			p.MoreLooks:SetShown(more)
 			if more then
 				place(p.MoreLooks, 0, y)
@@ -3152,6 +3178,7 @@ local function build()
 		ns.CharState().welcomeSeen = SEEN
 		ns.DB().welcomeSeen = SEEN
 		pending = nil
+		if F.LookPage then F.LookPage.psPinnedLook = nil end
 		ns.Fire("WELCOME_CLOSED")
 	end)
 	ns.CloseOnEscape("PolestarWelcome")
