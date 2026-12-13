@@ -277,6 +277,10 @@ local function buildCard(parent, spec, onPick)
 		local want = button == "RightButton" and "full" or self.psValue
 		onPick(want)
 	end))
+	if W.DisableMouseTree then
+		W.DisableMouseTree(c.Stage)
+		W.DisableMouseTree(c.Chip)
+	end
 	return c
 end
 
