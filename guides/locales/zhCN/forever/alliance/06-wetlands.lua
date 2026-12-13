@@ -660,7 +660,7 @@ return {
 	-- {npc:2784} King Magni Bronzebeard · {object:171709} High Seat
 	["{npc:2784} holds court in the {object:171709}."] = "{npc:2784}在{object:171709}理政。",
 	-- {npc:2784} King Magni Bronzebeard · {npc:2790} Grand Mason Marblesten · {zone:1455} Ironforge
-	["{npc:2784}: for {npc:2790}, next door in {zone:1455}"] = "在{zone:1455}找{npc:2784}接取，交给隔壁的{npc:2790}",
+	["{npc:2784}: for {npc:2790}, next door in {zone:1455}"] = "在{zone:1455}向{npc:2784}接任务，交给隔壁的{npc:2790}",
 
 	-- Step 124: Grand Mason Marblesten
 	-- {npc:2790} Grand Mason Marblesten · {object:32362} Mystic Ward · {item:4521} Alterac Granite · {area:271} Southshore · {zone:1417} Arathi Highlands
