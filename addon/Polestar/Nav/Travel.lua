@@ -1360,9 +1360,11 @@ local function planBody(p, S)
 			-- The start is measured inside a chain too: its measured walk to the target is offered beside the chain.
 			-- On a zone-covered continent, only vertices Dijkstra can walk into the target from (same/open zone or
 			-- target's mapZone, plus the player v=1) can ever read tw[v]; skip closed-border zones so Walk.Measure
-			-- never searches across impassable mountain ranges for places the planner cannot use.
+			-- never searches across impassable mountain ranges for places the planner cannot use. Keep same/open-zone
+			-- places even when sealed(2) so Walk.Measure still runs for an inside start (#3449) while leg
+			-- reconstruction keeps the target's chain links straight.
 			if v ~= 2 and vc[v] == tg.c and (not sealed(v) or v == 1) and not learnV[v] and not passV[v] and not Travel.places[vzone[v]]
-				and (v == 1 or not covered[tg.c] or (not sealed(2) and zonesWalk(vzone[v], vzone[2])) or (mapZone ~= nil and vzone[v] == mapZone)) then
+				and (v == 1 or not covered[tg.c] or zonesWalk(vzone[v], vzone[2]) or (mapZone ~= nil and vzone[v] == mapZone)) then
 				-- Keep the player's floor and each authored landing/waypoint floor in
 				-- both the measurement request and the lookup. XY can name two decks.
 				local ref = dockEnd[v] or vref[v]
