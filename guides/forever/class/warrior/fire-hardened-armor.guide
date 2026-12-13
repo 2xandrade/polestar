@@ -90,6 +90,7 @@ step Yorus Barleybrew
 
 step The Rethban Gauntlet
   tip You have one hour, and Yorus's Barleybrew Scalder leaves you drunk for 8-10 minutes. Run north-west into the Rethban Caverns, keeping close to the cliff wall to miss most gnoll packs, and go in as far as the first fork; then come back to Yorus (from the ridge you can jump down into Lakeshire). Dying and releasing your spirit fails the quest: abandon it and Yorus gives it again.
+  goto 15.0,27.3 map 1433 "The Rethban Caverns" live
   complete 1699 @14.2,25.3 map 1433 live      -- Enter the Rethban Caverns and come back; below ground, at the first fork
   turnin 1699
   accept 1702

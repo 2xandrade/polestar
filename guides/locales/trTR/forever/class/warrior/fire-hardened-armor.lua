@@ -30,7 +30,8 @@ return {
 	-- {npc:6166} Yorus Barleybrew · {spell:8553} Barleybrew Scalder · {area:98} Rethban Caverns · {area:69} Lakeshire
 	["You have one hour, and {npc:6166}'s {spell:8553} leaves you drunk for 8-10 minutes. Run north-west into the {area:98}, keeping close to the cliff wall to miss most gnoll packs, and go in as far as the first fork; then come back to {npc:6166} (from the ridge you can jump down into {area:69}). Dying and releasing your spirit fails the quest: abandon it and {npc:6166} gives it again."] = "Bir saatin var ve {npc:6166}'nun {spell:8553} içkisi seni 8-10 dakika sarhoş bırakır. Gnoll gruplarının çoğundan kaçmak için uçurum duvarına yakın kalarak kuzeybatıya, {area:98} mağaralarına koş ve ilk ayrıma kadar içeri gir; sonra {npc:6166}'ya dön (sırttan aşağı, {area:69}'a atlayabilirsin). Ölüp ruhunu serbest bırakırsan görev başarısız olur: görevi iptal et, {npc:6166} onu yeniden verir.",
 	-- {area:98} Rethban Caverns
-	["The {area:98}"] = "{area:98}",
+	-- was: ["The {area:98}"] = "{area:98}"
+	["The {area:98}"] = "",
 	-- {area:98} Rethban Caverns
 	["Enter the {area:98} and come back; below ground, at the first fork"] = "{area:98} mağaralarına gir ve geri dön; yerin altında, ilk ayrımda",
 
@@ -106,4 +107,7 @@ return {
 	["The {quest:1708} grows on the sea floor just south of {area:150}, by the murloc huts and a wrecked boat: eight there and two south-east of the harbor, each back in 3 minutes, so you will wait for respawns to reach 20. The murlocs can net you underwater: watch your breath, and a {item:5996} removes the risk."] = "{quest:1708}, {area:150}'ın hemen güneyinde, murloc kulübelerinin ve batık bir teknenin yanında deniz tabanında yetişir: orada sekiz, limanın güneydoğusunda iki tane var, her biri 3 dakikada geri gelir, bu yüzden 20'ye ulaşmak için yeniden doğmalarını bekleyeceksin. Murloc'lar su altında sana ağ atabilir: nefesine dikkat et, bir {item:5996} bu riski ortadan kaldırır.",
 	-- {item:6848} Searing Coral · {quest:1708} Iron Coral
 	["{item:6848}, from {quest:1708}"] = "{item:6848}, {quest:1708}'dan",
+
+	-- No longer in the guide (its English changed or it went away): reuse or delete.
+	-- ["The {area:98}"] = "{area:98}",
 }

@@ -142,7 +142,7 @@ test('P0-7 & P1-8: Druid Bear Form removes redundant complete 6001/6002 and fixe
 	assert.ok(hasWhen(g.steps[allianceDeparture], (w) => w.k === 'zone' && !w.neg && w.name === 'Zephras Isle'), 'Skycutter to Dalaran requires zone "Zephras Isle"');
 });
 
-test('P1-4 & P1-6: All 9 Dungeon Set 2 guides start at level 58, stay monotonic (58->59->60), and mark group summon uses + consumed 22046 optional', () => {
+test('P1-4 & P1-6: All 9 Dungeon Set 2 guides hold at level 59 for 84147, stay monotonic (59->60), and mark group summon uses + consumed 22046 optional', () => {
 	const classes = ['druid', 'hunter', 'mage', 'paladin', 'priest', 'rogue', 'shaman', 'warlock', 'warrior'];
 	const optionalUses = new Set([22115, 21986, 22049, 22050, 22051, 22052, 22056, 22048]);
 	for (const cls of classes) {
@@ -150,7 +150,7 @@ test('P1-4 & P1-6: All 9 Dungeon Set 2 guides start at level 58, stay monotonic 
 		const g = loadGuide(rel);
 		const allLevels = g.steps.flatMap((s) => stepLevels(s).map((lvl) => ({ title: s.title, lvl })));
 		assert.ok(allLevels.length >= 30, `${rel}: has level holds`);
-		assert.equal(allLevels[0].lvl, 58, `${rel}: first level hold is 58`);
+		assert.equal(allLevels[0].lvl, 59, `${rel}: first level hold is 59`);
 
 		let maxLevel = 0;
 		for (const { title, lvl } of allLevels) {
@@ -255,7 +255,7 @@ test('Batch D (#6233): Rogue level-50 Zul\'Farrak class guide routes 80526->8041
 	const g = loadGuide('forever/class/rogue/the-talisman-of-kazdor.guide');
 	assert.equal(g.header.category, 'Class');
 	assert.deepEqual(g.header.classes, ['ROGUE']);
-	assert.deepEqual(g.header.levels, { min: 50, max: 50 });
+	assert.deepEqual(g.header.levels, { min: 49, max: 50 });
 	assert.ok(g.header.reward.some((r) => r.item === 219343), 'rewards Filcher\'s Cowl (219343)');
 
 	const order = [];

@@ -30,7 +30,8 @@ return {
 	-- {npc:6166} Yorus Barleybrew · {spell:8553} Barleybrew Scalder · {area:98} Rethban Caverns · {area:69} Lakeshire
 	["You have one hour, and {npc:6166}'s {spell:8553} leaves you drunk for 8-10 minutes. Run north-west into the {area:98}, keeping close to the cliff wall to miss most gnoll packs, and go in as far as the first fork; then come back to {npc:6166} (from the ridge you can jump down into {area:69}). Dying and releasing your spirit fails the quest: abandon it and {npc:6166} gives it again."] = "1시간이 주어지며 {npc:6166}의 {spell:8553}은 8~10분간 취하게 합니다. {area:98} 북서쪽으로 달려 절벽 벽 가까이 유지해 그놀 무리를 대부분 피하고 첫 갈림길까지 간 뒤 {npc:6166}에게 돌아오세요(능선에서 {area:69}로 뛰어내릴 수 있습니다). 죽어서 영혼을 풀면 퀘스트가 실패하니 포기하고 {npc:6166}에게 다시 받으세요.",
 	-- {area:98} Rethban Caverns
-	["The {area:98}"] = "{area:98}",
+	-- was: ["The {area:98}"] = "{area:98}"
+	["The {area:98}"] = "",
 	-- {area:98} Rethban Caverns
 	["Enter the {area:98} and come back; below ground, at the first fork"] = "{area:98}에 들어갔다가 돌아오기. 지하의 첫 번째 갈림길",
 
@@ -116,6 +117,7 @@ return {
 	-- ["The Nightbane worgen of {zone:1431} (Dark Runners, Vile Fangs, Shadow Weavers, Worgen and Tainted Ones, level 26-31) south and west of {area:42} drop the {quest:1705} four kills in five. The Tainted Ones poison and howl; Vile Fangs cause {spell:3427}."] = "{area:42} 남쪽과 서쪽에 있는 {zone:1431}의 파멸의어둠일족 늑대인간(암흑길잡이, 송곳니투사, 흑마술사, 늑대인간, 타락전사, 26-31레벨)은 다섯 마리 중 네 마리꼴로 {quest:1705}을(를) 떨어뜨립니다. 타락전사는 독을 쓰고 울부짖으며, 송곳니투사는 {spell:3427}을(를) 겁니다.",
 	-- ["The Nightbane worgen of {zone:1431} drop the {quest:1705}. {npc:6170} walks in the far south-east of {zone:1431} and carries the {item:6845}."] = "{zone:1431}의 파멸의어둠일족 늑대인간이 {quest:1705}을(를) 떨어뜨립니다. {npc:6170}은(는) {zone:1431} 남동쪽 끝을 돌아다니며 {item:6845}을(를) 가지고 있습니다.",
 	-- ["The chimaeras live south-west of {area:460} in the {area:465}; the guide waits for level 26 first. You need 12 Charred Horns from the Fledgling (level 25-27) and Young Chimaeras (23-25), four kills in five, and the {item:6840} from the {npc:6167} (28, the big one), also four in five. Only three Fledglings, two Young and one Matriarch live there, each back in 5 minutes, so expect to wait. Fledglings and the Matriarch spit {spell:3396}, the Young cast {spell:403}. Alliance: fly to {area:467} and head south."] = "키메라는 {area:460} 남서쪽의 {area:465}에 삽니다. 가이드는 먼저 26레벨까지 기다립니다. 어린 키메라(25-27레벨)와 새끼 키메라(23-25)에게서 까맣게 탄 뿔 12개가 필요하며 다섯 마리 중 네 마리꼴로 떨어지고, {npc:6167}(28, 큰 녀석)에게서 {item:6840}도 필요한데 역시 다섯 번에 네 번 떨어집니다. 그곳에는 어린 키메라 세 마리, 새끼 두 마리, 우두머리 한 마리만 살며 각각 5분 뒤에 다시 나타나므로 기다릴 각오를 하세요. 어린 키메라와 우두머리는 {spell:3396}을(를) 뱉고, 새끼는 {spell:403}을(를) 시전합니다. 얼라이언스: {area:467}(으)로 날아가서 남쪽으로 가세요.",
+	-- ["The {area:98}"] = "{area:98}",
 	-- ["The {quest:1708} grows along the {zone:1437}' west coast, south of {area:150}."] = "{quest:1708}은(는) {area:150} 남쪽, {zone:1437} 서쪽 해안을 따라 자랍니다.",
 	-- ["The {quest:1710} lie along the western edge of {zone:1441}."] = "{quest:1710}은(는) {zone:1441} 서쪽 가장자리를 따라 있습니다.",
 	-- ["{npc:1416} is in {zone:1453}, a short walk from {npc:5413}."] = "{npc:1416}은(는) {zone:1453}에 있으며, {npc:5413}에게서 조금만 걸어가면 됩니다.",

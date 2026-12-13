@@ -30,7 +30,8 @@ return {
 	-- {npc:6166} Yorus Barleybrew · {spell:8553} Barleybrew Scalder · {area:98} Rethban Caverns · {area:69} Lakeshire
 	["You have one hour, and {npc:6166}'s {spell:8553} leaves you drunk for 8-10 minutes. Run north-west into the {area:98}, keeping close to the cliff wall to miss most gnoll packs, and go in as far as the first fork; then come back to {npc:6166} (from the ridge you can jump down into {area:69}). Dying and releasing your spirit fails the quest: abandon it and {npc:6166} gives it again."] = "你有一個小時，而{npc:6166}的{spell:8553}會讓你醉酒8-10分鐘。向西北跑進{area:98}，貼著崖壁走以避開大多數豺狼人群，一直進入到第一個岔路；然後回到{npc:6166}（從山脊上可以直接跳進{area:69}）。死亡並釋放靈魂會導致任務失敗：放棄任務，{npc:6166}會再給你一次。",
 	-- {area:98} Rethban Caverns
-	["The {area:98}"] = "{area:98}",
+	-- was: ["The {area:98}"] = "{area:98}"
+	["The {area:98}"] = "",
 	-- {area:98} Rethban Caverns
 	["Enter the {area:98} and come back; below ground, at the first fork"] = "進入{area:98}再回來；在地下，第一個岔路口",
 
@@ -116,6 +117,7 @@ return {
 	-- ["The Nightbane worgen of {zone:1431} (Dark Runners, Vile Fangs, Shadow Weavers, Worgen and Tainted Ones, level 26-31) south and west of {area:42} drop the {quest:1705} four kills in five. The Tainted Ones poison and howl; Vile Fangs cause {spell:3427}."] = "{zone:1431}的{area:42}南邊和西邊分布著夜行狼人（夜行黑暗狼人、夜行邪齒狼人、夜行織影狼人、夜行狼人和夜行墮落狼人，26-31級），每擊殺五隻約有四隻掉落{quest:1705}。夜行墮落狼人會下毒和嚎叫；夜行邪齒狼人會造成{spell:3427}。",
 	-- ["The Nightbane worgen of {zone:1431} drop the {quest:1705}. {npc:6170} walks in the far south-east of {zone:1431} and carries the {item:6845}."] = "{zone:1431}的夜行狼人會掉落{quest:1705}。{npc:6170}在{zone:1431}最東南方走動，身上帶著{item:6845}。",
 	-- ["The chimaeras live south-west of {area:460} in the {area:465}; the guide waits for level 26 first. You need 12 Charred Horns from the Fledgling (level 25-27) and Young Chimaeras (23-25), four kills in five, and the {item:6840} from the {npc:6167} (28, the big one), also four in five. Only three Fledglings, two Young and one Matriarch live there, each back in 5 minutes, so expect to wait. Fledglings and the Matriarch spit {spell:3396}, the Young cast {spell:403}. Alliance: fly to {area:467} and head south."] = "奇美拉生活在{area:460}西南方的{area:465}；指南會先等到26級。你需要從奇美拉雛獸（25-27級）和小奇美拉（23-25級）身上取得12個燒焦的奇美拉角，每擊殺五隻約掉四個；還需要從{npc:6167}（28級，體型最大的那隻）身上取得{item:6840}，同樣是五隻掉四個。那裡只有三隻雛獸、兩隻小奇美拉和一隻雌奇美拉，每隻5分鐘重生，所以要有等待的準備。雛獸和雌奇美拉會噴吐{spell:3396}，小奇美拉會施放{spell:403}。聯盟：飛往{area:467}後往南走。",
+	-- ["The {area:98}"] = "{area:98}",
 	-- ["The {quest:1708} grows along the {zone:1437}' west coast, south of {area:150}."] = "{quest:1708}生長在{zone:1437}西海岸、{area:150}南邊。",
 	-- ["The {quest:1710} lie along the western edge of {zone:1441}."] = "{quest:1710}散落在{zone:1441}西緣。",
 	-- ["{npc:1416} is in {zone:1453}, a short walk from {npc:5413}."] = "{npc:1416}在{zone:1453}，離{npc:5413}不遠。",
