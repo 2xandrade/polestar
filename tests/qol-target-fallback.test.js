@@ -759,7 +759,7 @@ test('the target button skips a quest turn-in while an earlier objective of that
 		q.step({ collect, tinkee, other })
 		emit(B.TargetNames(nil, nil, true, true))
 	`);
-	assert.deepEqual(whileOpen, []);
+	assert.deepEqual(Object.values(whileOpen), []);
 	assert.deepEqual(onceDone, ['Tinkee Steamboil']);
 	assert.deepEqual(otherTurnin, ['Vaelan']);
 });
