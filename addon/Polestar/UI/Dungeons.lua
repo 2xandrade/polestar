@@ -562,6 +562,8 @@ local function card(i)
 	c:SetScript("OnClick", ns.Hook("click Dungeons c", function(self) DS.Open(self.psKey) end))
 	-- Chosen for one route with other dungeons (DS.Pick), in the painting's corner.
 	c.Pick = W.Checkbox(c, function(self) DS.Pick(c.psKey, self:GetChecked() and true or false) end)
+	c.Pick.psOnWorld = true
+	Theme.Repaint(c.Pick)
 	c.Pick:SetFrameLevel(c.Art.Over:GetFrameLevel() + 2)
 	c.Pick:SetPoint("TOPRIGHT", c.Art, "TOPRIGHT", -10, -10)
 	c.Pick.psTip = L["Choose it to pick up its quests on one route with the other dungeons you choose."]
