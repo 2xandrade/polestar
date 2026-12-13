@@ -38,7 +38,7 @@ return {
 
 	-- Step 6: Hilda the Breaker and Ephram Barbaro
 	-- {npc:246389} Hilda the Breaker · {npc:259190} Ephram Barbaro
-	["{npc:246389} and {npc:259190}"] = "",
+	["{npc:246389} and {npc:259190}"] = "{npc:246389} und {npc:259190}",
 	-- {npc:246389} Hilda the Breaker · {npc:259190} Ephram Barbaro · {quest:96896} A Righteous Cause · {npc:267009} Hadric Harlson · {area:159} Brill
 	-- was: ["{area:16602} stands on the bluffs north-west of the {area:156} (the road west starts near 29,46). {npc:246349} waits at the gate. {npc:246389}, the keep's trainer, and {npc:259190}, its stable master, stand at the forest's edge just south of him. They only have work for you from level 10 and after {quest:96896} from Leonid at the keep, the end of {npc:267009}'s chain that starts south-east of {area:159}; take their quests when you see them."] = "{area:16602} liegt auf den Klippen nordwestlich von {area:156} (die Straße nach Westen beginnt bei etwa 29,46). {npc:246349} wartet am Tor. {npc:246389}, die Lehrerin der Festung, und {npc:259190}, ihr Stallmeister, stehen am Waldrand direkt südlich von ihm. Sie haben erst ab Stufe 10 Arbeit für dich, und zwar nach {quest:96896} von Leonid in der Festung, dem Ende der Questreihe von {npc:267009}, die südöstlich von {area:159} beginnt; nimm ihre Quests an, wenn du sie siehst."
 	["{npc:246389}, the keep's trainer, and {npc:259190}, its stable master, stand at the forest's edge just south of the gate. They only have work for you from level 10 and after {quest:96896} from Leonid at the keep, the end of {npc:267009}'s chain that starts south-east of {area:159}; take their quests when you see them."] = "",

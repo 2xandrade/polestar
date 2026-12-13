@@ -164,31 +164,40 @@ return {
 	-- {quest:3764} Un'Goro Soil · {item:11040} Morrowgrain
 	["Dig {quest:3764} from the dirt mounds all over the crater; most of the crater's beasts and the Gorishi silithids drop it too, about one kill in three. Take far more than 20: every pouch use takes 2, about 18 for each 10 {item:11040}."] = "Kraterin her yerindeki toprak yığınlarından {quest:3764} kaz; kraterdeki hayvanların çoğu ve Gorishi silithid'leri de yaklaşık üç öldürmede bir düşürür. 20'den çok daha fazlasını al: keseyi her kullanışın 2 tane harcar, her 10 {item:11040} için yaklaşık 18.",
 
-	-- Step 30: Darnassus: Morrowgrain Research
-	-- {npc:9047} Jenal · {npc:4217} Mathrengyl Bearwalker · {area:1658} Cenarion Enclave · {quest:3764} Un'Goro Soil · {item:11040} Morrowgrain
+	-- Step 29: Darnassus: Morrowgrain Research
+	-- {npc:9047} Jenal · {area:1658} Cenarion Enclave
+	-- was: ["{npc:9047}, beside Fandral in the {area:1658}, takes the soil."] = "Toprağı, {area:1658} içinde Fandral'ın yanında duran {npc:9047} alır."
+	["{npc:9047}, beside Fandral in the {area:1658}, takes the soil."] = "Toprağı, {area:1658} içinde Fandral'ın yanında duran {npc:9047} alır.",
+
+	-- Step 31: Darnassus: Morrowgrain Research
+	-- {npc:3516} Arch Druid Fandral Staghelm · {area:1658} Cenarion Enclave
+	["{npc:3516} stands upstairs in the {area:1658}."] = "",
+
+	-- Step 33: Darnassus: Morrowgrain Research
+	-- {npc:4217} Mathrengyl Bearwalker · {area:1658} Cenarion Enclave · {quest:3764} Un'Goro Soil · {item:11040} Morrowgrain
 	-- was: ["Each casing needs a seed packet and 2 {quest:3764}, only about one in three holds {item:11040} (1 to 5), and the pouch works once every 10 minutes."] = "Her kılıf bir tohum paketi ve 2 {quest:3764} ister; yalnızca yaklaşık üçte birinden {item:11040} çıkar (1 ila 5 tane) ve kese 10 dakikada bir kullanılabilir."
-	["{npc:9047}, Fandral and {npc:4217} all stand upstairs in the {area:1658}. Each casing needs a seed packet and 2 {quest:3764}, only about one in three holds {item:11040} (1 to 5), and the pouch works once every 10 minutes."] = "",
+	["{npc:4217} stands upstairs in the druids' building of the {area:1658}. Each casing needs a seed packet and 2 {quest:3764}, only about one in three holds {item:11040} (1 to 5), and the pouch works once every 10 minutes."] = "",
 	-- {item:11040} Morrowgrain
 	["{item:11040}: grow it here and open the casings"] = "{item:11040}: burada yetiştir ve kılıfları aç",
 
-	-- Step 31: Morrowgrain to Darnassus
+	-- Step 34: Morrowgrain to Darnassus
 	-- {item:11040} Morrowgrain · {npc:4217} Mathrengyl Bearwalker · {quest:3764} Un'Goro Soil · {item:14047} Runecloth · {npc:7879} Quintis Jonespyre · {area:1116} Feathermoon Stronghold · {zone:1444} Feralas
 	["Every 10 {item:11040}: 50 reputation at {npc:4217}. Keep the pouch and buy seeds as you go. It is slow: about 9 casings, 90 minutes of pouch waits, 18 {quest:3764} and 9 seed packets for each hand-in, a little over 30 reputation an hour, so run it beside the {item:14047}. {npc:7879} at {area:1116} in {zone:1444} takes {item:11040} at the same rate, 25 for 5, after his own quest."] = "Her 10 {item:11040}: {npc:4217}'da 50 itibar. Keseyi sakla ve ilerledikçe tohum satın al. Yavaştır: her teslim için yaklaşık 9 kılıf, 90 dakika kese beklemesi, 18 {quest:3764} ve 9 tohum paketi, saatte 30'dan biraz fazla itibar; bu yüzden {item:14047} ile birlikte yürüt. {zone:1444} bölgesindeki {area:1116}'da {npc:7879} da kendi görevinden sonra {item:11040} eşyasını aynı oranda alır, 5 için 25.",
 
-	-- Step 32: Additional Runecloth to Honored
+	-- Step 35: Additional Runecloth to Honored
 	-- {quest:7801} Additional Runecloth
 	["{quest:7801} to Honored"] = "Honored'a kadar {quest:7801}",
 	-- {quest:7801} Additional Runecloth · {item:14047} Runecloth · {quest:4183} The True Masters · {item:11040} Morrowgrain · {faction:69} Darnassus · {zone:1439} Darkshore · {area:415} Astranaar · {zone:1440} Ashenvale · {zone:1444} Feralas
 	-- was: ["{quest:7801}: 50 reputation for 20 {item:14047}, as often as you like. After the four first donations a Human, Dwarf or Gnome stands at Friendly 700 of 6,000, so Honored is 5,300 away: 106 turn-ins, 2,120 {item:14047} (Night Elves start 900 higher: 88 turn-ins; Skyborne start at Neutral 500, so 7,900 away: 158, two fewer after Exploring the Alliance). {quest:4183} and the {item:11040} chain above take 8 turn-ins off, and every 10 {item:11040} you hand in counts as one more; each hub you did takes 20 to 28 more off. More quests pay {faction:69}, in full while they are no more than 5 levels below you: the rest of {zone:1439} (about 3,400 more), {area:415} in {zone:1440} (about 3,900) and Feathermoon in {zone:1444} (about 1,700). Every city gain also gives a quarter as much to the other three Alliance cities (not counted here). Hand in all your {item:14047} at once."] = "{quest:7801}: 20 {item:14047} için 50 itibar, istediğin kadar. Dört ilk bağıştan sonra bir Human, Dwarf ya da Gnome Friendly 700/6.000'de olur, yani Honored'a 5.300 kalır: 106 teslim, 2.120 {item:14047} (Night Elf'ler 900 yukarıdan başlar: 88 teslim; Skyborne'lar Neutral 500'den başlar, yani 7.900 uzaktadır: 158, Exploring the Alliance'tan sonra iki eksik). Yukarıdaki {quest:4183} ve {item:11040} zinciri 8 teslimi düşürür, teslim ettiğin her 10 {item:11040} de bir teslim daha sayılır; yaptığın her merkez 20-28 teslim daha düşürür. Başka görevler de {faction:69} itibarı verir, senden en fazla 5 seviye düşük oldukları sürece tam olarak: {zone:1439}'un geri kalanı (yaklaşık 3.400 daha), {zone:1440} bölgesindeki {area:415} (yaklaşık 3.900) ve {zone:1444} bölgesindeki Feathermoon (yaklaşık 1.700). Her şehir kazancı diğer üç Alliance şehrine de dörtte biri kadar verir (burada hesaba katılmadı). Tüm {item:14047} eşyalarını tek seferde teslim et."
 	["{quest:7801}: 50 reputation for 20 {item:14047}, as often as you like. After the four first donations a Human, Dwarf or Gnome stands at Friendly 700 of 6,000, so Honored is 5,300 away: 106 turn-ins, 2,120 {item:14047} (Night Elves start 900 higher: 88 turn-ins; Skyborne start at Neutral 500, so 7,900 away: 158, two fewer after Exploring the Alliance). {quest:4183} and the {item:11040} chain above take 8 turn-ins off, and every 10 {item:11040} you hand in counts as one more; each hub you did takes 20 to 28 more off. More quests pay {faction:69} in full at any level in Forever: the rest of {zone:1439} (about 3,400 more), {area:415} in {zone:1440} (about 3,900) and Feathermoon in {zone:1444} (about 1,700). Every city gain also gives a quarter as much to the other three Alliance cities (not counted here). Hand in all your {item:14047} at once."] = "",
 
-	-- Step 33: Additional Runecloth to Revered
+	-- Step 36: Additional Runecloth to Revered
 	-- {quest:7801} Additional Runecloth
 	["{quest:7801} to Revered"] = "Revered'a kadar {quest:7801}",
 	-- {item:14047} Runecloth
 	["Honored: in Classic Darnassus's vendors take 10% off for you, Lelanai's nightsabers (20g, the swift ones 200g) included; Forever has not settled it, and guide sites report 5% at Friendly rising to 20% at Exalted. Honored to Revered is 12,000 reputation: 240 turn-ins, 4,800 {item:14047}."] = "Honored: Classic'te Darnassus satıcıları sana %10 indirim yapar, Lelanai'nin nightsaber'ları (20 altın, hızlı olanlar 200 altın) da dahil; Forever'da bu henüz netleşmedi, rehber siteleri Friendly'de %5'ten başlayıp Exalted'da %20'ye çıkan bir indirim bildiriyor. Honored'dan Revered'a 12.000 itibar: 240 teslim, 4.800 {item:14047}.",
 
-	-- Step 34: Additional Runecloth to Exalted
+	-- Step 37: Additional Runecloth to Exalted
 	-- {quest:7801} Additional Runecloth
 	["{quest:7801} to Exalted"] = "Exalted'a kadar {quest:7801}",
 	-- {item:14047} Runecloth · {area:1658} Cenarion Enclave · {faction:69} Darnassus

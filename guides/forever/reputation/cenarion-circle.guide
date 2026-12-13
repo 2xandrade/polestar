@@ -219,11 +219,21 @@ step Cenarion Enclave
   zone Darnassus
   goto 35.8,11.6 "Cenarion Enclave"
 
-step Arch Druid Fandral and Mathrengyl
+step Arch Druid Fandral Staghelm
   only Alliance
   zone Darnassus
   turnin 1047                         -- Arch Druid Fandral Staghelm
   accept 6761 optional
+
+step Cenarion Enclave
+  only Alliance
+  when onquest 6761
+  zone Darnassus
+  goto 35.8,11.6 "Cenarion Enclave"
+
+step Mathrengyl Bearwalker
+  only Alliance
+  zone Darnassus
   turnin 6761                         -- Mathrengyl Bearwalker
   accept 6762 optional
 

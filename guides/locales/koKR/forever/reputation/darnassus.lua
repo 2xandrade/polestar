@@ -165,30 +165,38 @@ return {
 	-- {quest:3764} Un'Goro Soil · {item:11040} Morrowgrain
 	["Dig {quest:3764} from the dirt mounds all over the crater; most of the crater's beasts and the Gorishi silithids drop it too, about one kill in three. Take far more than 20: every pouch use takes 2, about 18 for each 10 {item:11040}."] = "분화구 곳곳의 흙 더미에서 {quest:3764}을(를) 파내고, 분화구의 야수 대부분과 고리시 실리시드도 떨어뜨리는데 처치 셋 중 하나 꼴입니다. 20개보다 훨씬 더 가져가세요. 주머니 사용마다 2개, {item:11040} 10개마다 약 18개를 씁니다.",
 
-	-- Step 30: Darnassus: Morrowgrain Research
-	-- {npc:9047} Jenal · {npc:4217} Mathrengyl Bearwalker · {area:1658} Cenarion Enclave · {quest:3764} Un'Goro Soil · {item:11040} Morrowgrain
-	["{npc:9047}, Fandral and {npc:4217} all stand upstairs in the {area:1658}. Each casing needs a seed packet and 2 {quest:3764}, only about one in three holds {item:11040} (1 to 5), and the pouch works once every 10 minutes."] = "",
+	-- Step 29: Darnassus: Morrowgrain Research
+	-- {npc:9047} Jenal · {area:1658} Cenarion Enclave
+	["{npc:9047}, beside Fandral in the {area:1658}, takes the soil."] = "",
+
+	-- Step 31: Darnassus: Morrowgrain Research
+	-- {npc:3516} Arch Druid Fandral Staghelm · {area:1658} Cenarion Enclave
+	["{npc:3516} stands upstairs in the {area:1658}."] = "",
+
+	-- Step 33: Darnassus: Morrowgrain Research
+	-- {npc:4217} Mathrengyl Bearwalker · {area:1658} Cenarion Enclave · {quest:3764} Un'Goro Soil · {item:11040} Morrowgrain
+	["{npc:4217} stands upstairs in the druids' building of the {area:1658}. Each casing needs a seed packet and 2 {quest:3764}, only about one in three holds {item:11040} (1 to 5), and the pouch works once every 10 minutes."] = "",
 	-- {item:11040} Morrowgrain
 	["{item:11040}: grow it here and open the casings"] = "{item:11040}: 여기서 기르고 껍질을 여세요",
 
-	-- Step 31: Morrowgrain to Darnassus
+	-- Step 34: Morrowgrain to Darnassus
 	-- {item:11040} Morrowgrain · {npc:4217} Mathrengyl Bearwalker · {quest:3764} Un'Goro Soil · {item:14047} Runecloth · {npc:7879} Quintis Jonespyre · {area:1116} Feathermoon Stronghold · {zone:1444} Feralas
 	["Every 10 {item:11040}: 50 reputation at {npc:4217}. Keep the pouch and buy seeds as you go. It is slow: about 9 casings, 90 minutes of pouch waits, 18 {quest:3764} and 9 seed packets for each hand-in, a little over 30 reputation an hour, so run it beside the {item:14047}. {npc:7879} at {area:1116} in {zone:1444} takes {item:11040} at the same rate, 25 for 5, after his own quest."] = "{item:11040} 10개마다 {npc:4217}에게 평판 50. 주머니를 간수하고 씨앗은 가는 길에 사세요. 느립니다. 반납마다 껍질 약 9개, 주머니 대기 90분, {quest:3764} 18개, 씨앗 봉지 9개, 시간당 30 평판이 조금 넘습니다. 그러니 {item:14047} 곁에서 병행하세요. {zone:1444}의 {area:1116}에 있는 {npc:7879}가 자기 퀘스트 이후 같은 비율로 {item:11040} 5개에 25를 받습니다.",
 
-	-- Step 32: Additional Runecloth to Honored
+	-- Step 35: Additional Runecloth to Honored
 	-- {quest:7801} Additional Runecloth
 	["{quest:7801} to Honored"] = "{quest:7801}: 우호적까지",
 	-- {quest:7801} Additional Runecloth · {item:14047} Runecloth · {quest:4183} The True Masters · {item:11040} Morrowgrain · {faction:69} Darnassus · {zone:1439} Darkshore · {area:415} Astranaar · {zone:1440} Ashenvale · {zone:1444} Feralas
 	-- was: ["{quest:7801}: 50 reputation for 20 {item:14047}, as often as you like. After the four first donations a Human, Dwarf or Gnome stands at Friendly 700 of 6,000, so Honored is 5,300 away: 106 turn-ins, 2,120 {item:14047} (Night Elves start 900 higher: 88 turn-ins; Skyborne start at Neutral 500, so 7,900 away: 158, two fewer after Exploring the Alliance). {quest:4183} and the {item:11040} chain above take 8 turn-ins off, and every 10 {item:11040} you hand in counts as one more; each hub you did takes 20 to 28 more off. More quests pay {faction:69}, in full while they are no more than 5 levels below you: the rest of {zone:1439} (about 3,400 more), {area:415} in {zone:1440} (about 3,900) and Feathermoon in {zone:1444} (about 1,700). Every city gain also gives a quarter as much to the other three Alliance cities (not counted here). Hand in all your {item:14047} at once."] = "{quest:7801}: {item:14047} 20개에 평판 50, 제한 없이. 첫 네 번의 기부 이후 인간, 드워프, 노움은 약간 우호적 6,000 중 700 지점에 있으니 우호적까지 5,300: 106번, {item:14047} 2,120개(나이트엘프는 900에서 시작해 88번. 천공의 후손은 중립 500에서 시작해 7,900: 158번, 「얼라이언스 탐험」 이후 두 번 적게). {quest:4183}과 위의 {item:11040} 사슬이 8번을 덜어 주고, {item:11040} 10개 반납마다 한 번씩 더 세며, 지나친 허브마다 20~28번을 더 덜어 줍니다. 더 많은 퀘스트가 {faction:69}을(를) 주는데 자신보다 최대 5레벨 낮을 때 정액입니다: {zone:1439}의 나머지(약 3,400), {zone:1440}의 {area:415}(약 3,900), {zone:1444}의 페더문(약 1,700). 도시 획득은 다른 세 도시에도 4분의 1을 줍니다(여기엔 세지 않음). {item:14047}은(는) 한꺼번에 모두 반납하세요."
 	["{quest:7801}: 50 reputation for 20 {item:14047}, as often as you like. After the four first donations a Human, Dwarf or Gnome stands at Friendly 700 of 6,000, so Honored is 5,300 away: 106 turn-ins, 2,120 {item:14047} (Night Elves start 900 higher: 88 turn-ins; Skyborne start at Neutral 500, so 7,900 away: 158, two fewer after Exploring the Alliance). {quest:4183} and the {item:11040} chain above take 8 turn-ins off, and every 10 {item:11040} you hand in counts as one more; each hub you did takes 20 to 28 more off. More quests pay {faction:69} in full at any level in Forever: the rest of {zone:1439} (about 3,400 more), {area:415} in {zone:1440} (about 3,900) and Feathermoon in {zone:1444} (about 1,700). Every city gain also gives a quarter as much to the other three Alliance cities (not counted here). Hand in all your {item:14047} at once."] = "",
 
-	-- Step 33: Additional Runecloth to Revered
+	-- Step 36: Additional Runecloth to Revered
 	-- {quest:7801} Additional Runecloth
 	["{quest:7801} to Revered"] = "{quest:7801}: 매우 우호적까지",
 	-- {item:14047} Runecloth
 	["Honored: in Classic Darnassus's vendors take 10% off for you, Lelanai's nightsabers (20g, the swift ones 200g) included; Forever has not settled it, and guide sites report 5% at Friendly rising to 20% at Exalted. Honored to Revered is 12,000 reputation: 240 turn-ins, 4,800 {item:14047}."] = "우호적: 고전에서는 다르나서스 상인이 10% 할인해 주고 레라나이의 밤호랑이(20골, 빠른 것 200골)도 포함됩니다. Forever는 정하지 않았고 가이드 사이트들은 약간 우호적에서 5%, 확고한 동맹에서 20%까지 오른다고 합니다. 우호적에서 매우 우호적은 평판 12,000: 240번, {item:14047} 4,800개.",
 
-	-- Step 34: Additional Runecloth to Exalted
+	-- Step 37: Additional Runecloth to Exalted
 	-- {quest:7801} Additional Runecloth
 	["{quest:7801} to Exalted"] = "{quest:7801}: 확고한 동맹까지",
 	-- {item:14047} Runecloth · {area:1658} Cenarion Enclave · {faction:69} Darnassus

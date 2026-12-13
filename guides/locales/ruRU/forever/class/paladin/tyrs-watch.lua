@@ -38,7 +38,7 @@ return {
 
 	-- Step 6: Hilda the Breaker and Ephram Barbaro
 	-- {npc:246389} Hilda the Breaker · {npc:259190} Ephram Barbaro
-	["{npc:246389} and {npc:259190}"] = "",
+	["{npc:246389} and {npc:259190}"] = "{npc:246389} и {npc:259190}",
 	-- {npc:246389} Hilda the Breaker · {npc:259190} Ephram Barbaro · {quest:96896} A Righteous Cause · {npc:267009} Hadric Harlson · {area:159} Brill
 	-- was: ["{area:16602} stands on the bluffs north-west of the {area:156} (the road west starts near 29,46). {npc:246349} waits at the gate. {npc:246389}, the keep's trainer, and {npc:259190}, its stable master, stand at the forest's edge just south of him. They only have work for you from level 10 and after {quest:96896} from Leonid at the keep, the end of {npc:267009}'s chain that starts south-east of {area:159}; take their quests when you see them."] = "{area:16602} стоит на утесах к северо-западу (ориентир: {area:156}; дорога на запад начинается около 29,46). {npc:246349} ждет у ворот. {npc:246389}, учитель крепости, и {npc:259190}, смотритель стойл, стоят на опушке леса чуть южнее него. Работа для вас у них будет только с 10-го уровня и после задания {quest:96896} от Леонида в крепости, которым завершается цепочка NPC {npc:267009}, начинающаяся к юго-востоку от места {area:159}; берите их задания, когда увидите."
 	["{npc:246389}, the keep's trainer, and {npc:259190}, its stable master, stand at the forest's edge just south of the gate. They only have work for you from level 10 and after {quest:96896} from Leonid at the keep, the end of {npc:267009}'s chain that starts south-east of {area:159}; take their quests when you see them."] = "",

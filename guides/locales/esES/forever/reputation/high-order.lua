@@ -29,7 +29,7 @@ return {
 	-- {zone:2521} Zephras Isle · {faction:2779} High Order · {area:279} Dalaran
 	["Optional: {zone:2521} is the Skyborne starting island, open to every Alliance race, and its quests pay about 2,500 {faction:2779} reputation in full at any level. A skyboat leaves the north side of {area:279} about every five minutes. Skip this step and the hubs below if you prefer to climb with cloth alone."] = "",
 	-- {zone:2521} Zephras Isle
-	["Skyboat to {zone:2521}"] = "",
+	["Skyboat to {zone:2521}"] = "Barco celeste a {zone:2521}",
 
 	-- Step 3: Thendal Grove
 	-- {zone:2521} Zephras Isle · {faction:2779} High Order · {npc:251362} Ailee Farheart · {npc:251361} Rorian the Dayseeker · {npc:251368} Elatrell Featherlight
@@ -37,7 +37,7 @@ return {
 	-- {npc:257554} Halaan Hawk-Eye
 	["{npc:257554}, top of the watchtower: +10"] = "",
 	-- {npc:257554} Halaan Hawk-Eye
-	["Listen to {npc:257554}"] = "",
+	["Listen to {npc:257554}"] = "Escucha a {npc:257554}",
 
 	-- Step 4: Thendal Grove: meadow and windstones
 	-- {area:16622} Thendal Grove
@@ -73,7 +73,7 @@ return {
 	["{quest:92529} and the Western Watch"] = "",
 	-- {npc:257065} Missionary Jasaan · {quest:92529} Falaath Village · {npc:252155} Peacekeeper Vaaniel
 	["{npc:257065} waits at the edge of {quest:92529}, south of Shen'dar; {npc:252155} holds the watchtower south-west of it. Hippogryph nests sit on the western cliffs and Novice Seers practise west of Shen'dar."] = "",
-	["Search the wardrobe"] = "",
+	["Search the wardrobe"] = "Registra el armario",
 	-- {item:257942} Vulgara's Head
 	["{item:257942}, south-west of village"] = "",
 	["Novice Seers"] = "",
@@ -90,9 +90,9 @@ return {
 	-- {area:16638} Valanaar
 	["{area:16638}: Shen'dar hand-ins"] = "",
 	-- {npc:252476} Talaanis Shadowsong
-	["{npc:252476}, upstairs"] = "",
+	["{npc:252476}, upstairs"] = "{npc:252476}, en el piso de arriba",
 	-- {npc:252383} Valennia Stormfist
-	["{npc:252383}, upstairs"] = "",
+	["{npc:252383}, upstairs"] = "{npc:252383}, en el piso de arriba",
 
 	-- Step 12: Valanaar and the High Order chain
 	-- {area:16638} Valanaar · {faction:2779} High Order
@@ -116,7 +116,7 @@ return {
 	-- {npc:252378} Yorana Windyreed · {area:16638} Valanaar · {npc:273017} Fendaal Windstone
 	["{npc:252378} holds the watchtower north of {area:16638}; the Al'Aketh camp sits just west of it. The dead cultist lies in the secluded house north-west of {area:16638}, just past {npc:273017}."] = "",
 	["Windstone Charms"] = "",
-	["Search the dead cultist"] = "",
+	["Search the dead cultist"] = "Registra al cultor muerto",
 
 	-- Step 15: Desperate Times and the Shrine of Akir
 	-- {quest:92640} Desperate Times · {area:16629} Shrine of Akir
@@ -127,7 +127,7 @@ return {
 	-- {npc:252383} Valennia Stormfist
 	["{npc:252383}, inside the sanctum"] = "",
 	-- {area:16630} Rohashi Spires
-	["Portal to {area:16630}"] = "",
+	["Portal to {area:16630}"] = "Portal a {area:16630}",
 	-- {npc:252475} Elaadrin Evengale · {area:16638} Valanaar
 	["{npc:252475}, back in {area:16638}"] = "",
 

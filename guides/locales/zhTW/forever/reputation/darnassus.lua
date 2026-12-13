@@ -165,30 +165,38 @@ return {
 	-- {quest:3764} Un'Goro Soil · {item:11040} Morrowgrain
 	["Dig {quest:3764} from the dirt mounds all over the crater; most of the crater's beasts and the Gorishi silithids drop it too, about one kill in three. Take far more than 20: every pouch use takes 2, about 18 for each 10 {item:11040}."] = "在環形山各處的土堆裡挖{quest:3764}；環形山的大多數野獸和戈裡什異種蟲也會掉落，約三次擊殺掉一個。多挖遠超20個：每次使用袋子消耗2個，每10個{item:11040}約需18個。",
 
-	-- Step 30: Darnassus: Morrowgrain Research
-	-- {npc:9047} Jenal · {npc:4217} Mathrengyl Bearwalker · {area:1658} Cenarion Enclave · {quest:3764} Un'Goro Soil · {item:11040} Morrowgrain
-	["{npc:9047}, Fandral and {npc:4217} all stand upstairs in the {area:1658}. Each casing needs a seed packet and 2 {quest:3764}, only about one in three holds {item:11040} (1 to 5), and the pouch works once every 10 minutes."] = "",
+	-- Step 29: Darnassus: Morrowgrain Research
+	-- {npc:9047} Jenal · {area:1658} Cenarion Enclave
+	["{npc:9047}, beside Fandral in the {area:1658}, takes the soil."] = "",
+
+	-- Step 31: Darnassus: Morrowgrain Research
+	-- {npc:3516} Arch Druid Fandral Staghelm · {area:1658} Cenarion Enclave
+	["{npc:3516} stands upstairs in the {area:1658}."] = "",
+
+	-- Step 33: Darnassus: Morrowgrain Research
+	-- {npc:4217} Mathrengyl Bearwalker · {area:1658} Cenarion Enclave · {quest:3764} Un'Goro Soil · {item:11040} Morrowgrain
+	["{npc:4217} stands upstairs in the druids' building of the {area:1658}. Each casing needs a seed packet and 2 {quest:3764}, only about one in three holds {item:11040} (1 to 5), and the pouch works once every 10 minutes."] = "",
 	-- {item:11040} Morrowgrain
 	["{item:11040}: grow it here and open the casings"] = "{item:11040}：在這裡種植並開啟莢殼",
 
-	-- Step 31: Morrowgrain to Darnassus
+	-- Step 34: Morrowgrain to Darnassus
 	-- {item:11040} Morrowgrain · {npc:4217} Mathrengyl Bearwalker · {quest:3764} Un'Goro Soil · {item:14047} Runecloth · {npc:7879} Quintis Jonespyre · {area:1116} Feathermoon Stronghold · {zone:1444} Feralas
 	["Every 10 {item:11040}: 50 reputation at {npc:4217}. Keep the pouch and buy seeds as you go. It is slow: about 9 casings, 90 minutes of pouch waits, 18 {quest:3764} and 9 seed packets for each hand-in, a little over 30 reputation an hour, so run it beside the {item:14047}. {npc:7879} at {area:1116} in {zone:1444} takes {item:11040} at the same rate, 25 for 5, after his own quest."] = "每10個{item:11040}：在{npc:4217}處換50點聲望。留著袋子，邊做邊買種子。這很慢：每次交任務約需9個莢殼、90分鐘的袋子等待、18個{quest:3764}和9包種子，每小時略多於30點聲望，所以把它和{item:14047}一起做。{zone:1444}中{area:1116}的{npc:7879}在他自己的任務之後也按同樣比例收{item:11040}，5個換25點。",
 
-	-- Step 32: Additional Runecloth to Honored
+	-- Step 35: Additional Runecloth to Honored
 	-- {quest:7801} Additional Runecloth
 	["{quest:7801} to Honored"] = "{quest:7801}到尊敬",
 	-- {quest:7801} Additional Runecloth · {item:14047} Runecloth · {quest:4183} The True Masters · {item:11040} Morrowgrain · {faction:69} Darnassus · {zone:1439} Darkshore · {area:415} Astranaar · {zone:1440} Ashenvale · {zone:1444} Feralas
 	-- was: ["{quest:7801}: 50 reputation for 20 {item:14047}, as often as you like. After the four first donations a Human, Dwarf or Gnome stands at Friendly 700 of 6,000, so Honored is 5,300 away: 106 turn-ins, 2,120 {item:14047} (Night Elves start 900 higher: 88 turn-ins; Skyborne start at Neutral 500, so 7,900 away: 158, two fewer after Exploring the Alliance). {quest:4183} and the {item:11040} chain above take 8 turn-ins off, and every 10 {item:11040} you hand in counts as one more; each hub you did takes 20 to 28 more off. More quests pay {faction:69}, in full while they are no more than 5 levels below you: the rest of {zone:1439} (about 3,400 more), {area:415} in {zone:1440} (about 3,900) and Feathermoon in {zone:1444} (about 1,700). Every city gain also gives a quarter as much to the other three Alliance cities (not counted here). Hand in all your {item:14047} at once."] = "{quest:7801}：20塊{item:14047}換50點聲望，可重複。前四次捐贈之後，人類、矮人或地精處在友善 700/6,000，離崇敬還差5,300：106次交付，2,120塊{item:14047}（夜精靈起點高900：88次；空裔從中立 500 開始，差7,900：158次，做了“探索聯盟”後再少兩次）。{quest:4183}和上面的{item:11040}鏈能減掉8次，每交10個{item:11040}再算一次；你每做過一個任務點再減20到28次。還有更多工給{faction:69}聲望，只要等級差不低於5級就足額：{zone:1439}的其餘部分（再約3,400）、{zone:1440}的{area:415}（約3,900）和{zone:1444}的羽月要塞（約1,700）。每次城市聲望收益還會給另外三個聯盟城市四分之一（此處不計）。把所有{item:14047}一次交清。"
 	["{quest:7801}: 50 reputation for 20 {item:14047}, as often as you like. After the four first donations a Human, Dwarf or Gnome stands at Friendly 700 of 6,000, so Honored is 5,300 away: 106 turn-ins, 2,120 {item:14047} (Night Elves start 900 higher: 88 turn-ins; Skyborne start at Neutral 500, so 7,900 away: 158, two fewer after Exploring the Alliance). {quest:4183} and the {item:11040} chain above take 8 turn-ins off, and every 10 {item:11040} you hand in counts as one more; each hub you did takes 20 to 28 more off. More quests pay {faction:69} in full at any level in Forever: the rest of {zone:1439} (about 3,400 more), {area:415} in {zone:1440} (about 3,900) and Feathermoon in {zone:1444} (about 1,700). Every city gain also gives a quarter as much to the other three Alliance cities (not counted here). Hand in all your {item:14047} at once."] = "",
 
-	-- Step 33: Additional Runecloth to Revered
+	-- Step 36: Additional Runecloth to Revered
 	-- {quest:7801} Additional Runecloth
 	["{quest:7801} to Revered"] = "{quest:7801}到崇敬",
 	-- {item:14047} Runecloth
 	["Honored: in Classic Darnassus's vendors take 10% off for you, Lelanai's nightsabers (20g, the swift ones 200g) included; Forever has not settled it, and guide sites report 5% at Friendly rising to 20% at Exalted. Honored to Revered is 12,000 reputation: 240 turn-ins, 4,800 {item:14047}."] = "尊敬：經典懷舊服中，達納蘇斯商人會給你 10% 折扣，包括萊蘭奈出售的夜刃豹（20 金幣，迅捷型 200 金幣）；無限尚未確定，指南網站報告為友善 5%，逐步提高到崇拜 20%。尊敬到崇敬需要 12,000 點聲望：交還 240 次，共 4,800 個 {item:14047}。",
 
-	-- Step 34: Additional Runecloth to Exalted
+	-- Step 37: Additional Runecloth to Exalted
 	-- {quest:7801} Additional Runecloth
 	["{quest:7801} to Exalted"] = "{quest:7801}到崇拜",
 	-- {item:14047} Runecloth · {area:1658} Cenarion Enclave · {faction:69} Darnassus

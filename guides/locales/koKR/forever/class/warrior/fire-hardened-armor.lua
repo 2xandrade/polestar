@@ -31,7 +31,7 @@ return {
 	["You have one hour, and {npc:6166}'s {spell:8553} leaves you drunk for 8-10 minutes. Run north-west into the {area:98}, keeping close to the cliff wall to miss most gnoll packs, and go in as far as the first fork; then come back to {npc:6166} (from the ridge you can jump down into {area:69}). Dying and releasing your spirit fails the quest: abandon it and {npc:6166} gives it again."] = "1시간이 주어지며 {npc:6166}의 {spell:8553}은 8~10분간 취하게 합니다. {area:98} 북서쪽으로 달려 절벽 벽 가까이 유지해 그놀 무리를 대부분 피하고 첫 갈림길까지 간 뒤 {npc:6166}에게 돌아오세요(능선에서 {area:69}로 뛰어내릴 수 있습니다). 죽어서 영혼을 풀면 퀘스트가 실패하니 포기하고 {npc:6166}에게 다시 받으세요.",
 	-- {area:98} Rethban Caverns
 	-- was: ["The {area:98}"] = "{area:98}"
-	["The {area:98}"] = "",
+	["The {area:98}"] = "{area:98}",
 	-- {area:98} Rethban Caverns
 	["Enter the {area:98} and come back; below ground, at the first fork"] = "{area:98}에 들어갔다가 돌아오기. 지하의 첫 번째 갈림길",
 

@@ -503,6 +503,8 @@ return {
 	-- Step 81: Bring your writ to Dendrite Starblaze · Moonglade
 	-- {npc:11802} Dendrite Starblaze · {zone:1450} Moonglade
 	["Bring your writ to {npc:11802} · {zone:1450}"] = "",
+	-- {npc:11802} Dendrite Starblaze · {area:2361} Nighthaven
+	["{npc:11802} stands upstairs in {area:2361}. No quest mark: right-click them."] = "",
 	-- {item:5633} Great Rage Potion
 	["{item:5633}, 125 reputation"] = "",
 

@@ -165,30 +165,38 @@ return {
 	-- {quest:3764} Un'Goro Soil · {item:11040} Morrowgrain
 	["Dig {quest:3764} from the dirt mounds all over the crater; most of the crater's beasts and the Gorishi silithids drop it too, about one kill in three. Take far more than 20: every pouch use takes 2, about 18 for each 10 {item:11040}."] = "Saca {quest:3764} de los montículos de tierra de todo el cráter; la mayoría de las bestias del cráter y los silítidos Gorishi también la sueltan, más o menos una de cada tres muertes. Reúne mucho más de 20: cada uso de la bolsa gasta 2, unas 18 por cada 10 {item:11040}.",
 
-	-- Step 30: Darnassus: Morrowgrain Research
-	-- {npc:9047} Jenal · {npc:4217} Mathrengyl Bearwalker · {area:1658} Cenarion Enclave · {quest:3764} Un'Goro Soil · {item:11040} Morrowgrain
-	["{npc:9047}, Fandral and {npc:4217} all stand upstairs in the {area:1658}. Each casing needs a seed packet and 2 {quest:3764}, only about one in three holds {item:11040} (1 to 5), and the pouch works once every 10 minutes."] = "",
+	-- Step 29: Darnassus: Morrowgrain Research
+	-- {npc:9047} Jenal · {area:1658} Cenarion Enclave
+	["{npc:9047}, beside Fandral in the {area:1658}, takes the soil."] = "",
+
+	-- Step 31: Darnassus: Morrowgrain Research
+	-- {npc:3516} Arch Druid Fandral Staghelm · {area:1658} Cenarion Enclave
+	["{npc:3516} stands upstairs in the {area:1658}."] = "",
+
+	-- Step 33: Darnassus: Morrowgrain Research
+	-- {npc:4217} Mathrengyl Bearwalker · {area:1658} Cenarion Enclave · {quest:3764} Un'Goro Soil · {item:11040} Morrowgrain
+	["{npc:4217} stands upstairs in the druids' building of the {area:1658}. Each casing needs a seed packet and 2 {quest:3764}, only about one in three holds {item:11040} (1 to 5), and the pouch works once every 10 minutes."] = "",
 	-- {item:11040} Morrowgrain
 	["{item:11040}: grow it here and open the casings"] = "{item:11040}: cultívalo aquí y abre las vainas",
 
-	-- Step 31: Morrowgrain to Darnassus
+	-- Step 34: Morrowgrain to Darnassus
 	-- {item:11040} Morrowgrain · {npc:4217} Mathrengyl Bearwalker · {quest:3764} Un'Goro Soil · {item:14047} Runecloth · {npc:7879} Quintis Jonespyre · {area:1116} Feathermoon Stronghold · {zone:1444} Feralas
 	["Every 10 {item:11040}: 50 reputation at {npc:4217}. Keep the pouch and buy seeds as you go. It is slow: about 9 casings, 90 minutes of pouch waits, 18 {quest:3764} and 9 seed packets for each hand-in, a little over 30 reputation an hour, so run it beside the {item:14047}. {npc:7879} at {area:1116} in {zone:1444} takes {item:11040} at the same rate, 25 for 5, after his own quest."] = "Cada 10 {item:11040}: 50 de reputación con {npc:4217}. Guarda la bolsa y compra semillas sobre la marcha. Es lento: unas 9 vainas, 90 minutos de espera de la bolsa, 18 {quest:3764} y 9 paquetes de semillas por cada entrega, poco más de 30 de reputación por hora, así que hazlo en paralelo con el {item:14047}. {npc:7879}, en {area:1116}, en {zone:1444}, acepta {item:11040} al mismo ritmo, 25 por 5, después de su propia misión.",
 
-	-- Step 32: Additional Runecloth to Honored
+	-- Step 35: Additional Runecloth to Honored
 	-- {quest:7801} Additional Runecloth
 	["{quest:7801} to Honored"] = "{quest:7801} hasta Honorable",
 	-- {quest:7801} Additional Runecloth · {item:14047} Runecloth · {quest:4183} The True Masters · {item:11040} Morrowgrain · {faction:69} Darnassus · {zone:1439} Darkshore · {area:415} Astranaar · {zone:1440} Ashenvale · {zone:1444} Feralas
 	-- was: ["{quest:7801}: 50 reputation for 20 {item:14047}, as often as you like. After the four first donations a Human, Dwarf or Gnome stands at Friendly 700 of 6,000, so Honored is 5,300 away: 106 turn-ins, 2,120 {item:14047} (Night Elves start 900 higher: 88 turn-ins; Skyborne start at Neutral 500, so 7,900 away: 158, two fewer after Exploring the Alliance). {quest:4183} and the {item:11040} chain above take 8 turn-ins off, and every 10 {item:11040} you hand in counts as one more; each hub you did takes 20 to 28 more off. More quests pay {faction:69}, in full while they are no more than 5 levels below you: the rest of {zone:1439} (about 3,400 more), {area:415} in {zone:1440} (about 3,900) and Feathermoon in {zone:1444} (about 1,700). Every city gain also gives a quarter as much to the other three Alliance cities (not counted here). Hand in all your {item:14047} at once."] = "{quest:7801}: 50 de reputación por 20 {item:14047}, cuantas veces quieras. Después de las cuatro primeras donaciones, un humano, enano o gnomo queda en Amistoso 700 de 6.000, así que Honorable está a 5.300: 106 entregas, 2.120 {item:14047} (los elfos de la noche empiezan 900 más arriba: 88 entregas; los Celestes empiezan en Neutral 500, así que a 7.900: 158, dos menos después de Explorando la Alianza). {quest:4183} y la cadena de {item:11040} de arriba restan 8 entregas, y cada 10 {item:11040} que entregues cuenta como una más; cada centro que hiciste resta de 20 a 28 más. Más misiones pagan con {faction:69}, completo mientras no estén más de 5 niveles por debajo de ti: el resto de {zone:1439} (unos 3.400 más), {area:415} en {zone:1440} (unos 3.900) y Plumaluna en {zone:1444} (unos 1.700). Cada ganancia con una ciudad también da un cuarto a las otras tres ciudades de la Alianza (no contado aquí). Entrega todo tu {item:14047} de una vez."
 	["{quest:7801}: 50 reputation for 20 {item:14047}, as often as you like. After the four first donations a Human, Dwarf or Gnome stands at Friendly 700 of 6,000, so Honored is 5,300 away: 106 turn-ins, 2,120 {item:14047} (Night Elves start 900 higher: 88 turn-ins; Skyborne start at Neutral 500, so 7,900 away: 158, two fewer after Exploring the Alliance). {quest:4183} and the {item:11040} chain above take 8 turn-ins off, and every 10 {item:11040} you hand in counts as one more; each hub you did takes 20 to 28 more off. More quests pay {faction:69} in full at any level in Forever: the rest of {zone:1439} (about 3,400 more), {area:415} in {zone:1440} (about 3,900) and Feathermoon in {zone:1444} (about 1,700). Every city gain also gives a quarter as much to the other three Alliance cities (not counted here). Hand in all your {item:14047} at once."] = "",
 
-	-- Step 33: Additional Runecloth to Revered
+	-- Step 36: Additional Runecloth to Revered
 	-- {quest:7801} Additional Runecloth
 	["{quest:7801} to Revered"] = "{quest:7801} hasta Reverenciado",
 	-- {item:14047} Runecloth
 	["Honored: in Classic Darnassus's vendors take 10% off for you, Lelanai's nightsabers (20g, the swift ones 200g) included; Forever has not settled it, and guide sites report 5% at Friendly rising to 20% at Exalted. Honored to Revered is 12,000 reputation: 240 turn-ins, 4,800 {item:14047}."] = "Honorable: en Classic, los vendedores de Darnassus te hacen un 10% de descuento, incluidos los sables de la noche de Lelanai (20g, los veloces 200g); Forever no lo ha definido, y los sitios de guías informan un 5% en Amistoso que sube a un 20% en Exaltado. De Honorable a Reverenciado son 12.000 de reputación: 240 entregas, 4.800 {item:14047}.",
 
-	-- Step 34: Additional Runecloth to Exalted
+	-- Step 37: Additional Runecloth to Exalted
 	-- {quest:7801} Additional Runecloth
 	["{quest:7801} to Exalted"] = "{quest:7801} hasta Exaltado",
 	-- {item:14047} Runecloth · {area:1658} Cenarion Enclave · {faction:69} Darnassus

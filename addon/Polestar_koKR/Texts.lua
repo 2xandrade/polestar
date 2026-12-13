@@ -2772,6 +2772,7 @@ t.guides["forever/class/druid/bear-form"] = (function() return {
 		["Skyboat from {area:279}"] = "{area:279}에서 하늘배 타기",
 		["Skyboat from {zone:1456}"] = "{zone:1456}에서 하늘배 타기",
 		["Skyboat to {zone:2521}"] = "하늘배로 {zone:2521}에 가기",
+		["Skycutter to {area:279}"] = "비행정으로 {area:279}에 가기",
 		["Skycutter to {zone:1412}"] = "하늘절단기를 타고 {zone:1412}(으)로",
 		["Speak with the {quest:5929}"] = "{quest:5929}와(과) 대화하세요",
 		["Speak with the {quest:5930}"] = "{quest:5930}와(과) 대화하세요",
@@ -3332,6 +3333,7 @@ t.guides["forever/class/paladin/tyrs-watch"] = (function() return {
 		["Walk south from {area:159} to the {area:153} and down into the {zone:1458}. {npc:10181} holds court in the {object:36126}; {npc:257648} begs in the {object:36078}."] = "{area:159}에서 남쪽으로 걸어 {area:153}(으)로 간 뒤 {zone:1458}(으)로 내려가십시오. {npc:10181}은(는) {object:36126}에, {npc:257648}은(는) {object:36078}에서 구걸하고 있습니다.",
 		["{npc:246378} leads the order from inside the keep; {npc:246393} stands beside it. {quest:91317} need level 9."] = "{npc:246378}은(는) 요새 안에서 기사단을 이끌며, {npc:246393}이(가) 그 옆에 서 있습니다. {quest:91317}은(는) 9레벨이 필요합니다.",
 		["{npc:246378} offers the first Lesson in Divinity at level 12. Bring 10 {item:2589} if you have it: the {zone:1458} asks for it next."] = "{npc:246378}이(가) 12레벨에 첫 번째 신성 수업을 줍니다. {item:2589}이(가) 있다면 10개를 가져가십시오. 다음에 {zone:1458}에서 필요합니다.",
+		["{npc:246389} and {npc:259190}"] = "{npc:246389}와(과) {npc:259190}",
 		["{npc:257648} needs 10 {item:2589}. Humanoids drop it: the Scarlet Zealots and Friars of the glades about three kills in ten. The Undercity Auction House sells it too."] = "{npc:257648}에게 {item:2589} 10개가 필요합니다. 인간형 몹이 떨어뜨립니다. 숲의 붉은십자군 광신도와 수사는 열 번 처치에 세 번 정도 떨어뜨립니다. 언더시티 경매장에서도 팝니다.",
 		["{spell:7328} to raise fallen allies, plus a weapon and a shield for a new Forsaken paladin."] = "쓰러진 아군을 되살리는 {spell:7328}와(과), 새내기 포세이큰 성기사를 위한 무기와 방패입니다.",
 } end)()
@@ -4107,6 +4109,7 @@ t.guides["forever/class/warrior/fire-hardened-armor"] = (function() return {
 		["The Nightbane worgen of {zone:1431} (Dark Runners, Vile Fangs, Shadow Weavers, Worgen and Tainted Ones, level 26-31) south and west of {area:42} drop the {quest:1705} four kills in five; the guide waits for level 28 first. The Tainted Ones poison and howl; Vile Fangs cause {spell:3427}."] = "{area:42} 남쪽과 서쪽에 있는 {zone:1431}의 파멸의어둠일족 늑대인간(암흑길잡이, 송곳니투사, 흑마술사, 늑대인간, 타락전사, 26-31레벨)은 다섯 마리 중 네 마리꼴로 {quest:1705}을(를) 떨어뜨립니다. 가이드는 먼저 28레벨까지 기다립니다. 타락전사는 독을 쓰고 울부짖으며, 송곳니투사는 {spell:3427}을(를) 겁니다.",
 		["The chimaeras live south-west of {area:460} in the {area:465}; the guide waits for level 28 first. You need 12 Charred Horns from the Fledgling (level 25-27) and Young Chimaeras (23-25), four kills in five, and the {item:6840} from the {npc:6167} (28, the big one), also four in five. Only three Fledglings, two Young and one Matriarch live there, each back in 5 minutes, so expect to wait. Fledglings and the Matriarch spit {spell:3396}, the Young cast {spell:403}. Alliance: fly to {area:467} and head south."] = "키메라는 {area:460} 남서쪽의 {area:465}에 삽니다. 가이드는 먼저 28레벨까지 기다립니다. 어린 키메라(25-27레벨)와 새끼 키메라(23-25)에게서 까맣게 탄 뿔 12개가 필요하며 다섯 마리 중 네 마리꼴로 떨어지고, {npc:6167}(28, 큰 녀석)에게서 {item:6840}도 필요한데 역시 다섯 번에 네 번 떨어집니다. 그곳에는 어린 키메라 세 마리, 새끼 두 마리, 우두머리 한 마리만 살며 각각 5분 뒤에 다시 나타나므로 기다릴 각오를 하세요. 어린 키메라와 우두머리는 {spell:3396}을(를) 뱉고, 새끼는 {spell:403}을(를) 시전합니다. 얼라이언스: {area:467}(으)로 날아가서 남쪽으로 가세요.",
 		["The shells lie on the ground under the wyvern nests at {area:482} in western {zone:1441}, deeper into the gorge. Only nine exist and each returns 3 minutes after you pick it, so you will wait; some shell-like things there cannot be looted. Highperch Wyverns (level 28-31) guard them and sometimes come several at once: the guide waits for level 30 first."] = "껍질은 {zone:1441} 서쪽 {area:482}의 협곡 안쪽, 와이번 둥지 아래 땅에 놓여 있습니다. 9개뿐이고 하나를 주우면 3분 뒤에 다시 생기므로 기다리게 됩니다. 껍질처럼 보여도 주울 수 없는 것도 있습니다. 마루둥지 와이번(28-31레벨)이 지키고 있고 가끔 여러 마리가 한꺼번에 오므로, 가이드는 먼저 30레벨까지 기다립니다.",
+		["The {area:98}"] = "{area:98}",
 		["The {quest:1708} grows on the sea floor just south of {area:150}, by the murloc huts and a wrecked boat: eight there and two south-east of the harbor, each back in 3 minutes, so you will wait for respawns to reach 20. The murlocs can net you underwater: watch your breath, and a {item:5996} removes the risk."] = "{quest:1708}은(는) {area:150} 바로 남쪽 해저, 멀록 오두막과 난파선 옆에 자랍니다. 그곳에 8개, 항구 남동쪽에 2개가 있고 각각 3분 만에 다시 자라니 20개를 모으려면 리스폰을 기다려야 합니다. 멀록이 물속에서 그물을 던질 수 있으니 숨에 주의하고 {item:5996}을(를) 쓰면 위험이 없습니다.",
 		["You have one hour, and {npc:6166}'s {spell:8553} leaves you drunk for 8-10 minutes. Run north-west into the {area:98}, keeping close to the cliff wall to miss most gnoll packs, and go in as far as the first fork; then come back to {npc:6166} (from the ridge you can jump down into {area:69}). Dying and releasing your spirit fails the quest: abandon it and {npc:6166} gives it again."] = "1시간이 주어지며 {npc:6166}의 {spell:8553}은 8~10분간 취하게 합니다. {area:98} 북서쪽으로 달려 절벽 벽 가까이 유지해 그놀 무리를 대부분 피하고 첫 갈림길까지 간 뒤 {npc:6166}에게 돌아오세요(능선에서 {area:69}로 뛰어내릴 수 있습니다). 죽어서 영혼을 풀면 퀘스트가 실패하니 포기하고 {npc:6166}에게 다시 받으세요.",
 		["You need 50 fangs. The Leech Stalkers and Cave Stalkers (level 21-22) crawl in the middle of the {zone:1437}, north of {area:836}; every one drops a fang, but the Highland Horrors and Lurkers (elites, 28-29) roam the same ground, so the guide waits for level 28. The spiders poison; back in 5 minutes."] = "송곳니 50개가 필요합니다. 긴다리흡혈거미와 긴다리동굴거미(21-22레벨)는 {area:836} 북쪽, {zone:1437} 한가운데를 기어다닙니다. 모두 송곳니를 떨어뜨리지만, 고원 공포와 잠복꾼(정예, 28-29)이 같은 곳을 돌아다니므로 가이드는 28레벨까지 기다립니다. 거미는 독을 씁니다. 5분 뒤 다시 나타납니다.",
@@ -4358,6 +4361,14 @@ t.guides["forever/collectibles/mounts/horde/pack-kodo"] = (function() return {
 		["The camp stands just outside the west gate of the Crossroads in the {zone:1413}. {npc:256400} sells the {npc:10636} only once you are Exalted with {faction:2587}, and it costs 6,000 Merchant's Favor. Crates pay only Favor (about 15 a crate return); the reputation comes from Craftsman's Writs and the one-time {item:280179}, so follow the Supply Factions Reputation guide and keep 6,000 Favor aside."] = "야영지는 불모의 땅 {zone:1413}의 크로스로드 서문 바로 바깥에 있습니다. {npc:256400}은(는) {faction:2587}과(와) 확고한 동맹이 되어야 {npc:10636}을(를) 팔며 상인의 호의 6,000이 필요합니다. 상자는 호의만 줍니다(상자당 약 15 반환). 평판은 장인의 서면과 일회성 {item:280179}에서 오니 자원 분파 평판 가이드를 따라가며 호의 6,000을 남겨 두세요.",
 		["The reins need level 60 and Journeyman Riding to ride (Forever client); you can buy them earlier."] = "고삐를 타려면 60레벨과 수습 타기가 필요합니다(Forever 클라이언트). 구매는 그 전에도 할 수 있습니다.",
 		["{faction:2587} camp"] = "{faction:2587} 야영지",
+} end)()
+t.guides["forever/collectibles/mounts/horde/paladin-charger"] = (function() return {
+		["Enriched Manna Biscuits"] = "맛 좋은 만나빵",
+		["Terrordale Spirits x25"] = "Terrordale Spirit x25",
+		["Two diamonds"] = "다이아몬드 두 개",
+		["Your epic mount at 60, summoned at will: the faster step up from the Warhorse."] = "60레벨의 영웅 탈것으로, 언제든 소환할 수 있습니다. 전투마보다 빠른 상위 탈것입니다.",
+		["{item:18792}, from the satchel"] = "{item:18792}, 가방에서",
+		["{npc:11489}, inside the West wing"] = "{npc:11489}, 서쪽 구역 안",
 } end)()
 t.guides["forever/collectibles/mounts/horde/paladin-warhorse"] = (function() return {
 		["At 40 {npc:260093}, the paladin trainer in the {zone:1458}, sends you to {npc:246378} at {area:16602}. Train your new spells with him while you are there. Already at {area:16602}? Skip this step: {npc:246378} gives you the mount quest without it."] = "40레벨이 되면 {zone:1458}의 성기사 훈련사 {npc:260093}이(가) {area:16602}의 {npc:246378}에게 보냅니다. 그곳에 있는 동안 새 주문을 배우세요. 이미 {area:16602}에 있나요? 이 단계를 건너뛰세요: {npc:246378}은(는) 이 퀘스트 없이도 탈것 퀘스트를 줍니다.",
@@ -7107,6 +7118,7 @@ t.guides["forever/legacy/legacy-challenges"] = (function() return {
 		["Ranks 3, 7, 10, 13 and 14 are a point each. Polestar cannot read your highest rank yet, so tick each one off yourself. Forever's honor rules for reaching a rank have not been published in detail; in Classic, ranks come from your weekly honor standing, and 13-14 take many weeks of top standing."] = "계급 3, 7, 10, 13, 14는 각각 1점입니다. Polestar는 아직 최고 계급을 읽을 수 없으니 직접 하나씩 체크하십시오. Forever의 계급 달성 명예 규칙은 자세히 공개되지 않았습니다. 클래식에서는 주간 명예 순위로 계급이 정해지며, 13-14계급은 여러 주 동안 최상위 순위를 유지해야 합니다.",
 		["The Field of Honor PvP season has weekly journey quests; finishing the ones for weeks 4, 7 and 10 is a point each. These quests are new in Forever and not in our data, so tick each one off yourself."] = "Field of Honor PvP 시즌에는 주간 여정 퀘스트가 있으며, 4, 7, 10주차 퀘스트를 마치면 각각 1점입니다. 이 퀘스트들은 Forever에 새로 추가되어 우리 데이터에 없으니 직접 하나씩 체크하십시오.",
 		["The final boss of every level 15-25 dungeon earns one point together. {area:2437} and Forever's {area:16919} (in {zone:1455}) count as one: either final boss does. Tick each boss off when you kill it, and check the in-game Legacy panel for the list.\nAlliance: the {area:153}'s entrance is in the ruins beside the {zone:1458}, among Horde guards: go with a group. {area:2437} is inside {zone:1454}: the {area:16919} counts for it. Horde: the {area:16919} is inside {zone:1455}: {area:2437} counts for it."] = "15-25레벨 던전의 마지막 우두머리는 함께 포인트 1개를 줍니다. {area:2437}과(와) Forever의 {area:16919}({zone:1455}에 있음)은 하나로 칩니다. 어느 쪽 마지막 우두머리든 됩니다. 잡을 때마다 각 우두머리를 체크하고 목록은 게임 안 유산 창에서 확인하세요.\n얼라이언스: {area:153}의 입구는 {zone:1458} 옆 폐허에 있고 호드 경비병이 있으니 파티로 가세요. {area:2437}은(는) {zone:1454} 안에 있으며 {area:16919}이(가) 그것을 인정합니다. 호드: {area:16919}은(는) {zone:1455} 안에 있으며 {area:2437}이(가) 그것을 인정합니다.",
+		["The final boss of every level 46-60 dungeon earns one point together."] = "레벨 46-60 던전의 마지막 우두머리를 모두 처치하면 합쳐서 1점입니다.",
 		["The {npc:16042} questline is a point. It is the level 60 dungeon-set chain, from An Earnest Proposition to your class's {quest:84195}: {npc:16013} ({zone:1455}) or {npc:16012} ({zone:1454}) send you through In Search of Anthion and Anthion's Parting Words to {npc:16033} at {area:254}, whose Three Kings of Flame, the Left and Right Pieces of Lord Valthalak's Amulet, Final Preparations and {quest:8995} end with {quest:8996}. {quest:8997} then leads to {quest:84195}."] = "{npc:16042} 퀘스트 라인은 1점입니다. 레벨 60 던전 세트 연계 퀘스트로, '진지한 제안'부터 직업별 {quest:84195}까지입니다. {npc:16013}({zone:1455}) 또는 {npc:16012}({zone:1454})이(가) 안시온 찾기와 안시온의 작별 인사를 거쳐 {area:254}의 {npc:16033}에게 보냅니다. 그의 세 고위 정령의 불꽃, 군주 발타라크의 아뮬렛의 왼쪽 조각과 오른쪽 조각, 마지막 준비, {quest:8995}을(를) 거쳐 {quest:8996}(으)로 끝납니다. 그다음 {quest:8997}이(가) {quest:84195}(으)로 이어집니다.",
 		["This step cannot check the whole map by itself yet; it becomes a tracked goal once the Legacy achievement ids are recorded."] = "이 단계는 아직 지도 전체를 스스로 확인할 수 없습니다. 유산 업적 ID가 기록되면 추적되는 목표가 됩니다.",
 		["Tradeskills: {skill:164}"] = "전문 기술: {skill:164}",
@@ -7906,6 +7918,13 @@ t.guides["forever/reputation/gnomeregan-exiles"] = (function() return {
 		["{quest:7812} to Honored"] = "{quest:7812}: 우호적까지",
 		["{quest:7812} to Revered"] = "{quest:7812}: 매우 우호적까지",
 } end)()
+t.guides["forever/reputation/high-order"] = (function() return {
+		["Listen to {npc:257554}"] = "{npc:257554}의 말을 들으세요",
+		["Search the dead cultist"] = "죽은 광신도를 조사하세요",
+		["Search the wardrobe"] = "옷장을 뒤지세요",
+		["{npc:252383}, upstairs"] = "{npc:252383}, 위층",
+		["{npc:252476}, upstairs"] = "{npc:252476}, 위층",
+} end)()
 t.guides["forever/reputation/hydraxian-waterlords"] = (function() return {
 		["Everyone starts Neutral with the Waterlords, and their reputation comes from killing the servants of fire, air and earth. {npc:13278}'s quests aren't offered on Forever yet: they come back when the {area:2717} opens. The numbers in this guide leave out the Legacy perk Diplomat, which adds up to 10%.\nNeutral to Honored is 9,000 reputation. It comes from the elementals: 5 per {npc:11744} or {npc:11746}, which drift around the {area:2740} in the north-west of {zone:1451}, or {npc:7032} (the {zone:1428}), about 1,800 kills from Neutral. They stop at 5,999 of 6,000 Friendly, one point short, so the last point needs a kill that still counts there: {npc:14478}, a rare air elemental in the {area:2740} (25), or {npc:9017} at the {object:174825} in {area:1584} (15, a five-player dungeon). Those two keep paying through Honored as well."] = "누구나 물의 군주들과 중립으로 시작하며, 평판은 불, 바람, 대지의 하수인을 처치해 얻습니다. {npc:13278}의 퀘스트는 아직 Forever에서 제공되지 않습니다: {area:2717}이(가) 열리면 돌아옵니다. 이 가이드의 수치는 유산 혜택 외교관(최대 10% 추가)을 빼고 계산했습니다.\n중립에서 우호까지 평판 9,000입니다. 원소에게서 얻습니다: {zone:1451} 북서쪽 {area:2740} 주변을 떠도는 {npc:11744} 또는 {npc:11746} 하나당 5, 또는 {npc:7032}({zone:1428}), 중립부터 약 1,800마리. 친근 5,999/6,000에서 멈춰 한 점이 모자라므로, 마지막 한 점은 그 단계에서도 집계되는 처치가 필요합니다: {area:2740}의 희귀 바람 원소 {npc:14478}(25), 또는 {area:1584}의 {object:174825}에 있는 {npc:9017}(15, 5인 던전). 이 둘은 우호 단계에서도 계속 평판을 줍니다.",
 		["Hydraxian Waterlords Reputation"] = "히드락시안 물의 군주 평판",
@@ -8486,6 +8505,15 @@ t.guides["forever/reputation/warsong-gulch"] = (function() return {
 		["{faction:890} to Friendly"] = "{faction:890} 우호까지",
 		["{faction:890} to Honored"] = "{faction:890} 우대까지",
 		["{faction:890} to Revered"] = "{faction:890} 존경까지",
+} end)()
+t.guides["forever/reputation/windshapers"] = (function() return {
+		["Listen to {npc:256083}"] = "{npc:256083}의 이야기를 들으세요",
+		["Listen to {npc:257554}"] = "{npc:257554}의 말을 들으세요",
+		["Search the dead cultist"] = "죽은 광신도를 조사하세요",
+		["Search the wardrobe"] = "옷장을 뒤지세요",
+		["talk to {npc:251968}"] = "{npc:251968}와(과) 대화하세요",
+		["{npc:252383}, upstairs"] = "{npc:252383}, 위층",
+		["{npc:252476}, upstairs"] = "{npc:252476}, 위층",
 } end)()
 t.guides["forever/reputation/wintersaber-trainers"] = (function() return {
 		["Back to {npc:10618}"] = "{npc:10618}에게 돌아가기",

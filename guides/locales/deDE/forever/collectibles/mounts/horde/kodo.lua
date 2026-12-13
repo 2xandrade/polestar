@@ -18,7 +18,7 @@ return {
 
 	-- Step 2: Learning to Ride to Harb Clawhoof
 	-- {quest:97204} Learning to Ride · {npc:3685} Harb Clawhoof
-	["{quest:97204} to {npc:3685}"] = "",
+	["{quest:97204} to {npc:3685}"] = "{quest:97204} zu {npc:3685}",
 	-- {npc:3685} Harb Clawhoof · {quest:97204} Learning to Ride
 	["{npc:3685} takes {quest:97204} and then gives you your first kodo for free through his quest."] = "",
 

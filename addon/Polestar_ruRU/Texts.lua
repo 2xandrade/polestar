@@ -2824,6 +2824,7 @@ t.guides["forever/class/druid/bear-form"] = (function() return {
 		["Skyboat from {area:279}"] = "Небесный корабль: {area:279}",
 		["Skyboat from {zone:1456}"] = "Небесный корабль: {zone:1456}",
 		["Skyboat to {zone:2521}"] = "Небесный корабль: {zone:2521}",
+		["Skycutter to {area:279}"] = "Небесный катер: {area:279}",
 		["Skycutter to {zone:1412}"] = "Небесный резак до места {zone:1412}",
 		["Speak with the {quest:5929}"] = "Поговорите: {quest:5929}",
 		["Speak with the {quest:5930}"] = "Поговорите: {quest:5930}",
@@ -3413,6 +3414,7 @@ t.guides["forever/class/paladin/tyrs-watch"] = (function() return {
 		["Walk south from {area:159} to the {area:153} and down into the {zone:1458}. {npc:10181} holds court in the {object:36126}; {npc:257648} begs in the {object:36078}."] = "Идите на юг от места {area:159}. Цель: {area:153}; спуститесь в {zone:1458}. {npc:10181} принимает здесь: {object:36126}; {npc:257648} попрошайничает здесь: {object:36078}.",
 		["{npc:246378} leads the order from inside the keep; {npc:246393} stands beside it. {quest:91317} need level 9."] = "{npc:246378} руководит орденом из крепости; {npc:246393} стоит рядом с ней. Для заданий {quest:91317} нужен 9-й уровень.",
 		["{npc:246378} offers the first Lesson in Divinity at level 12. Bring 10 {item:2589} if you have it: the {zone:1458} asks for it next."] = "{npc:246378} дает первый урок божественности на 12-м уровне. Если есть, захватите {item:2589} (10 шт.): следом их попросят в городе {zone:1458}.",
+		["{npc:246389} and {npc:259190}"] = "{npc:246389} и {npc:259190}",
 		["{npc:257648} needs 10 {item:2589}. Humanoids drop it: the Scarlet Zealots and Friars of the glades about three kills in ten. The Undercity Auction House sells it too."] = "{npc:257648} нужно 10 шт.: {item:2589}. Она падает с гуманоидов: с ревнителей и келейников Алого ордена в долине – примерно в трех случаях из десяти. Ее также продают на аукционе Подгорода.",
 		["{spell:7328} to raise fallen allies, plus a weapon and a shield for a new Forsaken paladin."] = "{spell:7328} для воскрешения павших союзников, а также оружие и щит для нового паладина-Отрекшегося.",
 } end)()
@@ -4176,6 +4178,7 @@ t.guides["forever/class/warrior/fire-hardened-armor"] = (function() return {
 		["The Nightbane worgen of {zone:1431} (Dark Runners, Vile Fangs, Shadow Weavers, Worgen and Tainted Ones, level 26-31) south and west of {area:42} drop the {quest:1705} four kills in five; the guide waits for level 28 first. The Tainted Ones poison and howl; Vile Fangs cause {spell:3427}."] = "Воргены из стаи Ночной Погибели в зоне {zone:1431} (вестники Тьмы, Ярые Клыки, тенеткачи, воргены и нечистые воргены, 26-31 уровень) к югу и западу от места {area:42} роняют {quest:1705} в четырех случаях из пяти; сначала гайд ждет 28-го уровня. Нечистые воргены отравляют и воют; Ярые Клыки вызывают {spell:3427}.",
 		["The chimaeras live south-west of {area:460} in the {area:465}; the guide waits for level 28 first. You need 12 Charred Horns from the Fledgling (level 25-27) and Young Chimaeras (23-25), four kills in five, and the {item:6840} from the {npc:6167} (28, the big one), also four in five. Only three Fledglings, two Young and one Matriarch live there, each back in 5 minutes, so expect to wait. Fledglings and the Matriarch spit {spell:3396}, the Young cast {spell:403}. Alliance: fly to {area:467} and head south."] = "Химеры живут к юго-западу от места {area:460}, здесь: {area:465}; сначала гайд ждет 28-го уровня. Нужно 12 обугленных рогов с химер-слетков (25-27 уровень) и молодых химер (23-25) – падают в четырех случаях из пяти, – и {item:6840} с NPC {npc:6167} (28, самая большая), тоже в четырех случаях из пяти. Там живут всего три слетка, две молодые химеры и одна матриарх, каждая возрождается через 5 минут, так что придется подождать. Слетки и матриарх плюются ядом ({spell:3396}), молодые применяют {spell:403}. Альянс: летите сюда: {area:467}, и идите на юг.",
 		["The shells lie on the ground under the wyvern nests at {area:482} in western {zone:1441}, deeper into the gorge. Only nine exist and each returns 3 minutes after you pick it, so you will wait; some shell-like things there cannot be looted. Highperch Wyverns (level 28-31) guard them and sometimes come several at once: the guide waits for level 30 first."] = "Панцири лежат на земле под гнездами виверн ({area:482}) на западе зоны {zone:1441}, в глубине ущелья. Их всего девять, и каждый появляется снова через 3 минуты после того, как вы его подберете, так что придется подождать; некоторые похожие на панцири предметы подобрать нельзя. Их охраняют виверны Скального гнездовья (28-31 уровень), иногда нападая по несколько сразу: сначала гайд ждет 30-го уровня.",
+		["The {area:98}"] = "{area:98}",
 		["You need 50 fangs. The Leech Stalkers and Cave Stalkers (level 21-22) crawl in the middle of the {zone:1437}, north of {area:836}; every one drops a fang, but the Highland Horrors and Lurkers (elites, 28-29) roam the same ground, so the guide waits for level 28. The spiders poison; back in 5 minutes."] = "Нужно 50 клыков. Ловцы-кровопийцы и пещерные ловцы (21-22 уровень) ползают в центре зоны {zone:1437}, к северу от места {area:836}; с каждого падает клык, но там же бродят ужасы нагорья и затаившиеся (элита, 28-29), поэтому гайд ждет 28-го уровня. Пауки отравляют; возрождаются через 5 минут.",
 		["{item:6839}, from the young chimaeras"] = "{item:6839}: с молодых химер",
 		["{item:6840}, from the {npc:6167}"] = "{item:6840}: {npc:6167}",
@@ -4387,6 +4390,14 @@ t.guides["forever/collectibles/mounts/horde/pack-kodo"] = (function() return {
 		["6,000 Merchant's Favor"] = "6000 Merchant's Favor",
 		["The reins need level 60 and Journeyman Riding to ride (Forever client); you can buy them earlier."] = "Для езды нужны 60-й уровень и верховая езда уровня подмастерья (клиент Forever); купить поводья можно раньше.",
 		["{faction:2587} camp"] = "Лагерь «{faction:2587}»",
+} end)()
+t.guides["forever/collectibles/mounts/horde/paladin-charger"] = (function() return {
+		["Enriched Manna Biscuits"] = "Витаминизированное печенье из манны",
+		["Terrordale Spirits x25"] = "Духи долины Ужаса x25",
+		["Two diamonds"] = "Два алмаза",
+		["Your epic mount at 60, summoned at will: the faster step up from the Warhorse."] = "Ваше эпическое средство передвижения на 60-м уровне, призываемое в любой момент: более быстрая замена боевого коня.",
+		["{item:18792}, from the satchel"] = "{item:18792}, из сумки",
+		["{npc:11489}, inside the West wing"] = "{npc:11489}, в западном крыле",
 } end)()
 t.guides["forever/collectibles/mounts/horde/paladin-warhorse"] = (function() return {
 		["At 40 {npc:260093}, the paladin trainer in the {zone:1458}, sends you to {npc:246378} at {area:16602}. Train your new spells with him while you are there. Already at {area:16602}? Skip this step: {npc:246378} gives you the mount quest without it."] = "На 40-м уровне {npc:260093}, наставник паладинов в {zone:1458}, отправляет вас к {npc:246378} в {area:16602}. Заодно изучите у него новые заклинания. Уже в {area:16602}? Пропустите этот шаг: {npc:246378} даст задание на коня и без него.",
@@ -7014,6 +7025,7 @@ t.guides["forever/legacy/legacy-challenges"] = (function() return {
 		["Raids: {npc:10184}"] = "Рейды: {npc:10184}",
 		["Ranks 3, 7, 10, 13 and 14 are a point each. Polestar cannot read your highest rank yet, so tick each one off yourself. Forever's honor rules for reaching a rank have not been published in detail; in Classic, ranks come from your weekly honor standing, and 13-14 take many weeks of top standing."] = "Звания 3, 7, 10, 13 и 14 дают по очку. Polestar пока не видит ваше высшее звание, так что отмечайте их сами. Правила чести Forever для получения званий подробно не опубликованы; в Classic звание зависит от еженедельного места по чести, а для 13-14 нужно много недель на вершине.",
 		["The Field of Honor PvP season has weekly journey quests; finishing the ones for weeks 4, 7 and 10 is a point each. These quests are new in Forever and not in our data, so tick each one off yourself."] = "В PvP-сезоне Field of Honor есть еженедельные задания; выполнение заданий 4-й, 7-й и 10-й недель дает по очку. Эти задания – новые в Forever, их нет в наших данных, так что отмечайте их сами.",
+		["The final boss of every level 46-60 dungeon earns one point together."] = "Последние боссы всех подземелий 46-60 вместе дают одно очко.",
 		["The {npc:16042} questline is a point. It is the level 60 dungeon-set chain, from An Earnest Proposition to your class's {quest:84195}: {npc:16013} ({zone:1455}) or {npc:16012} ({zone:1454}) send you through In Search of Anthion and Anthion's Parting Words to {npc:16033} at {area:254}, whose Three Kings of Flame, the Left and Right Pieces of Lord Valthalak's Amulet, Final Preparations and {quest:8995} end with {quest:8996}. {quest:8997} then leads to {quest:84195}."] = "Цепочка заданий – {npc:16042} – дает очко. Это цепочка комплекта подземелий 60-го уровня, от «An Earnest Proposition» до классового задания {quest:84195}: {npc:16013} ({zone:1455}) или {npc:16012} ({zone:1454}) через «В поисках Антиона» и «Прощальные слова Антиона» отправляют к NPC {npc:16033} ({area:254}); его задания «Три властелина огня», левая и правая части амулета Лорда Вальтхалака, «Последние приготовления» и {quest:8995} завершаются заданием {quest:8996}. Затем {quest:8997} ведет к заданию {quest:84195}.",
 		["This step cannot check the whole map by itself yet; it becomes a tracked goal once the Legacy achievement ids are recorded."] = "Этот шаг пока не может сам проверить всю карту; он станет отслеживаемой целью, когда будут записаны ID достижений наследия.",
 		["Tradeskills: {skill:164}"] = "Профессии: {skill:164}",
@@ -7874,6 +7886,13 @@ t.guides["forever/reputation/gnomeregan-exiles"] = (function() return {
 		["{quest:7812} to Honored"] = "{quest:7812} до уровня «Уважение»",
 		["{quest:7812} to Revered"] = "{quest:7812} до уровня «Почтение»",
 } end)()
+t.guides["forever/reputation/high-order"] = (function() return {
+		["Listen to {npc:257554}"] = "Выслушайте {npc:257554}",
+		["Search the dead cultist"] = "Обыщите мертвого культиста",
+		["Search the wardrobe"] = "Обыщите шкаф",
+		["{npc:252383}, upstairs"] = "{npc:252383}, наверху",
+		["{npc:252476}, upstairs"] = "{npc:252476}, наверху",
+} end)()
 t.guides["forever/reputation/hydraxian-waterlords"] = (function() return {
 		["Everyone starts Neutral with the Waterlords, and their reputation comes from killing the servants of fire, air and earth. {npc:13278}'s quests aren't offered on Forever yet: they come back when the {area:2717} opens. The numbers in this guide leave out the Legacy perk Diplomat, which adds up to 10%.\nNeutral to Honored is 9,000 reputation. It comes from the elementals: 5 per {npc:11744} or {npc:11746}, which drift around the {area:2740} in the north-west of {zone:1451}, or {npc:7032} (the {zone:1428}), about 1,800 kills from Neutral. They stop at 5,999 of 6,000 Friendly, one point short, so the last point needs a kill that still counts there: {npc:14478}, a rare air elemental in the {area:2740} (25), or {npc:9017} at the {object:174825} in {area:1584} (15, a five-player dungeon). Those two keep paying through Honored as well."] = "Все начинают с равнодушия к Гидраксианским Повелителям Вод, а репутация идет за убийство слуг огня, воздуха и земли. Задания NPC {npc:13278} на Forever пока не предлагаются: они вернутся, когда откроется {area:2717}. Числа в этом гайде не учитывают перк наследия «Дипломат», который добавляет до 10%.\nОт равнодушия до уважения – 9000 репутации. Ее дают элементали: 5 за {npc:11744} или {npc:11746}, которые бродят вокруг места {area:2740} на северо-западе зоны {zone:1451}, или {npc:7032} ({zone:1428}), около 1800 убийств от равнодушия. Они перестают давать на 5999 из 6000 дружелюбия, за одно очко до конца, так что последнее очко требует убийства, которое там еще засчитывается: {npc:14478}, редкий элементаль воздуха в месте {area:2740} (25), или {npc:9017} у места {object:174825} ({area:1584}) (15, подземелье на пятерых). Эти двое продолжают давать репутацию и при уважении.",
 		["Hydraxian Waterlords Reputation"] = "Репутация: Гидраксианские Повелители Вод",
@@ -8473,6 +8492,15 @@ t.guides["forever/reputation/warsong-gulch"] = (function() return {
 		["{faction:890} to Friendly"] = "{faction:890} до уровня «Дружелюбие»",
 		["{faction:890} to Honored"] = "{faction:890} до уровня «Уважение»",
 		["{faction:890} to Revered"] = "{faction:890} до уровня «Почтение»",
+} end)()
+t.guides["forever/reputation/windshapers"] = (function() return {
+		["Listen to {npc:256083}"] = "Выслушайте персонажа {npc:256083}",
+		["Listen to {npc:257554}"] = "Выслушайте {npc:257554}",
+		["Search the dead cultist"] = "Обыщите мертвого культиста",
+		["Search the wardrobe"] = "Обыщите шкаф",
+		["talk to {npc:251968}"] = "поговорите с персонажем {npc:251968}",
+		["{npc:252383}, upstairs"] = "{npc:252383}, наверху",
+		["{npc:252476}, upstairs"] = "{npc:252476}, наверху",
 } end)()
 t.guides["forever/reputation/wintersaber-trainers"] = (function() return {
 		["Back to {npc:10618}"] = "Вернитесь: {npc:10618}",

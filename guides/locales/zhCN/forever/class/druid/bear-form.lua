@@ -109,7 +109,7 @@ return {
 
 	-- Step 28: Skycutter to Dalaran
 	-- {area:279} Dalaran
-	["Skycutter to {area:279}"] = "",
+	["Skycutter to {area:279}"] = "乘天空快船前往{area:279}",
 	-- {npc:270459} Alfina Nightgaze · {area:279} Dalaran · {zone:2521} Zephras Isle · {area:16638} Valanaar
 	["{npc:270459} waits by the Skyborne Portal west of {area:279}, where the skycutter from {zone:2521} lands. Board it at the dock tower south-east of {area:16638}: follow the paths through {area:16638} rather than dropping off the cliffs."] = "",
 

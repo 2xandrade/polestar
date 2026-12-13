@@ -37,7 +37,7 @@ return {
 	-- {npc:257554} Halaan Hawk-Eye
 	["{npc:257554}, top of the watchtower: +10"] = "",
 	-- {npc:257554} Halaan Hawk-Eye
-	["Listen to {npc:257554}"] = "",
+	["Listen to {npc:257554}"] = "Escute {npc:257554}",
 
 	-- Step 4: Thendal Grove: meadow and windstones
 	-- {area:16622} Thendal Grove
@@ -73,7 +73,7 @@ return {
 	["{quest:92529} and the Western Watch"] = "",
 	-- {npc:257065} Missionary Jasaan · {quest:92529} Falaath Village · {npc:252155} Peacekeeper Vaaniel
 	["{npc:257065} waits at the edge of {quest:92529}, south of Shen'dar; {npc:252155} holds the watchtower south-west of it. Hippogryph nests sit on the western cliffs."] = "",
-	["Search the wardrobe"] = "",
+	["Search the wardrobe"] = "Revire o guarda-roupa",
 	-- {item:257942} Vulgara's Head
 	["{item:257942}, south of village"] = "",
 
@@ -87,9 +87,9 @@ return {
 	-- {area:16638} Valanaar
 	["{area:16638}: Shen'dar hand-ins"] = "",
 	-- {npc:252476} Talaanis Shadowsong
-	["{npc:252476}, upstairs"] = "",
+	["{npc:252476}, upstairs"] = "{npc:252476}, no andar de cima",
 	-- {npc:252383} Valennia Stormfist
-	["{npc:252383}, upstairs"] = "",
+	["{npc:252383}, upstairs"] = "{npc:252383}, no andar de cima",
 
 	-- Step 12: Valanaar and the Windshapers chain
 	-- {area:16638} Valanaar · {faction:2778} Windshapers
@@ -97,7 +97,7 @@ return {
 	-- {area:16638} Valanaar · {area:16626} Gustberry Lowlands · {area:16629} Shrine of Akir · {faction:2778} Windshapers · {area:16624} Shen'dar Village · {quest:92579} To Valanaar
 	["Optional: {area:16638}, the {area:16626} and the {area:16629}, about 1,150 {faction:2778} reputation in 35 minutes. Continues from {area:16624}'s {quest:92579} (92579). Skip this step to skip the hub."] = "",
 	-- {npc:251968} Ayessa Dawnsinger
-	["talk to {npc:251968}"] = "",
+	["talk to {npc:251968}"] = "fale com {npc:251968}",
 
 	-- Step 13: The Broken Construct and Belathaan Brightwish
 	-- {quest:93735} The Broken Construct · {npc:256247} Belathaan Brightwish
@@ -105,14 +105,14 @@ return {
 	-- {npc:256083} Riaani Nightwind · {area:16638} Valanaar · {item:260880} Air Construct Core · {item:260881} Crystallized Lightning · {item:260883} Enchanted Gyrozephyr · {area:16625} Windsong Lake · {npc:256247} Belathaan Brightwish
 	["{npc:256083} stands north-west of {area:16638}: collect the {item:260880} in the lowlands, {item:260881} in the cave north-west of {npc:256083} and the {item:260883} underwater near {area:16625}. {npc:256247} waits on the road north of {area:16638}."] = "",
 	-- {npc:256083} Riaani Nightwind
-	["Listen to {npc:256083}"] = "",
+	["Listen to {npc:256083}"] = "Ouça {npc:256083}",
 
 	-- Step 14: Eastern Watchtower and the Turncoat
 	["Eastern Watchtower and the Turncoat"] = "",
 	-- {npc:252378} Yorana Windyreed · {area:16638} Valanaar · {npc:273017} Fendaal Windstone
 	["{npc:252378} holds the watchtower north of {area:16638}; the Al'Aketh camp sits just west of it. The dead cultist lies in the secluded house north-west of {area:16638}, just past {npc:273017}."] = "",
 	["Windstone Charms"] = "",
-	["Search the dead cultist"] = "",
+	["Search the dead cultist"] = "Reviste o sectário morto",
 
 	-- Step 15: Desperate Times and the Shrine of Akir
 	-- {quest:92640} Desperate Times · {area:16629} Shrine of Akir
@@ -120,11 +120,11 @@ return {
 	-- {quest:92640} Desperate Times · {npc:251968} Ayessa Dawnsinger · {npc:252475} Elaadrin Evengale · {area:16625} Windsong Lake · {quest:93736} Unwelcome Spirits · {area:16630} Rohashi Spires
 	-- plural, as words: Wind Hollows = {npc:251676} Wind Hollow · Wind Hollow Essences = {item:262357} Wind Hollow Essence
 	["For {quest:92640}, speak to both {npc:251968} and {npc:252475} ({npc:252475}'s name is red, but he still speaks with you). Wind Hollows east of {area:16625} drop the Wind Hollow Essences for {quest:93736}. Take the Portal to {area:16630} inside the inner sanctum to confront Lorthuna."] = "",
-	["Meet Valennia at the gate"] = "",
+	["Meet Valennia at the gate"] = "Encontre Valennia no portão",
 	-- {npc:252383} Valennia Stormfist
 	["{npc:252383}, inside the sanctum"] = "",
 	-- {area:16630} Rohashi Spires
-	["Portal to {area:16630}"] = "",
+	["Portal to {area:16630}"] = "Portal para {area:16630}",
 	-- {npc:251968} Ayessa Dawnsinger · {area:16638} Valanaar
 	["{npc:251968}, back in {area:16638}"] = "",
 

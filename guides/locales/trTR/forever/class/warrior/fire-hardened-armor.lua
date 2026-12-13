@@ -31,7 +31,7 @@ return {
 	["You have one hour, and {npc:6166}'s {spell:8553} leaves you drunk for 8-10 minutes. Run north-west into the {area:98}, keeping close to the cliff wall to miss most gnoll packs, and go in as far as the first fork; then come back to {npc:6166} (from the ridge you can jump down into {area:69}). Dying and releasing your spirit fails the quest: abandon it and {npc:6166} gives it again."] = "Bir saatin var ve {npc:6166}'nun {spell:8553} içkisi seni 8-10 dakika sarhoş bırakır. Gnoll gruplarının çoğundan kaçmak için uçurum duvarına yakın kalarak kuzeybatıya, {area:98} mağaralarına koş ve ilk ayrıma kadar içeri gir; sonra {npc:6166}'ya dön (sırttan aşağı, {area:69}'a atlayabilirsin). Ölüp ruhunu serbest bırakırsan görev başarısız olur: görevi iptal et, {npc:6166} onu yeniden verir.",
 	-- {area:98} Rethban Caverns
 	-- was: ["The {area:98}"] = "{area:98}"
-	["The {area:98}"] = "",
+	["The {area:98}"] = "{area:98}",
 	-- {area:98} Rethban Caverns
 	["Enter the {area:98} and come back; below ground, at the first fork"] = "{area:98} mağaralarına gir ve geri dön; yerin altında, ilk ayrımda",
 

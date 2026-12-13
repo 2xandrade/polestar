@@ -526,7 +526,7 @@ step Bring your writ to Scout Raroul · Feralas
   turnin 94296 npc 262143 -- Wild Leather Shoulders, 125 reputation
 
 step Bring your writ to Dendrite Starblaze · Moonglade
-  tip No quest mark: right-click them.
+  tip Dendrite Starblaze stands upstairs in Nighthaven. No quest mark: right-click them.
   when onquest 94261
   zone Moonglade
   turnin 94261 npc 11802 -- Great Rage Potion, 125 reputation

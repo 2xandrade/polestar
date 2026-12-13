@@ -8,7 +8,7 @@
 return {
 	-- Guide
 	["Paladin Charger (Forsaken)"] = "",
-	["Your epic mount at 60, summoned at will: the faster step up from the Warhorse."] = "",
+	["Your epic mount at 60, summoned at will: the faster step up from the Warhorse."] = "Ваше эпическое средство передвижения на 60-м уровне, призываемое в любой момент: более быстрая замена боевого коня.",
 
 	-- Step 1: A Worthy Endeavor
 	-- {npc:260093} Garen Largo · {zone:1458} Undercity · {npc:246378} Danitha Morr · {area:16602} Bandarion Keep · {npc:246344} Alodan the Hopeful · {zone:1456} Thunder Bluff · {npc:246349} Breton Samuels · {spell:1296534} Summon Forsaken Charger · {area:2279} Stratholme · {area:2057} Scholomance · {item:14047} Runecloth · {item:8836} Arthas' Tears
@@ -39,7 +39,7 @@ return {
 	-- {item:18752} Exorcism Censer
 	["{item:18752}, inside a green patch"] = "",
 	-- plural, as words: Terrordale Spirits = {npc:14564} Terrordale Spirit
-	["Terrordale Spirits x25"] = "",
+	["Terrordale Spirits x25"] = "Духи долины Ужаса x25",
 
 	-- Step 6: Danitha Morr: Ott of Tarren Mill
 	-- {npc:246378} Danitha Morr · {npc:3539} Ott · {area:272} Tarren Mill
@@ -80,7 +80,7 @@ return {
 
 	-- Step 12: Enriched Manna Biscuits
 	-- plural, as words: Enriched Manna Biscuits = {item:13724} Enriched Manna Biscuit
-	["Enriched Manna Biscuits"] = "",
+	["Enriched Manna Biscuits"] = "Витаминизированное печенье из манны",
 	-- {object:2160} The Argent Dawn · {object:92525} Argent Dawn · {npc:10856} Argent Quartermaster Hasana · {area:152} The Bulwark · {zone:1420} Tirisfal Glades · {npc:11536} Quartermaster Miranda Breechlock · {area:2268} Light's Hope Chapel
 	-- plural, as words: Enriched Manna Biscuits = {item:13724} Enriched Manna Biscuit
 	["{object:2160} quartermasters sell Enriched Manna Biscuits, five for 60 silver, once the {object:92525} is Friendly with you: {npc:10856} at {area:152} on the eastern edge of {zone:1420}, or {npc:11536} at {area:2268}. Scourgestones and the Plaguelands quests raise your standing."] = "",
@@ -98,10 +98,10 @@ return {
 	["{area:2577} lies in central {zone:1444}. From the gate at the foot of the ruins, walk up through the outer courtyards to the West wing's door at their north-west end; it needs a {item:18249} (from Pusillin in Dire Maul East) or a rogue's lockpicking. {npc:11489} (level 60 elite) stands at the far end of the West wing's first courtyard. Once attacked he calls every {npc:11459} still alive in the courtyard: kill them first. His death frees the {npc:14566}: speak to it with the horse feed and the {item:18753} so it blesses the barding. A group of five at 60."] = "",
 	["Dire Maul West's door"] = "",
 	-- {npc:11489} Tendris Warpwood
-	["{npc:11489}, inside the West wing"] = "",
+	["{npc:11489}, inside the West wing"] = "{npc:11489}, в западном крыле",
 
 	-- Step 16: Two diamonds
-	["Two diamonds"] = "",
+	["Two diamonds"] = "Два алмаза",
 	-- {item:12800} Azerothian Diamond · {item:18335} Pristine Black Diamond
 	["An {item:12800} comes from Thorium veins and obsidian, about one vein in a hundred; a {item:18335} drops rarely from elites of level 59 and up. The Auction House is the usual source of both."] = "",
 
@@ -109,7 +109,7 @@ return {
 	-- {npc:246378} Danitha Morr · {item:276785} Danitha's Satchel · {item:18746} Divination Scryer · {item:18792} Blessed Arcanite Barding
 	["{npc:246378} hands you {item:276785}, which holds the {item:18746} and the {item:18792}. Keep both."] = "",
 	-- {item:18792} Blessed Arcanite Barding
-	["{item:18792}, from the satchel"] = "",
+	["{item:18792}, from the satchel"] = "{item:18792}, из сумки",
 
 	-- Step 18: The Great Ossuary
 	-- {area:2057} Scholomance · {area:2298} Caer Darrow · {zone:1422} Western Plaguelands · {item:13704} Skeleton Key · {object:179746} The Great Ossuary (no name in this language: may be words) · {item:18746} Divination Scryer · {spell:1105} Seal of Wisdom · {npc:14516} Death Knight Darkreaver · {item:276784} Charger's Lost Soul · {item:276783} Spirit of Retribution · {item:18792} Blessed Arcanite Barding · {npc:14568} Darkreaver's Fallen Charger · {npc:246378} Danitha Morr

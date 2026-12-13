@@ -38,7 +38,7 @@ return {
 
 	-- Step 6: Hilda the Breaker and Ephram Barbaro
 	-- {npc:246389} Hilda the Breaker · {npc:259190} Ephram Barbaro
-	["{npc:246389} and {npc:259190}"] = "",
+	["{npc:246389} and {npc:259190}"] = "{npc:246389} ve {npc:259190}",
 	-- {npc:246389} Hilda the Breaker · {npc:259190} Ephram Barbaro · {quest:96896} A Righteous Cause · {npc:267009} Hadric Harlson · {area:159} Brill
 	-- was: ["{area:16602} stands on the bluffs north-west of the {area:156} (the road west starts near 29,46). {npc:246349} waits at the gate. {npc:246389}, the keep's trainer, and {npc:259190}, its stable master, stand at the forest's edge just south of him. They only have work for you from level 10 and after {quest:96896} from Leonid at the keep, the end of {npc:267009}'s chain that starts south-east of {area:159}; take their quests when you see them."] = "{area:16602}, {area:156}'in kuzeybatısındaki yamaçlardadır (batıya giden yol 29,46 yakınında başlar). {npc:246349} kapıda bekler. Kalenin eğitmeni {npc:246389} ve ahır ustası {npc:259190}, onun hemen güneyinde, ormanın kenarında durur. Sana ancak 10. seviyeden itibaren ve kaledeki Leonid'den alınan {quest:96896} görevinden sonra iş verirler; bu görev, {area:159}'in güneydoğusunda başlayan {npc:267009} zincirinin sonudur. Görevlerini gördüğünde al."
 	["{npc:246389}, the keep's trainer, and {npc:259190}, its stable master, stand at the forest's edge just south of the gate. They only have work for you from level 10 and after {quest:96896} from Leonid at the keep, the end of {npc:267009}'s chain that starts south-east of {area:159}; take their quests when you see them."] = "",

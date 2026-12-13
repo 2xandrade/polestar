@@ -147,7 +147,7 @@ return {
 	-- Step 20: Dungeons: level 46-60
 	["Dungeons: level 46-60"] = "Dungeons: Stufe 46-60",
 	-- was: ["The final boss of every level 46-60 dungeon earns one point together."] = "Der Endboss jedes Dungeons der Stufe 46-60 bringt zusammen einen Punkt."
-	["The final boss of every level 46-60 dungeon earns one point together."] = "",
+	["The final boss of every level 46-60 dungeon earns one point together."] = "Der Endboss jedes Dungeons der Stufe 46-60 bringt zusammen einen Punkt.",
 	-- {area:16620} Alcaz Prison · {npc:255702} Blazeroar
 	["{area:16620} (Forever's): {npc:255702}"] = "",
 	-- {area:1216} Blackmaw Hold · {npc:247231} Unbound Spirit

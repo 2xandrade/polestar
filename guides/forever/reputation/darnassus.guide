@@ -318,6 +318,12 @@ step Un'Goro Crater: Un'Goro Soil
   tip Dig Un'Goro Soil from the dirt mounds all over the crater; most of the crater's beasts and the Gorishi silithids drop it too, about one kill in three. Take far more than 20: every pouch use takes 2, about 18 for each 10 Morrowgrain.
   collect 11018 x20 quest 3764.1      -- Un'Goro Soil
 
+step Darnassus: Morrowgrain Research
+  when done dn-morrowgrain
+  zone Darnassus
+  tip Jenal, beside Fandral in the Cenarion Enclave, takes the soil.
+  turnin 3764                         -- Jenal
+
 step Cenarion Enclave
   when done dn-morrowgrain
   zone Darnassus
@@ -326,9 +332,18 @@ step Cenarion Enclave
 step Darnassus: Morrowgrain Research
   when done dn-morrowgrain
   zone Darnassus
-  tip Jenal, Fandral and Mathrengyl all stand upstairs in the Cenarion Enclave. Each casing needs a seed packet and 2 Un'Goro Soil, only about one in three holds Morrowgrain (1 to 5), and the pouch works once every 10 minutes.
-  turnin 3764                         -- Jenal
+  tip Arch Druid Fandral Staghelm stands upstairs in the Cenarion Enclave.
   accept 3781                         -- Morrowgrain Research, +10
+
+step Cenarion Enclave
+  when done dn-morrowgrain
+  zone Darnassus
+  goto 35.8,11.6 "Cenarion Enclave"
+
+step Darnassus: Morrowgrain Research
+  when done dn-morrowgrain
+  zone Darnassus
+  tip Mathrengyl stands upstairs in the druids' building of the Cenarion Enclave. Each casing needs a seed packet and 2 Un'Goro Soil, only about one in three holds Morrowgrain (1 to 5), and the pouch works once every 10 minutes.
   turnin 3781                         -- Mathrengyl Bearwalker
   accept 3785                         -- Morrowgrain Research, +100
   buy 11020 npc 4217                  -- Evergreen Pouch
