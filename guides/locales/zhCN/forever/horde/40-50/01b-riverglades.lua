@@ -341,10 +341,10 @@ return {
 	-- Step 71: The murlocs, south-west
 	["The murlocs, south-west"] = "西南边的鱼人",
 	-- {npc:257001} Old Rot-Chum · {quest:95260} Terrors From the Deep · {npc:260231} Argo Brinewhistle
-	["South-west along the shore from the port: the saltwater murlocs camp along this northern stretch of the beach — stay along this loop clear of {npc:257001} (42, elite) patrolling south-east around 77,73. On the way, a painted hide is stretched beside the path: it starts {quest:95260} for {npc:260231} at the docks."] = "从港口沿海岸向西南走，咸水鱼人在这片海滩的北段扎营。沿这条路线绕一圈，避开在东南边77,73附近巡逻的{npc:257001}（42级精英）。途中路旁撑着一张彩绘毛皮，点击可接取“{quest:95260}”，回码头交给{npc:260231}。",
+	["South-west along the shore from the port: the saltwater murlocs camp along this northern stretch of the beach — stay along this loop clear of {npc:257001} (42, elite) patrolling south-east around 77,73. On the way, a painted hide is stretched beside the path: it starts {quest:95260} for {npc:260231} at the docks."] = "",
 
 	-- Step 72: The sand crawlers, south-west
-	["The sand crawlers, south-west"] = "西南海滩的沙行蟹",
+	["The sand crawlers, south-west"] = "",
 	-- {npc:257001} Old Rot-Chum · {npc:257861} Admiral Lamora
 	["Work the sand crawlers along this stretch of the south-west beach before heading back to port — clear of {npc:257001} to the south and {npc:257861} north of the docks."] = "返回港口前，先沿西南海滩的这一段击杀沙行蟹。避开南边的{npc:257001}和码头北边的{npc:257861}。",
 
