@@ -7,5 +7,5 @@ section: players
   from Polestar Client's Add-ons page or from CurseForge. Updating Polestar
   through an addon manager may remove the old `Polestar_Arcade` folder;
   install Polestar Arcade to get it back.
-- Polestar's own textures take about 27 MB less disk space, pixel for pixel
+- Polestar's own textures take about 40 MB less disk space, pixel for pixel
   the same.
