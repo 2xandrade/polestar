@@ -326,6 +326,7 @@ function Methods.SetClipsChildren(self, v) self.clips = v and true or false end
 function Methods.DoesClipChildren(self) return self.clips == true end
 function Methods.IsMouseEnabled(self) return self.mouse == true end
 function Methods.EnableMouseWheel(self, v) self.mouseWheel = v and true or false end
+function Methods.IsMouseWheelEnabled(self) return self.mouseWheel == true end
 function Methods.SetMovable(self, v) self.movable = v and true or false end
 function Methods.IsMovable(self) return self.movable == true end
 function Methods.SetResizable(self, v) self.resizable = v and true or false end
@@ -655,6 +656,8 @@ function CreateFrame(kind, name, parent, template, id)
 	local f = NewObject(kind or "Frame", name, parent)
 	f.template = template
 	f.id = id
+	-- In WoW, Button and CheckButton frames default to mouse-enabled.
+	if kind == "Button" or kind == "CheckButton" then f.mouse = true end
 	if kind == "StatusBar" or kind == "Slider" then f.minValue, f.maxValue, f.value = 0, 1, 0 end
 	table.insert(stub.frames, f)
 	return f
