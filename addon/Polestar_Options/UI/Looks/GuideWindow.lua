@@ -985,7 +985,7 @@ if O and O.PresetCards and O.Ref then
 		if art.psLabel then art.psLabel:Hide() end
 		local G = art.psCopy
 		if not G then
-			G = UI.GuideFrame.Copy(art, SAMPLE, { layout = layout })
+			G = UI.GuideFrame.Copy(art, SAMPLE, { layout = layout, noMouse = true })
 			art.psCopy = G
 		end
 		O.WithSettings(with, G.Draw)

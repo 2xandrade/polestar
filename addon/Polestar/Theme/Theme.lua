@@ -2833,6 +2833,7 @@ local SKIN_PAINT = {
 			HOUSE_PAINT.checkbox(f)
 			local d = f.psSkin
 			d.box:SetSize(16, 16)
+			if f.psOnWorld then return end
 			fill(d.box):SetVertexColor(Theme.Color("inputBg"))
 			Theme.Border(d.box, Theme.Color("box"))
 		end,

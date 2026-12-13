@@ -577,6 +577,7 @@ local function paintCard(art, id, scheme, alone)
 	if w < 40 or h < 30 then w, h = (W and W.CARD_W or 156) - 2, W and W.CARD_ART or 88 end
 	if not alone and not p.card then hookCard(art, p) end
 	paintMini(p, w, h, alone, art.psCardFit)
+	if W and W.DisableMouseTree then W.DisableMouseTree(art) end
 end
 
 -- Draw skin `id` (its `variant`; Polestar's own look in `scheme`) on `art`:

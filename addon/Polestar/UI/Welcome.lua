@@ -1245,6 +1245,8 @@ local function lookCard(p, style)
 	c.Look:SetPoint("TOPLEFT", c, "TOPLEFT", 5, -5)
 	c.Look:SetPoint("TOPRIGHT", c, "TOPRIGHT", -5, -5)
 	c.Look:SetHeight(PREVIEW_H)
+	c.Look:EnableMouse(false)
+	c.Look:EnableMouseWheel(false)
 	c.Ground = solid(c.Look, "BACKGROUND", 0)
 	c.Ground:SetAllPoints(c.Look)
 	c.Marks, c.Shadows = {}, {}
@@ -2551,6 +2553,8 @@ do
 		r.Art = CreateFrame("Frame", nil, r)
 		r.Art:SetPoint("TOPLEFT", r, "TOPLEFT", 4, -4)
 		r.Art:SetSize(LOOK_W - 8, LOOK_THUMB_H)
+		r.Art:EnableMouse(false)
+		r.Art:EnableMouseWheel(false)
 		if r.Art.SetClipsChildren then r.Art:SetClipsChildren(true) end
 		r.Name = W.Text(r, "small", "textDim")
 		r.Name:SetPoint("TOPLEFT", r.Art, "BOTTOMLEFT", 2, 0)
@@ -2702,6 +2706,7 @@ do
 						-- fit: the whole window shrunk to the thumbnail, not the
 						-- Theme page's crop at a legible scale.
 						pcall(Theme.DrawSkinCard, r.Art, ch.value, nil, true)
+						if W.DisableMouseTree then W.DisableMouseTree(r.Art) end
 					end
 					r:Show()
 					paintLookRow(r)

@@ -403,7 +403,10 @@ function O.PresetCards(opts)
 				local draw
 				if p.draw then
 					draw = function(art)
-						local function go() p.draw(art, p, O.PresetValues(all, p)) end
+						local function go()
+							p.draw(art, p, O.PresetValues(all, p))
+							if W.DisableMouseTree then W.DisableMouseTree(art) end
+						end
 						arts[art] = { go = go, watch = set, prefixes = prefixes }
 						go()
 					end
@@ -499,7 +502,10 @@ function O.SetupCards(opts)
 						values[k] = v
 					end
 					draw = function(art)
-						local function go() opts.draw(art, snap, values) end
+						local function go()
+							opts.draw(art, snap, values)
+							if W.DisableMouseTree then W.DisableMouseTree(art) end
+						end
 						arts[art] = { go = go, all = true }
 						go()
 					end
