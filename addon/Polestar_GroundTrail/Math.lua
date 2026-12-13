@@ -463,6 +463,32 @@ function Trail.ProjectQuad(cam, nlx, nly, nlz, nrx, nry, nrz, flx, fly, flz, frx
 	return ulx, uly, llx, lly, urx, ury, lrx, lry, (dNL + dNR + dFL + dFR) * 0.25, vNear
 end
 
+-- Projects a single 3D ribbon centerline station (x, y, z relative to player) and its unit lateral
+-- direction (nx, ny, nz) at half-width `hw` into screen pixels. Using a tiny 0.20 yd lateral probe
+-- avoids inside-corner self-intersection on sharp bends while preserving exact 3D perspective width
+-- and pitch foreshortening. Returns sx, sy, depth, wx, wy (or nil, depth if behind near plane).
+function Trail.ProjectStation(cam, x, y, z, nx, ny, nz, hw)
+	local vx, vy, vz = x - cam.x, y - cam.y, z - cam.z
+	local fx, fy, fz = cam.fx, cam.fy, cam.fz
+	local depth = vx * fx + vy * fy + vz * fz
+	if depth < RIBBON_NEAR then return nil, depth end
+	local rx, ry = cam.rx, cam.ry
+	local ux, uy, uz = cam.ux, cam.uy, cam.uz
+	local focal, cx, cy = cam.focal, cam.w * 0.5, cam.h * 0.5
+	local invD = focal / depth
+	local sx = cx + (vx * rx + vy * ry) * invD
+	local sy = cy + (vx * ux + vy * uy + vz * uz) * invD
+	local probe = 0.20
+	local px, py, pz = vx + nx * probe, vy + ny * probe, vz + nz * probe
+	local dP = px * fx + py * fy + pz * fz
+	if dP < RIBBON_NEAR then dP = depth end
+	local invP = focal / dP
+	local psx = cx + (px * rx + py * ry) * invP
+	local psy = cy + (px * ux + py * uy + pz * uz) * invP
+	local scale = hw / probe
+	return sx, sy, depth, (psx - sx) * scale, (psy - sy) * scale
+end
+
 -- The height at which the point above (x, y) shows on screen row sy, or nil
 -- when no height in front of the camera does (the row's ray runs level with
 -- the point, or meets its upright behind the camera).

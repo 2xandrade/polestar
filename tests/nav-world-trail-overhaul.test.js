@@ -46,14 +46,24 @@ emit(true)
 	assert.equal(r, true);
 }
 
-test('3D ground ribbon projects SetVertexOffset quads, clips near plane, scrolls UV flow, and switches to Breadcrumbs chevrons', () => run(`
+test('OG Sparkles default (100 yd) uses crisp sparkle.tga, Ribbon paints unbroken stitched 3D quads, and Breadcrumbs draws ground chevrons', () => run(`
 	Polestar.Set("nav.worldTrail", true)
 	NS.ApplyPreset("stardust")
+	near(NS.db.groundLength, 100, "default Stardust length is 100 yd")
+	ok(NS.db.groundStyle == "sparkles", "default Stardust uses OG Sparkles style")
 	W.px, W.py, W.yaw, W.facing, W.pitch, W.zoom = 10, 0, 0, 0, 0.35, 14
 	frame(2.1); frame(0.3)
 	local gr = R.GroundFrame()
-	ok((gr.ribbonUsed or 0) >= 8, "stardust draws 3D ribbon segments: " .. tostring(gr.ribbonUsed))
-	ok((gr.chevUsed or 0) == 0, "ribbon look hides Breadcrumbs chevrons")
+	ok((gr.ribbonUsed or 0) == 0 and (gr.chevUsed or 0) == 0, "OG Sparkles draws no ribbon or chevrons")
+	ok(gr.used > 10 and gr.stars[1]:GetTexture():find("sparkle$"), "OG Sparkles uses crisp sparkle.tga: " .. tostring(gr.stars[1]:GetTexture()))
+
+	-- Switch to Ribbon look: draws continuous stitched 3D ribbon quads with scrolling UV flow
+	NS.ApplyPreset("ribbon")
+	near(NS.db.groundLength, 100, "Ribbon length is 100 yd")
+	frame(0.1)
+	ok((gr.ribbonUsed or 0) >= 8, "Ribbon draws 3D ribbon segments: " .. tostring(gr.ribbonUsed))
+	ok((gr.chevUsed or 0) == 0, "Ribbon hides Breadcrumbs chevrons")
+	ok(gr.stars[1]:GetTexture():find("trail%-mote$"), "Ribbon uses soft trail-mote wisps")
 	local bed1, flow1 = gr.ribbonBed[1], gr.ribbonFlow[1]
 	ok(bed1:IsShown() and flow1:IsShown(), "ribbon bed and flow layers are visible")
 	ok(bed1.vertexOffset and #bed1.vertexOffset == 8, "ribbon bed sets 4 vertex offsets")
@@ -62,6 +72,34 @@ test('3D ground ribbon projects SetVertexOffset quads, clips near plane, scrolls
 	frame(0.25)
 	local vTop1 = gr.ribbonFlow[1].texCoord[3]
 	ok(math.abs(vTop1 - vTop0) > 0.01, "flow UV scrolls forward over time")
+
+	-- Sharp 90-deg curve + off-route merge: consecutive ribbon quads stay stitched with ZERO gaps/breaks.
+	W.route = { legs = { { kind = "walk", current = true, pts = {
+		{0, 0, 0}, {0, 18, 0}, {0, 22, 4}, {0, 22, 35}, {0, 45, 55}
+	} } } }
+	Polestar.Fire("NAV_ROUTE_GEOMETRY")
+	W.px, W.py = 6, 3.5 -- 3.5 yd off-route so off-route merge is active
+	frame(0.1); frame(0.3)
+	ok((gr.ribbonUsed or 0) >= 8, "sharp off-route curve draws continuous ribbon: " .. tostring(gr.ribbonUsed))
+	local function cornerOf(t, idx)
+		local p = t.points[1]
+		local minX, minY, bw, bh = p.x, p.y, t:GetWidth(), t:GetHeight()
+		local vo = t.vertexOffset
+		if idx == 1 then return minX + vo[1], minY + bh + vo[2]
+		elseif idx == 2 then return minX + vo[3], minY + vo[4]
+		elseif idx == 3 then return minX + bw + vo[5], minY + bh + vo[6]
+		else return minX + bw + vo[7], minY + vo[8] end
+	end
+	for i = 1, gr.ribbonUsed - 1 do
+		local ulx, uly = cornerOf(gr.ribbonBed[i], 1)
+		local urx, ury = cornerOf(gr.ribbonBed[i], 3)
+		local llx, lly = cornerOf(gr.ribbonBed[i + 1], 2)
+		local lrx, lry = cornerOf(gr.ribbonBed[i + 1], 4)
+		local function dist2(ax, ay, bx, by) return math.sqrt((ax - bx) ^ 2 + (ay - by) ^ 2) end
+		local sameOrder = dist2(ulx, uly, llx, lly) < 0.05 and dist2(urx, ury, lrx, lry) < 0.05
+		local swapped = dist2(ulx, uly, lrx, lry) < 0.05 and dist2(urx, ury, llx, lly) < 0.05
+		ok(sameOrder or swapped, "ribbon quads " .. i .. " and " .. (i + 1) .. " stitch seamlessly with zero gap")
+	end
 
 	-- Near-plane clipping: a segment crossing behind the near plane clips smoothly instead of dropping.
 	local cam = T.Camera(0, 0.25, 4, T.Focal(90, 1080), 1920, 1080, 1.8)
@@ -106,6 +144,7 @@ test('cross-slope banking tilts 3D ribbon edges onto cached side-hills without t
 test('widening Width never amputates requested Length (#5820)', () => run(`
 	Polestar.Set("nav.worldTrail", true)
 	NS.ApplyPreset("lantern")
+	Polestar.Set("nav.worldTrailStyle", "ribbon")
 	Polestar.Set("nav.worldTrailLength", 80)
 	Polestar.Set("nav.worldTrailGap", 0.6)
 	Polestar.Set("nav.worldTrailMax", 200)
@@ -269,6 +308,24 @@ test('mouse-wheel zoom keeps pitch locked unless ActionCam dynamic pitch is enab
 		frame(0.05)
 		near(R.CameraState().pitch, 0.36, "zooming to " .. z .. " preserves held pitch", 1e-3)
 	end
+
+	-- Holding Right Mouse Button to run straight (dy == 0) keeps pitch locked & stiff over marker jitter
+	W.cursor = { 0, 0 }
+	W.marker = true
+	W.pin = { uiMapID = 1, position = { x = 0.5, y = 1 } }
+	W.px, W.py, W.yaw, W.facing, W.pitch, W.zoom, W.speed = 20, 0, 0, 0, 0.36, 15, 7
+	W.looking = true; W.right = true
+	frame(0.05)
+	for i = 1, 10 do
+		W.px = W.px + 0.35
+		-- Simulate +/-2 px marker vertical wobble while running straight with RMB held (dy == 0)
+		local cam0 = T.Camera(0, 0.36, 15, T.Focal(90, 1080), 1920, 1080, T.PivotHeight())
+		local mx, my = T.Project(cam0, 200 - W.px, 0, 0)
+		W.center = { mx, my + ((i % 2 == 0) and 2 or -2) }
+		frame(0.05)
+		near(R.CameraState().pitch, 0.36, "RMB-hold running with dy==0 keeps pitch locked stiff", 0.002)
+	end
+	W.center = nil; W.looking = false; W.right = false; W.cursor = nil
 
 	-- Keyboard turning in place (speed == 0, facing changing) runs at full 60 Hz display rate
 	W.marker = false; W.speed = 0

@@ -62,9 +62,11 @@ local function newOwner(frame)
 end
 
 local rib = {
-	lx = {}, ly = {}, lz = {},
-	rx = {}, ry = {}, rz = {},
-	a = {}, f = {},
+	cx = {}, cy = {}, cz = {}, sz = {},
+	nx = {}, ny = {}, nz = {}, snz = {},
+	hw = {}, a = {}, f = {},
+	scx = {}, scy = {}, sd = {}, sa = {}, sf = {},
+	slx = {}, sly = {}, srx = {}, sry = {},
 }
 function rib.unsnap(tex)
 	if tex.SetSnapToPixelGrid then tex:SetSnapToPixelGrid(false) end
@@ -74,14 +76,19 @@ end
 
 local function sprite(owner, i)
 	local star = owner.stars[i]
+	local wantTex = (NS.db and (NS.db.groundStyle == "ribbon" or NS.db.groundStyle == "chevrons")) and (MEDIA .. "trail-mote") or (MEDIA .. "sparkle")
 	if not star then
 		local halo = rib.unsnap(owner:CreateTexture(nil, "ARTWORK"))
 		halo:SetTexture(MEDIA .. "glow", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE", "TRILINEAR")
 		halo:SetBlendMode("ADD")
 		star = rib.unsnap(owner:CreateTexture(nil, "OVERLAY"))
-		star:SetTexture(MEDIA .. "trail-mote", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE", "TRILINEAR")
+		star:SetTexture(wantTex, "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE", "TRILINEAR")
 		star:SetBlendMode("ADD")
+		star._tex = wantTex
 		owner.stars[i], owner.halos[i] = star, halo
+	elseif star._tex ~= wantTex then
+		star:SetTexture(wantTex, "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE", "TRILINEAR")
+		star._tex = wantTex
 	end
 	return star, owner.halos[i]
 end
@@ -130,7 +137,7 @@ local function place(owner, i, point, x, y, size, alpha, rotation, haloAspect, c
 		local hh = hw * aspect
 		halo:SetSize(hw, hh)
 		halo:SetVertexColor(r, g, b)
-		if NS.db and NS.db.groundWidth > 0.05 then h = h * 0.50 end
+		if NS.db and NS.db.groundStyle == "ribbon" then h = h * 0.50 end
 		halo:SetAlpha(h > 1 and 1 or h)
 		halo:Show()
 	else
@@ -412,6 +419,7 @@ end
 local function trackMouse(elapsed)
 	local dx, dy = call(GetCursorDelta)
 	local readable = type(dx) == "number" and type(dy) == "number" and not secret(dx, dy)
+	if readable then mouse.hasCursor = true end
 	local looking = IsMouselooking and IsMouselooking() and true or false
 	local left = not looking and IsMouseButtonDown and IsMouseButtonDown("LeftButton") and true or false
 	-- A left drag moves the camera only when it starts on the world, not on a UI window or slider.
@@ -741,6 +749,13 @@ end
 
 local function cameraMoving(zoom)
 	local moving = dragging()
+	-- In live WoW (where cursor deltas are readable), simply holding Right/Left mouse button to
+	-- steer or run with zero vertical cursor movement does NOT tilt camera pitch. Keep pitch
+	-- locked and stiff instead of feeding raw marker pixel jitter into pitch on every frame.
+	if moving and mouse.hasCursor and not mouse.blind and not mouse.pitchKey and not mouse.pad.looking
+		and math.abs(mouse.dy or 0) == 0 then
+		moving = false
+	end
 	if camState.zoom ~= zoom then
 		local prev = camState.zoom
 		camState.zoom = zoom
@@ -909,14 +924,15 @@ local function fromMarker(c, px, py, path, ax, ay, d3, zoom, focal, width, heigh
 		elseif sol and math.abs(sol.dz - rise) <= math.max(LIFT_MAX, d2 * 0.5) then
 			local rawLift = sol.dz - rise
 			if hadLock and dt and dt > 0 and dt < 0.25 then
-				-- Critically damped alpha-beta filter: crushes +/-1 px marker quantization jitter
-				-- on camState.lift while tracking genuine hill climbs with near-zero ramp lag.
+				-- Critically damped alpha-beta filter: crushes +/-1-2 px marker quantization jitter
+				-- on camState.lift while tracking genuine hill climbs smoothly without vertical shaking.
 				local vel = camState.liftVel or 0
 				local pred = camState.lift + vel * dt
 				local err = rawLift - pred
-				local a = 1 - math.exp(-dt / 0.11)
-				if math.abs(err) > 0.35 then
-					local boost = (math.abs(err) - 0.35) / 0.35
+				local a = 1 - math.exp(-dt / 0.14)
+				local dead = 0.35
+				if math.abs(err) > dead then
+					local boost = (math.abs(err) - dead) / dead
 					if boost > 1 then boost = 1 end
 					a = a + boost * (0.95 - a)
 				end
@@ -929,13 +945,22 @@ local function fromMarker(c, px, py, path, ax, ay, d3, zoom, focal, width, heigh
 			else
 				camState.lift, camState.liftVel = rawLift, 0
 			end
-			-- Gently damp tiny yaw quantization jitter while walking straight; snap on any turn.
-			if hadLock and not turning and dt and dt > 0 and dt < 0.25 then
-				local dYaw = (sol.yaw - camState.yaw + math.pi) % (2 * math.pi) - math.pi
+			-- Predict-then-filter yaw: follows character turns with zero lag (and locks onto exact
+			-- facing under right-button mouselook) while crushing side-to-side marker pixel jitter.
+			if hadLock and dt and dt > 0 and dt < 0.25 then
+				local lookingNow = IsMouselooking and IsMouselooking()
+				local predYaw = camState.yaw
+				if lookingNow and facing then
+					predYaw = facing
+				elseif facing and camState.lastFacing then
+					local df = (facing - camState.lastFacing + math.pi) % (2 * math.pi) - math.pi
+					predYaw = camState.yaw + df
+				end
+				local dYaw = (sol.yaw - predYaw + math.pi) % (2 * math.pi) - math.pi
 				local ady = math.abs(dYaw)
-				if ady <= 0.025 then
-					local tauY = ady <= 0.004 and 0.13 or 0.09
-					sol.yaw = camState.yaw + dYaw * (1 - math.exp(-dt / tauY))
+				if ady <= 0.035 then
+					local tauY = lookingNow and 0.24 or (ady <= 0.006 and 0.22 or 0.14)
+					sol.yaw = predYaw + dYaw * (1 - math.exp(-dt / tauY))
 				end
 			end
 			camState.spikePitch = nil
@@ -980,11 +1005,11 @@ local function fromMarker(c, px, py, path, ax, ay, d3, zoom, focal, width, heigh
 			-- and rejects single-frame outlier blips, while snapping immediately on drags or real turns.
 			local dPitch = sol.pitch - camState.pitch
 			local adp = math.abs(dPitch)
-			if adp <= 0.012 then
+			if adp <= 0.016 then
 				camState.spikePitch = nil
-				local tauP = adp <= 0.004 and 0.14 or (0.14 - (adp - 0.004) / 0.008 * 0.05)
+				local tauP = adp <= 0.006 and 0.22 or (0.22 - (adp - 0.006) / 0.010 * 0.10)
 				sol.pitch = camState.pitch + dPitch * (1 - math.exp(-dt / tauP))
-			elseif adp <= 0.035 then
+			elseif adp <= 0.038 then
 				if camState.spikePitch and clock - (camState.spikeAt or -math.huge) < 0.25
 					and math.abs(sol.pitch - camState.spikePitch) <= 0.012 then
 					camState.spikePitch = nil
@@ -996,13 +1021,19 @@ local function fromMarker(c, px, py, path, ax, ay, d3, zoom, focal, width, heigh
 			else
 				camState.spikePitch = nil
 			end
-			if not turning then
-				local dYaw = (sol.yaw - camState.yaw + math.pi) % (2 * math.pi) - math.pi
-				local ady = math.abs(dYaw)
-				if ady <= 0.025 then
-					local tauY = ady <= 0.004 and 0.13 or 0.09
-					sol.yaw = camState.yaw + dYaw * (1 - math.exp(-dt / tauY))
-				end
+			local lookingNow = IsMouselooking and IsMouselooking()
+			local predYaw = camState.yaw
+			if lookingNow and facing then
+				predYaw = facing
+			elseif facing and camState.lastFacing then
+				local df = (facing - camState.lastFacing + math.pi) % (2 * math.pi) - math.pi
+				predYaw = camState.yaw + df
+			end
+			local dYaw = (sol.yaw - predYaw + math.pi) % (2 * math.pi) - math.pi
+			local ady = math.abs(dYaw)
+			if ady <= 0.035 then
+				local tauY = lookingNow and 0.24 or (ady <= 0.006 and 0.22 or 0.14)
+				sol.yaw = predYaw + dYaw * (1 - math.exp(-dt / tauY))
 			end
 		else
 			camState.spikePitch = nil
@@ -1853,7 +1884,8 @@ end
 -- for zero-width Breadcrumbs. Allocates zero tables per paint.
 function rib.draw(owner, cam, path, along, start, stop, length, loose, offX, offY, baseZ, px, py, d2, slope, up, lift, zoom, reveal, db)
 	local baseAlpha = (style and style.alpha or 0) * reveal
-	if baseAlpha <= 0.01 or stop <= start or length <= 0 then return 0, 0 end
+	local mode = db.groundStyle or "sparkles"
+	if mode == "sparkles" or baseAlpha <= 0.01 or stop <= start or length <= 0 then return 0, 0 end
 	local r, g, b = rgb[1], rgb[2], rgb[3]
 	local fr, fg, fb = r + (1 - r) * 0.22, g + (1 - g) * 0.22, b + (1 - b) * 0.22
 	local cross = Terrain and Terrain.CrossHeight
@@ -1861,8 +1893,8 @@ function rib.draw(owner, cam, path, along, start, stop, length, loose, offX, off
 	local farDissolve = math.max(4, length * 0.22)
 	local subt = db.subtlety or 0.35
 
-	-- Zero-width look (Breadcrumbs): perspective-projected ground chevrons anchored on the road.
-	if db.groundWidth <= 0.05 then
+	-- Chevrons style (Breadcrumbs or user-chosen): perspective-projected ground chevrons anchored on the road.
+	if mode == "chevrons" then
 		local step = math.max(2.2, db.groundGap)
 		local origin = path.origin or 0
 		local worldStart = start + origin
@@ -1938,19 +1970,43 @@ function rib.draw(owner, cam, path, along, start, stop, length, loose, offX, off
 		return 0, chevUsed
 	end
 
-	-- Continuous 3D ground ribbon: non-uniform stations (denser near feet for silky curves)
-	-- up to 36 segments, with cross-slope banking and world-locked UV flow scrolling.
-	local segs = math.floor(span / 1.15 + 0.5)
-	if segs < 8 then segs = 8 elseif segs > 36 then segs = 36 end
+	-- Continuous 3D ground ribbon: world-locked stations (frozen on the terrain while moving so
+	-- vertices never crawl or accordion-stretch), post-merge tangent normals (so off-route merges
+	-- never shear sideways), obstacle-safe hillside banking, 3-tap height smoothing, and
+	-- shared-vertex inside-corner miter clamping so curves, hills, and rocks stay 100% unbroken.
+	local origin = path.origin or 0
+	local step = db.groundLength > 90 and 3.0 or (db.groundLength > 50 and 1.9 or 1.35)
 	local widthBase = 0.36 + 0.28 * math.min(3, db.groundWidth)
-	local lx, ly, lz, rx, ry, rz, aa, ff = rib.lx, rib.ly, rib.lz, rib.rx, rib.ry, rib.rz, rib.a, rib.f
-	local count = 0
-	for i = 0, segs do
-		local frac = i / segs
-		local a = start + span * (frac ^ 1.35)
+	local cxA, cyA, czA, szA = rib.cx, rib.cy, rib.cz, rib.sz
+	local nxA, nyA, nzA, snzA = rib.nx, rib.ny, rib.nz, rib.snz
+	local hwA, aa, ff = rib.hw, rib.a, rib.f
+	local maxStations = 44
+	local k0 = math.floor((start + origin) / step) + 1
+	local k1 = math.ceil((stop + origin) / step) - 1
+	local kSpan = k1 - k0 + 1
+	local kStep = kSpan > (maxStations - 2) and math.ceil(kSpan / (maxStations - 2)) or 1
+	-- Build world-locked station distances (zero closures/allocations).
+	local count = 1
+	aa[1] = start
+	for k = k0, k1, kStep do
+		if count >= maxStations - 1 then break end
+		local a = k * step - origin
+		if a > start + 0.18 and a < stop - 0.18 then
+			count = count + 1
+			aa[count] = a
+		end
+	end
+	if stop > aa[count] + 0.12 and count < maxStations then
+		count = count + 1
+		aa[count] = stop
+	end
+	-- Populate merged 3D centerline positions & fade; stop cleanly at strip coverage if known.
+	local validCount = 0
+	for i = 1, count do
+		local a = aa[i]
 		local pz = baseZ and profileAt(a)
 		if heights.path and not pz then break end
-		local wx, wy, nx, ny = Trail.SmoothPointAt(path, a, 1.5)
+		local wx, wy = Trail.PointAt(path, a)
 		local m = 1 - (a - along) / MERGE
 		if m > 0 then
 			m = m * m * (3 - 2 * m)
@@ -1969,46 +2025,182 @@ function rib.draw(owner, cam, path, along, start, stop, length, loose, offX, off
 			local far = 2 * (stop - a) / length
 			if far < 1 then fade = fade * (1 - loose + loose * (far > 0 and far or 0)) end
 		end
-		local lxW, lyW = wx + nx * hw, wy + ny * hw
-		local rxW, ryW = wx - nx * hw, wy - ny * hw
-		local zL, zR
+		local hz
 		if pz then
-			local maxD = hw * 0.75
-			zL = (cross and cross(lxW, lyW, pz, maxD) or pz) - baseZ + lift
-			zR = (cross and cross(rxW, ryW, pz, maxD) or pz) - baseZ + lift
+			hz = pz - baseZ + lift
 		else
 			local ox, oy = wx - px, wy - py
 			local way = math.sqrt(ox * ox + oy * oy) / d2
-			local hz = slope * (way < 1 and way or 1) - up + lift
-			zL, zR = hz, hz
+			hz = slope * (way < 1 and way or 1) - up + lift
 		end
-		count = count + 1
-		lx[count], ly[count], lz[count] = lxW - px, lyW - py, zL
-		rx[count], ry[count], rz[count] = rxW - px, ryW - py, zR
-		aa[count], ff[count] = a, fade
+		validCount = validCount + 1
+		cxA[validCount], cyA[validCount], czA[validCount] = wx - px, wy - py, hz
+		hwA[validCount], aa[validCount], ff[validCount] = hw, a, fade
 	end
+	count = validCount
 	if count < 2 then return 0, 0 end
 
-	local origin = path.origin or 0
-	local tileYd = 5.5
-	local flowScroll = camState.animated and ((groundPhase * 0.50) % 1) or 0
+	-- Compute smooth centered-difference horizontal normals AFTER off-route merge so the ribbon
+	-- is always strictly perpendicular to the actual drawn curve (never sheared near player feet).
+	for i = 1, count do
+		local i0 = i > 1 and i - 1 or 1
+		local i1 = i < count and i + 1 or count
+		local dx, dy = cxA[i1] - cxA[i0], cyA[i1] - cyA[i0]
+		local dLen = math.sqrt(dx * dx + dy * dy)
+		local nx, ny
+		if dLen > 1e-4 then
+			nx, ny = -dy / dLen, dx / dLen
+		elseif i > 1 then
+			nx, ny = nxA[i - 1], nyA[i - 1]
+		else
+			nx, ny = 0, 1
+		end
+		nxA[i], nyA[i] = nx, ny
+		-- Obstacle-safe hillside tilt: only bank when left and right cached ground heights
+		-- agree symmetrically with the centerline (rejects rocks, tents, curbs, or walls
+		-- beside one edge of the trail so they never twist or notch the ribbon).
+		local nz = 0
+		if baseZ and cross then
+			local pz = czA[i] + baseZ - lift
+			local probe = math.min(0.85, hwA[i])
+			local wx, wy = cxA[i] + px, cyA[i] + py
+			local zL = cross(wx + nx * probe, wy + ny * probe, pz, 0.45)
+			local zR = cross(wx - nx * probe, wy - ny * probe, pz, 0.45)
+			if zL and zR and math.abs((zL + zR) * 0.5 - pz) <= 0.14 then
+				local tilt = (zL - zR) / (2 * probe) * 0.45
+				if tilt > 0.16 then tilt = 0.16 elseif tilt < -0.16 then tilt = -0.16 end
+				nz = tilt
+			end
+		end
+		nzA[i] = nz
+	end
+
+	-- Gentle 3-tap height & roll smoothing across interior stations so small bumps never kink the strip.
+	szA[1], snzA[1] = czA[1], nzA[1]
+	szA[count], snzA[count] = czA[count], nzA[count]
+	for i = 2, count - 1 do
+		local avg = (czA[i - 1] + czA[i + 1]) * 0.5
+		if math.abs(czA[i] - avg) <= 1.2 then
+			szA[i] = czA[i] * 0.60 + avg * 0.40
+		else
+			szA[i] = czA[i]
+		end
+		snzA[i] = nzA[i] * 0.50 + (nzA[i - 1] + nzA[i + 1]) * 0.25
+	end
+
+	-- Project stations into a connected screen-space strip, clipping smoothly at the near plane.
+	local scx, scy, sd, sa, sf = rib.scx, rib.scy, rib.sd, rib.sa, rib.sf
+	local slx, sly, srx, sry = rib.slx, rib.sly, rib.srx, rib.sry
+	local pCount = 0
+	local prevIn, prevD = false, 0
+	local nearClip = 0.65
+	for i = 1, count do
+		local sx, sy, depth, wx, wy = Trail.ProjectStation(cam, cxA[i], cyA[i], szA[i], nxA[i], nyA[i], snzA[i], hwA[i])
+		if sx then
+			if not prevIn and i > 1 and prevD < nearClip and depth > prevD + 1e-4 then
+				local t = (nearClip - prevD) / (depth - prevD)
+				if t > 0 and t < 0.96 then
+					local ix = cxA[i - 1] + (cxA[i] - cxA[i - 1]) * t
+					local iy = cyA[i - 1] + (cyA[i] - cyA[i - 1]) * t
+					local iz = szA[i - 1] + (szA[i] - szA[i - 1]) * t
+					local inx = nxA[i - 1] + (nxA[i] - nxA[i - 1]) * t
+					local iny = nyA[i - 1] + (nyA[i] - nyA[i - 1]) * t
+					local inz = snzA[i - 1] + (snzA[i] - snzA[i - 1]) * t
+					local ihw = hwA[i - 1] + (hwA[i] - hwA[i - 1]) * t
+					local csx, csy, cd, cwx, cwy = Trail.ProjectStation(cam, ix, iy, iz, inx, iny, inz, ihw)
+					if csx then
+						pCount = pCount + 1
+						scx[pCount], scy[pCount], sd[pCount] = csx, csy, cd
+						slx[pCount], sly[pCount] = csx + cwx, csy + cwy
+						srx[pCount], sry[pCount] = csx - cwx, csy - cwy
+						sa[pCount] = aa[i - 1] + (aa[i] - aa[i - 1]) * t
+						sf[pCount] = ff[i - 1] + (ff[i] - ff[i - 1]) * t
+					end
+				end
+			end
+			pCount = pCount + 1
+			scx[pCount], scy[pCount], sd[pCount] = sx, sy, depth
+			slx[pCount], sly[pCount] = sx + wx, sy + wy
+			srx[pCount], sry[pCount] = sx - wx, sy - wy
+			sa[pCount], sf[pCount] = aa[i], ff[i]
+			prevIn, prevD = true, depth
+		else
+			prevIn, prevD = false, depth or 0
+		end
+	end
+	if pCount < 2 then return 0, 0 end
+
+	-- Anti-pinch guard: where a steep slope or sideways bend nearly aligns the projected 3D normal
+	-- with the screen tangent, maintain a smooth foreshortened perpendicular width so the ribbon
+	-- never collapses into a thin razor line.
+	local aspect = camState.haloAspect or 0.42
+	for i = 1, pCount do
+		local i0 = i > 1 and i - 1 or 1
+		local i1 = i < pCount and i + 1 or pCount
+		local stx, sty = scx[i1] - scx[i0], scy[i1] - scy[i0]
+		local sLen = math.sqrt(stx * stx + sty * sty)
+		if sLen > 0.5 then
+			local ux, uy = stx / sLen, sty / sLen
+			-- Screen-space left perpendicular of forward tangent (ux, uy) in y-up is (-uy, ux).
+			local pxL, pyL = -uy, ux
+			local wx, wy = slx[i] - scx[i], sly[i] - scy[i]
+			local dotP = wx * pxL + wy * pyL
+			local minW = math.max(2.5, (cam.focal * widthBase * 0.55 / sd[i]) * aspect)
+			if dotP < minW * 0.65 then
+				local boost = minW * 0.65 - dotP
+				wx, wy = wx + pxL * boost, wy + pyL * boost
+				slx[i], sly[i] = scx[i] + wx, scy[i] + wy
+				srx[i], sry[i] = scx[i] - wx, scy[i] - wy
+			end
+		end
+	end
+
+	-- Shared-vertex inside-corner miter clamp: prevents inner curve edges from folding backward
+	-- into bow-ties on sharp bends or hill crests while keeping adjacent quads 100% stitched.
+	for i = 1, pCount - 1 do
+		local tx, ty = scx[i + 1] - scx[i], scy[i + 1] - scy[i]
+		local len = math.sqrt(tx * tx + ty * ty)
+		if len > 0.25 then
+			local ux, uy = tx / len, ty / len
+			local pL = (slx[i + 1] - slx[i]) * ux + (sly[i + 1] - sly[i]) * uy
+			if pL < 0.25 then
+				local mx, my = (slx[i] + slx[i + 1]) * 0.5, (sly[i] + sly[i + 1]) * 0.5
+				slx[i], sly[i] = mx - ux * 0.15, my - uy * 0.15
+				slx[i + 1], sly[i + 1] = mx + ux * 0.15, my + uy * 0.15
+			end
+			local pR = (srx[i + 1] - srx[i]) * ux + (sry[i + 1] - sry[i]) * uy
+			if pR < 0.25 then
+				local mx, my = (srx[i] + srx[i + 1]) * 0.5, (sry[i] + sry[i + 1]) * 0.5
+				srx[i], sry[i] = mx - ux * 0.15, my - uy * 0.15
+				srx[i + 1], sry[i + 1] = mx + ux * 0.15, my + uy * 0.15
+			end
+		end
+	end
+
+	local tileYd = 6.5
+	local flowScroll = camState.animated and ((groundPhase * 0.35) % 1) or 0
 	local bedScale = baseAlpha * 0.64
 	local flowScale = baseAlpha * (0.58 + 0.24 * (1 - subt))
 	local fr2, fg2, fb2 = r + (1 - r) * 0.30, g + (1 - g) * 0.30, b + (1 - b) * 0.30
+	local vw, vh = cam.w, cam.h
 	local ribUsed = 0
-	for i = 1, count - 1 do
-		local segFade = (ff[i] + ff[i + 1]) * 0.5
+	for i = 1, pCount - 1 do
+		local segFade = (sf[i] + sf[i + 1]) * 0.5
 		if segFade > 0.015 then
-			local ulx, uly, llx, lly, urx, ury, lrx, lry, midD, vNear = Trail.ProjectQuad(
-				cam,
-				lx[i], ly[i], lz[i],
-				rx[i], ry[i], rz[i],
-				lx[i + 1], ly[i + 1], lz[i + 1],
-				rx[i + 1], ry[i + 1], rz[i + 1]
-			)
-			if ulx then
-				-- Horizon grazing attenuation: preserves full richness at normal camera pitches while
-				-- preventing additive blowout where flat crests stack nearly edge-on.
+			local llx, lly, lrx, lry = slx[i], sly[i], srx[i], sry[i]
+			local ulx, uly, urx, ury = slx[i + 1], sly[i + 1], srx[i + 1], sry[i + 1]
+			if not ((ulx < -64 and urx < -64 and llx < -64 and lrx < -64)
+				or (ulx > vw + 64 and urx > vw + 64 and llx > vw + 64 and lrx > vw + 64)
+				or (uly < -64 and ury < -64 and lly < -64 and lry < -64)
+				or (uly > vh + 64 and ury > vh + 64 and lly > vh + 64 and lry > vh + 64)) then
+				local c1 = (urx - ulx) * (lly - uly) - (ury - uly) * (llx - ulx)
+				if c1 > 0 then
+					ulx, urx = urx, ulx
+					uly, ury = ury, uly
+					llx, lrx = lrx, llx
+					lly, lry = lry, lly
+				end
+				local midD = (sd[i] + sd[i + 1]) * 0.5
 				local segPx = math.sqrt(((ulx + urx - llx - lrx) * 0.5) ^ 2 + ((uly + ury - lly - lry) * 0.5) ^ 2)
 				local wPx = math.sqrt(((urx - ulx + lrx - llx) * 0.5) ^ 2 + ((ury - uly + lry - lly) * 0.5) ^ 2)
 				local grazing = segPx / math.max(wPx * 0.16, 1)
@@ -2019,8 +2211,7 @@ function rib.draw(owner, cam, path, along, start, stop, length, loose, offX, off
 				local bedA, flowA = bedScale * atten, flowScale * atten
 				if bedA > 0.008 or flowA > 0.008 then
 					local bed, flow = rib.pair(owner, ribUsed + 1)
-					local a0 = aa[i] + (aa[i + 1] - aa[i]) * vNear + origin
-					local a1 = aa[i + 1] + origin
+					local a0, a1 = sa[i] + origin, sa[i + 1] + origin
 					local rawTop = -(a1 / tileYd) + flowScroll
 					local vTop = rawTop - math.floor(rawTop)
 					local vBot = vTop + (a1 - a0) / tileYd
@@ -2144,42 +2335,33 @@ local function emitOne(wx, wy, k, nx, ny, fade)
 				local h7 = Trail.Hash(id, 7)
 				local h8 = Trail.Hash(id, 8)
 				local h9 = Trail.Hash(id, 9)
-				local lat, fwd, mul, floatZ = side * style.jitter, 0, 1, 0
+				local lat, fwd, mul, floatZ = side * style.jitter * 0.45, 0, 1, 0
 				local mote, hue, crest = false, 0, 0
 				if j == 0 then
-					-- Ground-anchored core starlight glint: keeps the chosen look's exact tint
-					-- and locks 3D depth to the path while gentle wave sway breathes life into
-					-- the ribbon; when the continuous 3D ground ribbon or ground chevrons carry
-					-- the main path, soften core dots so the ribbon/chevrons stay sleek and clean.
-					if Trail.Sparkle == ns.RouteSparkle.Twinkle then
-						alpha = alpha * (db.groundWidth > 0.05 and 0.56 or 0.42)
-						mul = db.groundWidth > 0.05 and 0.78 or 0.70
+					-- Ground-anchored core starlight glint: full crisp vibrancy for OG Sparkles;
+					-- softened when the continuous 3D ribbon or ground chevrons carry the main path.
+					if Trail.Sparkle == ns.RouteSparkle.Twinkle and (db.groundStyle == "ribbon" or db.groundStyle == "chevrons") then
+						alpha = alpha * (db.groundStyle == "ribbon" and 0.50 or 0.42)
+						mul = db.groundStyle == "ribbon" and 0.74 or 0.70
 						scale = scale * mul
 					end
-					if buoyancy > 0.01 and animated then
-						local sway = math.sin(clock * 0.85 + k * 0.65) * 0.12 * taper
-						lat = lat + sway * buoyancy
-					end
 				else
-					-- Low ground-hugging shimmer & mini glints: hug the dirt/road (~0.02-0.22 yd)
-					-- instead of floating chest/head high; lively low-subtlety looks (Fairy) lift
-					-- gently higher while still keeping the trail grounded.
+					-- Stiff, ground-hugging embers & mini glints: firmly anchored laterally along
+					-- the ribbon (no side-to-side swirl/wobble) with gentle vertical hover.
 					hue = h8 * 2 - 1
 					crest = scale > 0.95 and (scale - 0.95) / 0.25 or 0
 					if crest > 1 then crest = 1 end
-					mote = h9 < 0.62
-					local life = animated and ((clock * (0.18 + 0.22 * h7) + h5) % 1) or h5
-					local lifeFade = animated and (0.62 + 0.38 * math.sin(life * math.pi)) or 1
+					mote = h9 < 0.65
+					local life = animated and ((clock * (0.14 + 0.16 * h7) + h5) % 1) or h5
+					local lifeFade = animated and (0.68 + 0.32 * math.sin(life * math.pi)) or 1
 					alpha = alpha * lifeFade
-					local swirl = animated and math.sin(clock * (0.65 + 0.45 * h8) + h6 * 6.2832) * 0.20 or 0
-					local spread = (h5 * 2 - 1) * width2 + swirl * buoyancy
-					lat = spread * (1 + 0.12 * life * buoyancy)
-					fwd = (h6 - 0.5) * spacing + (animated and (life - 0.5) * 0.20 * buoyancy or 0)
-					mul = mote and (0.38 + 0.28 * h7) or (0.50 + 0.32 * h7)
+					lat = (h5 * 2 - 1) * width2 * 0.85
+					fwd = (h6 - 0.5) * spacing
+					mul = mote and (0.36 + 0.24 * h7) or (0.46 + 0.28 * h7)
 					scale = scale * mul
 					if buoyancy > 0.01 then
 						local arc = animated and math.sin(life * math.pi) or (0.35 + 0.65 * h5)
-						local ceiling = 0.12 + 0.08 * h8 + 0.10 * playful
+						local ceiling = 0.10 + 0.06 * h8 + 0.10 * playful
 						floatZ = (0.02 + ceiling * arc) * buoyancy
 					end
 				end

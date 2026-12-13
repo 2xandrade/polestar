@@ -1,8 +1,10 @@
 ---
 section: players
 ---
-- Ground trail now paints a continuous 3D ground-hugging light ribbon with
-  smooth directional flow (and perspective ground chevrons on Breadcrumbs),
-  eliminates uphill height lag and sprite-budget length cutoffs (#5820),
-  reduces sparkle flicker, and steadies camera tracking through left-drag
-  orbits, mouse-wheel zoom, keyboard turns, shapeshift forms, and ActionCam.
+- Ground trail adds a Trail style selector (Sparkles, Ribbon, Chevrons) so all
+  classic sparkle looks stay available alongside a continuous 3D ground ribbon
+  and flat perspective chevrons, raises the default reach to 100 yards, fixes
+  ribbon gaps over curves and obstacles, eliminates uphill height lag and
+  sprite-budget length cutoffs (#5820), reduces sparkle flicker, and steadies
+  camera tracking through movement, left-drag orbits, mouse-wheel zoom,
+  keyboard turns, shapeshift forms, and ActionCam.
