@@ -24463,6 +24463,28 @@
 				{ "kind": "in-game-check", "ref": "#3917, and a player on Discord (2026-12-10): 100+ Scourge kills on Sorrow Hill without the Commission worn, no Scourgestone" }
 			],
 			"issue": 3917
+		},
+		{
+			"id": "6021-looking-further-tower-elites",
+			"faction": "Alliance",
+			"at": {
+				"quest": 248,
+				"goal": "turnin",
+				"guide": "forever/alliance/04-redridge-mountains"
+			},
+			"tip": "West to the intact watch tower beside Stonewatch Keep to leave the Glyph in the empty jar at the top. Careful: level 24-27 Blackrock elites guard the keep and the tower stairs — bring a friend or slip past carefully.",
+			"note": "#6021: Looking Further (248, type 1 group quest in quest.jsonl) enters Stonewatch Keep's watch tower, which is guarded outside and inside by level 24-27 elites; the tip only told the player to climb the tower with no elite warning.",
+			"source": [
+				{
+					"kind": "in-game-check",
+					"ref": "#6021: NightElf Druid level 27 died at Stonewatch Keep watchtower (58.23, 49.57)"
+				},
+				{
+					"kind": "client",
+					"ref": "forever-db/data/quest.jsonl: quest 248 Looking Further has type 1"
+				}
+			],
+			"issue": 6021
 		}
 	]
 }
