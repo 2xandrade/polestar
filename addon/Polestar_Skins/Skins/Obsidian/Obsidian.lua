@@ -623,7 +623,7 @@ local PAINT = {
 		local box = frame.psSkin and frame.psSkin.box
 		if box then
 			if frame.psOnWorld then
-				kit.fill(box):SetVertexColor(0.02, 0.03, 0.06, 0.24)
+				kit.fill(box):SetVertexColor(0.02, 0.03, 0.06, 0.60)
 				kit.border(box, 0.80, 0.85, 0.94, 0.68)
 			else
 				kit.fill(box):SetVertexColor(0.028, 0.042, 0.078, 0.92)
@@ -775,9 +775,6 @@ local function syncGuideWindow(parts)
 	end
 	if parts.band then
 		parts.band:SetAlpha(floating and 0 or 1)
-	end
-	if parts.tabEdge and parts.tabEdge.Add and parts.tabEdge.Add.Edges then
-		for _, t in ipairs(parts.tabEdge.Add.Edges) do t:SetAlpha(0); t:Hide() end
 	end
 	-- Live Transparent toggle sync
 	if parts.nav then
