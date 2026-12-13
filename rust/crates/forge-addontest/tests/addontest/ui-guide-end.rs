@@ -272,10 +272,6 @@ fn a_long_next_guide_title_keeps_start_and_close_within_the_footer_6270() {
 		emit({ long = longView, short = shortView })"#);
 	assert_eq!(out["long"]["go"], "Start guide");
 	assert_eq!(out["long"]["later"], "Close");
-	assert!(
-		out["long"]["rowW"].as_f64().unwrap() <= out["long"]["innerW"].as_f64().unwrap(),
-		"Close and Start stay inside the footer: {}",
-		out["long"]
-	);
+	assert!(out["long"]["rowW"].as_f64().unwrap() <= out["long"]["innerW"].as_f64().unwrap(), "Close and Start stay inside the footer: {}", out["long"]);
 	assert_eq!(out["short"]["go"], "Start Westfall", "short next-guide titles keep Start <title>");
 }
