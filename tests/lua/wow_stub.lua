@@ -131,10 +131,22 @@ function Methods.GetDebugName(self) return self.name or tostring(self) end
 function Methods.GetParent(self) return self.parent end
 -- As in the client, an anchor on a frame that moved to another parent after it was made stops resolving: the
 -- frame anchored there has no size and draws nothing (IsRectValid false) until it is anchored again.
+local function isRegionKind(kind)
+	return kind == "Texture" or kind == "FontString" or kind == "MaskTexture"
+end
+
 function Methods.SetParent(self, p)
-	if p ~= self.parent then self.moves = (self.moves or 0) + 1 end
+	local old = self.parent
+	if p == old then return end
+	self.moves = (self.moves or 0) + 1
+	local bucket = isRegionKind(self.kind) and "regions" or "children"
+	if old and old[bucket] then
+		for i = #old[bucket], 1, -1 do
+			if old[bucket][i] == self then table.remove(old[bucket], i) end
+		end
+	end
 	self.parent = p
-	if p and p.children then table.insert(p.children, self) end
+	if p and p[bucket] then table.insert(p[bucket], self) end
 end
 function Methods.IsRectValid(self)
 	for _, a in ipairs(self.points) do
@@ -323,7 +335,11 @@ function Methods.StartMoving(self) self.moving = true end
 function Methods.StartSizing(self) self.sizing = true end
 function Methods.StopMovingOrSizing(self) self.moving, self.sizing = false, false end
 function Methods.IsMouseOver() return false end
-function Methods.Click(self, button) RunScript(self, "OnClick", button or "LeftButton", false) end
+function Methods.Click(self, button)
+	local b = button or "LeftButton"
+	RunScript(self, "OnClick", b, false)
+	RunScript(self, "PostClick", b, false)
+end
 
 -- Text
 -- As in the client, a string refuses text before it has a font (SetFont,
