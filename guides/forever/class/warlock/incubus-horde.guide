@@ -74,7 +74,6 @@ step Zankaja
 
 step Magar
   tip Magar keeps Magar's Cloth Goods on the main street east of the Cleft of Shadow. He asks you to look for his mate Krilge in Ashenvale.
-  level 26
   turnin 65601                        -- Magar
   accept 65610
 
