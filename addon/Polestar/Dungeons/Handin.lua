@@ -1103,6 +1103,7 @@ local function handinSteps(keys)
 			if n then goal.note = goal.note and (goal.note .. " " .. n) or n end
 			step.goals[#step.goals + 1] = goal
 		end
+		LK().InsertRevealGoals(step.goals)
 		lastKey, lastAt = s.npcKey, here
 	end
 	if #steps == 0 then return nil, "nothing" end

@@ -12469,12 +12469,21 @@ function Own.latchCast(spellID)
 				end
 			elseif goal.t == "use" and not goal.quest and goal.item and goalApplies(goal) and Compat().GetItemSpellID(goal.item) == spellID then
 				-- A use whose work a later goal counts per use (Own.useFeed):
-				-- held from this cast until that count goes up (#2666).
+				-- held from this cast until that count goes up (#2666);
+				-- otherwise a standalone use (e.g. revealing a spectral NPC,
+				-- #6240) completes on its own cast.
 				local j, feed = Own.useFeed(s, g)
 				if j then
 					local _, cur = goalDone(s, j, feed)
 					Own.useHeld[guide.id .. ":" .. s .. ":" .. g] = { n = cur or 0, at = GetTime() }
 					hit = true
+				elseif not (goals[g + 1] and goals[g + 1].t == "collect" and not goals[g + 1].quest) then
+					local m = manualFor(guide.id, true)
+					local key = s .. ":" .. g
+					if not m[key] then
+						m[key] = true
+						hit = true
+					end
 				end
 			end
 		end

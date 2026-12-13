@@ -3088,6 +3088,7 @@ local function route(key, plan, outside, open, start)
 		end
 	end
 	for _, step in ipairs(steps) do
+		LK().InsertRevealGoals(step.goals)
 		for _, g in ipairs(step.goals) do
 			if g.quest and prereq[g.quest] then
 				pre.n = pre.n + 1
