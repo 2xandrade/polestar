@@ -2259,6 +2259,7 @@ L["Cooking"] = "Кулинария"
 L["Fishing"] = "Рыбная ловля"
 L["First Aid"] = "Первая помощь"
 L["%s walks around here: look inside the circle on the map"] = "%s ходит поблизости: ищите внутри круга на карте"
+-- L["No longer offered"] = ""
 
 -- Lookup/Guide.lua
 L["Lookup is turned off (Settings > Discovery > Lookup)."] = "Поиск выключен (Настройки > Открытия > Поиск)."
@@ -2332,6 +2333,7 @@ L["Chain: this part finished"] = "Цепочка: эта часть выполн
 -- L["Answer Braug Dimspirit's question with Neltharion. A wrong answer sends you away to Camp Taurajo, and you walk back to try again."] = ""
 -- L["Use the Coated Cerulean Vial at the orange crystal pool in Maraudon's outer caves, by the orange portal: it becomes the Filled Cerulean Vial. Inside Maraudon, use the Filled Cerulean Vial by a Vylestem Vine to call up a Noxxious Scion, and kill it: each one heals a vine, eight in all."] = ""
 -- L["Kill the Nameless Prophet in Maraudon's outer caves first, for the Amulet of Spirits: it drops only while you have the quest. Use the amulet on each Khan's spirit: the spirit then fights you and drops its gem. The first, second and third Khans' spirits are in the outer caves; the fourth and fifth Khans, Maraudos and Veng, are inside Maraudon. With all five gems and the amulet in your bags, use one of the gems: it joins them into the Amulet of Union."] = ""
+-- L["Buy a Shadowy Potion from Gorzeeki Wildeyes before heading to Shadow Hold: Lord Banehollow only speaks to you while disguised."] = ""
 -- L["Use the Imp in a Jar at the alchemy lab inside Scholomance. Wait for J'eevee to make the parchment before returning to Gorzeeki Wildeyes."] = ""
 -- L["Have a Soul Shard in your bags before the ritual: the Black Lodestone's summoning uses one up."] = ""
 -- L["Darkspear Gumdrop: take Incoming Gumdrop from Kali Remik in Sen'jin Village, target Kali Remik and type /train. Orgrimmar Nougat: take Flexing for Nougat from Innkeeper Gryshka in Orgrimmar, target her and type /flex. Undercity Mint: take Chicken Clucking for a Mint from Innkeeper Norman in the Undercity, target him and type /chicken. Thunder Bluff Marzipan: take Dancing for Marzipan from Innkeeper Pala in Thunder Bluff, target her and type /dance."] = ""
@@ -2464,7 +2466,6 @@ L["Opens the inner doors of Dire Maul's North and West wings."] = "Открыв�
 L["Opens Gnomeregan's back door, the Workshop entrance."] = "Открывает черный ход Гномрегана — вход через Мастерскую."
 L["Opens the doors of the Armory and the Cathedral."] = "Открывает двери Оружейной и Собора."
 L["Rings the gong by the sacred pool in Zul'Farrak to call Gahz'rilla; one mallet does it for the group. Qiaga the Keeper (elite) on top of the Altar of Zul in the Hinterlands drops the Sacred Mallet: use it at the altar at the very top of Jintha'Alor and it becomes the Mallet of Zul'Farrak. Both places are full of elites."] = "Бьёт в гонг у священного пруда в Зул'Фарраке, чтобы призвать Газ'риллу; одного молота хватает на всю группу. Киага Хранительница (элитная) на вершине Алтаря Зула во Внутренних землях роняет Священный молот: используйте его у алтаря на самой вершине Джинта'Алора, и он станет Молотом Зул'Фаррака. В обоих местах полно элитных противников."
-L["Opens the gate of the Horde's way into the City of Dalaran; one key opens it for the group. The Image of Archmage Modera gives it with Heart of Disruption: keep that quest in your log until you are inside. The Alliance walks in through the sewer pipe in Cantrips & Crows."] = "Открывает ворота пути Орды в Даларан; один ключ открывает их для всей группы. Проекция верховного мага Модеры дает его с заданием Heart of Disruption: держите это задание в журнале, пока не окажетесь внутри. Альянс входит через трубу стоков в Cantrips & Crows."
 L["Calls up Lyn the Ignored, a hidden boss, at the summoning circle in the City of Dalaran's Underbelly, in the small room past Atrexis the Grave Knight. The Black Tome lies on a table up the stairs behind Archmage Arugal in Shadowfang Keep; use it at the Ambermill Leyline Focus, the blue crystal beside Archmage Ataeric in Ambermill's town hall, and it becomes the Tome of Dalaran."] = "Призывает Лина Забытого, скрытого босса, у круга призыва в Underbelly Даларана, в маленькой комнате за Атрексием Могильным Рыцарем. Черный фолиант лежит на столе вверх по лестнице за Верховным магом Аругалом в Крепости Темного Клыка; используйте его у Ambermill Leyline Focus, синего кристалла рядом с Верховным магом Атаериком в ратуше Янтарной мельницы, и он станет Фолиантом Даларана."
 L["Opens a portal from the first khan's spot in Maraudon's outer caves to Earth Song Falls in inner Maraudon; the group walks through it. Celebras the Redeemed makes it once Celebras the Cursed is dead inside."] = "Открывает портал от места первого хана во внешних пещерах Мародона к Earth Song Falls во внутреннем Мародоне; группа проходит через него. Селебрас Искупленный создает его, когда Селебрас Проклятый убит внутри."
 L["Opens the way into the upper area of Krol'dok Stronghold. Tunk, by the smithy near War Handler Ashka, drops the Krol'dok Moulding; Alphonse Dumas in Farholde Keep forges the key from it with 4 Thick Leather and 12 Iron Bars."] = "Открывает путь в верхнюю часть Крепости Крол'док. Tunk у кузницы рядом с War Handler Ashka роняет Крол'докскую форму; Альфонсо Дюма в Крепости Фархолд кует из нее ключ с 4 Плотная кожа и 12 Железный слиток."
@@ -2473,6 +2474,8 @@ L["Use %s beside %s: it becomes %s."] = "Используйте %s рядом с
 L["Keep %s in your quest log until you are inside: taking it gives you %s, and dropping the quest takes it back."] = "Держите «%s» в журнале заданий, пока не окажетесь внутри: при принятии вы получаете %s, а при отказе от задания его забирают."
 L["Not open on Forever yet: the attunement is ready for when it opens."] = "На Forever пока не открыто: допуск будет готов к открытию."
 L["The Black Tome lies on a table up the stairs behind Archmage Arugal."] = "Черный фолиант лежит на столе вверх по лестнице за верховным магом Аругалом."
+-- L["Opens the gate of the Horde's way into the City of Dalaran; one key opens it for the group. The Image of Archmage Modera gives it with Heart of Disruption: keep that quest in your log until you are inside. Alliance characters can enter through the sewer pipe in Cantrips & Crows without a key, or use the sewer grate while holding their Heart of Disruption key."] = ""
+-- L["Grants access to the Vord'anaar Prison within Barrow Deeps."] = ""
 
 -- UI/UI.lua
 L["Map %d"] = "Карта %d"
@@ -7930,6 +7933,7 @@ L["/polestar finder: the panel. Also: search, stop, announce, on, off, test, res
 -- L["Language, sounds, profiles and gamepad."] = "Язык, звуки, профили и геймпад."
 -- L["Most used"] = "Самое нужное"
 -- L["Turning"] = "Поворот"
+-- L["Opens the gate of the Horde's way into the City of Dalaran; one key opens it for the group. The Image of Archmage Modera gives it with Heart of Disruption: keep that quest in your log until you are inside. The Alliance walks in through the sewer pipe in Cantrips & Crows."] = "Открывает ворота пути Орды в Даларан; один ключ открывает их для всей группы. Проекция верховного мага Модеры дает его с заданием Heart of Disruption: держите это задание в журнале, пока не окажетесь внутри. Альянс входит через трубу стоков в Cantrips & Crows."
 -- L["Built in"] = "Встроенные"
 -- L["More concept looks are in Settings, Theme."] = "Другие концептуальные стили — в Настройки, Тема."
 -- L["How the guide window lays out the step. More in Settings, Guide window, Presets."] = "Как окно гайда располагает шаг. Больше — в Настройки, Окно гайда, Готовые наборы."
