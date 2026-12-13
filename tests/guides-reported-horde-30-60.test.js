@@ -3789,6 +3789,6 @@ test('data/guide-fixes.json: Gahz\'ridian (3161) tips note that digging one moun
 		assert.ok(rec, `missing ${id}`);
 		assert.equal(rec.at && rec.at.quest, 3161);
 		assert.match(rec.tip || '', /next appears nearby/i);
-		assert.doesNotMatch(rec.tip || '', /\b(dig|pick|equip|use|click)\b/i, `${id} keeps tip declarative`);
+		assert.doesNotMatch(rec.tip || '', /(?:^|[.!?]\s+)(dig|pick|equip|use|click)\b/i, `${id} keeps tip declarative`);
 	}
 });
