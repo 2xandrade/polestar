@@ -991,18 +991,22 @@ fn an_upgrade_keeps_a_carried_hand_in_when_one_step_splits_into_faction_alternat
 			let mut save = saved("");
 			if prior == "single passed" {
 				// An update before the split deliberately passed the original single step.
-				save.push_str(r#"
-PolestarCharDB.gone = { ["test/up"] = { [h("turnin:103")] = true } }"#);
+				save.push_str(
+					r#"
+PolestarCharDB.gone = { ["test/up"] = { [h("turnin:103")] = true } }"#,
+				);
 			} else if prior == "split then passed" {
 				// A save the buggy release has already migrated, with its current shape,
 				// the collided hand-in pass and the two legitimate passes behind it.
-				save.push_str(r#"
+				save.push_str(
+					r#"
 local parts = { "accept:100", "accept:108", "turnin:100", "accept:102,accept:109", "goto:1429", "turnin:102", "accept:103", "turnin:103", "turnin:103", "accept:110" }
 local id = "test/up"
 PolestarCharDB.shapes[id] = #parts .. "-" .. h(table.concat(parts, "|"))
 for j, part in ipairs(parts) do PolestarCharDB.stepKeys[id][j] = h(part) end
 PolestarCharDB.gone = { [id] = { [h("turnin:103")] = true, [h("accept:108")] = true, [h("accept:102,accept:109")] = { ["accept:109"] = true } } }
-"#);
+"#,
+				);
 			}
 			let out = emitted(&RunAddon {
 				stubs: vec!["stub_world.lua"],
@@ -1011,7 +1015,8 @@ PolestarCharDB.gone = { [id] = { [h("turnin:103")] = true, [h("accept:108")] = t
 				saved: vec![("Polestar".into(), save)],
 				login: false,
 				script: format!("{TEST_PACK}\n{TEST_SOURCE}\n{guide}\n{SCRIPT}"),
-			}).remove(0);
+			})
+			.remove(0);
 			let applicable = if faction == "Alliance" { 8 } else { 9 };
 			if prior == "single passed" {
 				assert_eq!(out["status"][applicable - 1], "na", "{faction} keeps the deliberate pass: {out}");
