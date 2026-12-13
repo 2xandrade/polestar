@@ -299,10 +299,7 @@ fn a_getfp_never_resolves_to_a_classs_own_flight_master() {
 
 #[test]
 fn enter_disambiguates_city_of_dalaran_to_the_parent_dungeon_area() {
-	let r = compile_with(
-		&guide_text(&["step City of Dalaran", "  enter \"City of Dalaran\" @42.1,65.9", "  goto 42.1,65.9 \"City of Dalaran\""]),
-		&place_data("dalaran-enter", true, true),
-	);
+	let r = compile_with(&guide_text(&["step City of Dalaran", "  enter \"City of Dalaran\" @42.1,65.9", "  goto 42.1,65.9 \"City of Dalaran\""]), &place_data("dalaran-enter", true, true));
 	assert!(r.errors.is_empty(), "{}", r.text);
 	assert_eq!(ids(&r), vec![json!(["enter", "City of Dalaran", 16544, null]), json!(["goto", "City of Dalaran", null, null])]);
 }
