@@ -500,7 +500,7 @@ local PAINT = {
 		base(frame)
 		local box = frame.psSkin and frame.psSkin.box
 		if box then
-			if frame.psOnWorld then kit.fill(box):SetVertexColor(0.04, 0.04, 0.05, 0.28); kit.border(box, 0.900, 0.780, 0.480, 0.72)
+			if frame.psOnWorld then kit.fill(box):SetVertexColor(0.04, 0.04, 0.05, 0.60); kit.border(box, 0.900, 0.780, 0.480, 0.72)
 			else
 				local r, g, b = Theme.Color("bg")
 				kit.fill(box):SetVertexColor(max(0, r - 0.016), max(0, g - 0.016), max(0, b - 0.016), 0.92)
