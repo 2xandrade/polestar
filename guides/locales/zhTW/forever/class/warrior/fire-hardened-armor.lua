@@ -30,7 +30,6 @@ return {
 	-- {npc:6166} Yorus Barleybrew · {spell:8553} Barleybrew Scalder · {area:98} Rethban Caverns · {area:69} Lakeshire
 	["You have one hour, and {npc:6166}'s {spell:8553} leaves you drunk for 8-10 minutes. Run north-west into the {area:98}, keeping close to the cliff wall to miss most gnoll packs, and go in as far as the first fork; then come back to {npc:6166} (from the ridge you can jump down into {area:69}). Dying and releasing your spirit fails the quest: abandon it and {npc:6166} gives it again."] = "你有一個小時，而{npc:6166}的{spell:8553}會讓你醉酒8-10分鐘。向西北跑進{area:98}，貼著崖壁走以避開大多數豺狼人群，一直進入到第一個岔路；然後回到{npc:6166}（從山脊上可以直接跳進{area:69}）。死亡並釋放靈魂會導致任務失敗：放棄任務，{npc:6166}會再給你一次。",
 	-- {area:98} Rethban Caverns
-	-- was: ["The {area:98}"] = "{area:98}"
 	["The {area:98}"] = "{area:98}",
 	-- {area:98} Rethban Caverns
 	["Enter the {area:98} and come back; below ground, at the first fork"] = "進入{area:98}再回來；在地下，第一個岔路口",

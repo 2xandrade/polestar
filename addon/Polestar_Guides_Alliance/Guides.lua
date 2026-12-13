@@ -631,7 +631,7 @@ do
 					title = "Tram to {zone:1455}",
 					note = "For your {area:16919} run: the {area:2257} from the {object:28027} to {zone:1455}.",
 					only = { classes = { "WARRIOR", "PALADIN", "HUNTER", "ROGUE", "PRIEST", "MAGE", "WARLOCK", "DRUID" } },
-					when = { { k = "dungeon", name = "The Hall of Thanes", map = 3065 } },
+					when = { { k = "dungeon", name = "The Hall of Thanes", map = 3065 }, { k = "level", op = ">=", n = 14, frac = 0.7 } },
 					via = true,
 					goals = {
 						{ t = "goto", text = "Tram to {zone:1455}", map = 1453, x = 64.5, y = 7.5, f = "e" },
@@ -640,7 +640,7 @@ do
 				{
 					title = "{npc:265003} and {npc:264943}",
 					note = "For your {area:16919} run: {npc:265003} and {npc:264943} stand a few steps apart on the city's west side, west of the {object:171709}. The hall's door is a short walk further west.",
-					when = { { k = "dungeon", name = "The Hall of Thanes", map = 3065 } },
+					when = { { k = "dungeon", name = "The Hall of Thanes", map = 3065 }, { k = "level", op = ">=", n = 14, frac = 0.7 } },
 					goals = {
 						{ t = "accept", quest = 96403, title = "Important Heirlooms", npc = 265003, npcName = "Thom Filch", minLevel = 10, qlvl = 15, map = 1455, x = 32.27, y = 44.78, z = 399.1, spotsPacked = "32.3,44.8,399.1,15,7" },
 						{ t = "accept", quest = 96394, title = "The Restless Dead", npc = 264943, npcName = "Afadra Dunwall", minLevel = 10, qlvl = 15, map = 1455, x = 33.14, y = 47.05, z = 464.8, spotsPacked = "33.2,47.9,464.8,15,14", group = { kind = "dungeon", map = 3065, name = "The Hall of Thanes" } },
@@ -649,12 +649,12 @@ do
 				{
 					title = "{area:16919}",
 					note = "{area:16919} is a dungeon for a group of five at about level 15 to 16, under {zone:1455}. Its door is on the west side of the city, a short walk west of {npc:264943}.\nInside: the Enraged Apparitions and Tormented Souls are {npc:264943}'s, the Dwarven Heirlooms Thom's, and {npc:261319}, the {object:147516} commander deep in the vaults, carries the head King Magni wants. A {npc:265002} inside gives An Ancient Grudge, for {npc:261306}, and takes it back there; a {item:281030} found inside starts a quest for King Magni.",
-					when = { { k = "dungeon", name = "The Hall of Thanes", map = 3065 }, { k = "onquest", q = { 96403, 96394, 96393 } } },
+					when = { { k = "dungeon", name = "The Hall of Thanes", map = 3065 }, { k = "level", op = ">=", n = 14, frac = 0.7 }, { k = "onquest", q = { 96403, 96394, 96393 } } },
 					goals = {
-						{ t = "enter", location = "The Hall of Thanes", area = 16919, map = 1455, x = 28.2, y = 47.7 },
-						{ t = "complete", quest = 96403, title = "Important Heirlooms", map = 1455, x = 28.2, y = 47.7, note = "{quest:96403}: the heirlooms, inside", objs = { { text = "Dwarven Heirloom", count = 8 } } },
-						{ t = "complete", quest = 96394, title = "The Restless Dead", map = 1455, x = 28.2, y = 47.7, note = "{quest:96394}, inside", group = { kind = "dungeon", map = 3065, name = "The Hall of Thanes" }, objs = { { text = "Enraged Apparition", count = 15 }, { text = "Tormented Soul", count = 10 } } },
-						{ t = "complete", quest = 96393, title = "Old Ironforge Incursion", map = 1455, x = 28.2, y = 47.7, note = "{quest:96393}: {npc:261319}, inside", group = { kind = "dungeon", map = 3065, name = "The Hall of Thanes" }, objs = { { text = "Durgen Dirgehammer's Head", count = 1 } } },
+						{ t = "enter", location = "The Hall of Thanes", area = 16919, map = 1455, x = 28.2, y = 47.7, z = 399 },
+						{ t = "complete", quest = 96403, title = "Important Heirlooms", map = 1455, x = 28.2, y = 47.7, z = 399, note = "{quest:96403}: the heirlooms, inside", objs = { { text = "Dwarven Heirloom", count = 8 } } },
+						{ t = "complete", quest = 96394, title = "The Restless Dead", map = 1455, x = 28.2, y = 47.7, z = 399, note = "{quest:96394}, inside", group = { kind = "dungeon", map = 3065, name = "The Hall of Thanes" }, objs = { { text = "Enraged Apparition", count = 15 }, { text = "Tormented Soul", count = 10 } } },
+						{ t = "complete", quest = 96393, title = "Old Ironforge Incursion", map = 1455, x = 28.2, y = 47.7, z = 399, note = "{quest:96393}: {npc:261319}, inside", group = { kind = "dungeon", map = 3065, name = "The Hall of Thanes" }, objs = { { text = "Durgen Dirgehammer's Head", count = 1 } } },
 					},
 				},
 				{
@@ -690,7 +690,7 @@ do
 					title = "Back to {zone:1453}",
 					note = "Ride the tram back from {object:171524} to {zone:1453}'s {object:28027}.",
 					only = { classes = { "WARRIOR", "PALADIN", "HUNTER", "ROGUE", "PRIEST", "MAGE", "WARLOCK", "DRUID" } },
-					when = { { k = "dungeon", name = "The Hall of Thanes", map = 3065 } },
+					when = { { k = "dungeon", name = "The Hall of Thanes", map = 3065 }, { k = "level", op = ">=", n = 14, frac = 0.7 } },
 					via = true,
 					goals = {
 						{ t = "goto", text = "Tram to {zone:1453}", map = 1455, x = 78, y = 51.4, f = "e" },
@@ -1599,7 +1599,7 @@ do
 				{
 					title = "{npc:8997}",
 					note = "For your {area:2797} run, on the {area:414} in the next guide: {npc:8997} stands a short walk west of {npc:3693}.",
-					when = { { k = "dungeon", name = "Blackfathom Deeps", map = 48 } },
+					when = { { k = "dungeon", name = "Blackfathom Deeps", map = 48 }, { k = "level", op = ">=", n = 21 } },
 					goals = {
 						{ t = "accept", quest = 1275, title = "Researching the Corruption", npc = 8997, npcName = "Gershala Nightwhisper", minLevel = 18, qlvl = 24, crumbs = { 3765 }, preTitles = { [3765] = "The Corruption Abroad" }, map = 1439, x = 38.28, y = 43.1, z = 13.7 },
 					},
@@ -2013,7 +2013,7 @@ do
 			author = "Polestar",
 			version = 1,
 			names = { ["area:1001"] = "Lakeridge Highway", ["area:1002"] = "Three Corners", ["area:108"] = "Sentinel Hill", ["area:111"] = "Jangolode Mine", ["area:113"] = "Gold Coast Quarry", ["area:115"] = "Westfall Lighthouse", ["area:144"] = "Thelsamar", ["area:146"] = "Stonewrought Dam", ["area:147"] = "The Farstrider Lodge", ["area:149"] = "Silver Stream Mine", ["area:150"] = "Menethil Harbor", ["area:1537"] = "Ironforge", ["area:1581"] = "The Deadmines", ["area:1617"] = "Valley of Heroes", ["area:20"] = "Moonbrook", ["area:205"] = "Dun Modr", ["area:442"] = "Auberdine", ["area:68"] = "Lake Everstill", ["area:69"] = "Lakeshire", ["area:717"] = "Stockade", ["area:836"] = "Dun Algaz", ["area:86"] = "Stone Cairn Lake", ["area:87"] = "Goldshire", ["area:925"] = "Algaz Station", ["area:95"] = "Redridge Canyons", ["item:1081"] = "Crisp Spider Meat", ["item:1221"] = "Underbelly Whelp Scale", ["item:1309"] = "Oslow's Toolbox", ["item:1381"] = "A Mysterious Message", ["item:1467"] = "Spotted Sunfish", ["item:15882"] = "Half Pendant of Aquatic Endurance", ["item:253247"] = "Banner of Ironforge", ["item:254676"] = "Suspicious Industrial Supplies", ["item:2636"] = "Carved Stone Idol", ["item:2640"] = "Miners' Gear", ["item:278051"] = "Monogrammed Silver Hair Clip", ["item:279591"] = "Marek's Croc-Hunting Knife", ["item:280911"] = "Spiked Collar", ["item:2856"] = "Iron Pike", ["item:2924"] = "Crocolisk Meat", ["item:3636"] = "Scale of Old Murk-Eye", ["item:6846"] = "Defias Script", ["item:6866"] = "Symbol of Life", ["item:915"] = "Red Silk Bandana", ["npc:1070"] = "Deputy Feldon", ["npc:1073"] = "Ashlan Stonesmirk", ["npc:1092"] = "Captain Rugelfuss", ["npc:1093"] = "Chief Engineer Hinderweir VII", ["npc:11026"] = "Sprite Jumpsprocket", ["npc:1105"] = "Jern Hornhelm", ["npc:114"] = "Harvest Watcher", ["npc:1154"] = "Marek Ironheart", ["npc:1167"] = "Stonesplinter Digger", ["npc:1187"] = "Daryl the Youngling", ["npc:1192"] = "Elder Mountain Boar", ["npc:1194"] = "Mountain Buzzard", ["npc:121"] = "Defias Pathstalker", ["npc:1222"] = "Dark Iron Sapper", ["npc:1342"] = "Mountaineer Rockgar", ["npc:1343"] = "Mountaineer Stormpike", ["npc:1344"] = "Prospector Ironband", ["npc:1345"] = "Magmar Fellhew", ["npc:1356"] = "Prospector Stormpike", ["npc:1393"] = "Berserk Trogg", ["npc:1416"] = "Grimand Elmore", ["npc:14357"] = "Lake Thresher", ["npc:1572"] = "Thorgrum Borrelson", ["npc:1573"] = "Gryth Thurden", ["npc:1646"] = "Baros Alexston", ["npc:1684"] = "Khara Deepwater", ["npc:1693"] = "Loch Crocolisk", ["npc:1719"] = "Warden Thelwater", ["npc:234"] = "Gryan Stoutmantle", ["npc:266"] = "Wiley the Black", ["npc:269153"] = "Mountaineer Ylva", ["npc:269185"] = "Headsplitter", ["npc:270693"] = "Daggerfang", ["npc:332"] = "Master Mathias Shaw", ["npc:341"] = "Foreman Oslow", ["npc:342"] = "Martie Jainrose", ["npc:343"] = "Chef Breanna", ["npc:344"] = "Magistrate Solomon", ["npc:3649"] = "Thundris Windweaver", ["npc:379"] = "Darcy", ["npc:381"] = "Dockmaster Baren", ["npc:391"] = "Old Murk-Eye", ["npc:392"] = "Captain Grayson", ["npc:415"] = "Verner Osgood", ["npc:422"] = "Murloc Flesheater", ["npc:423"] = "Redridge Mongrel", ["npc:426"] = "Redridge Brute", ["npc:428"] = "Dire Condor", ["npc:441"] = "Black Dragon Whelp", ["npc:464"] = "Guard Parker", ["npc:466"] = "General Marcus Jonathan", ["npc:467"] = "The Defias Traitor", ["npc:474"] = "Defias Rogue Wizard", ["npc:4856"] = "Stonevault Cave Hunter", ["npc:4984"] = "Argos Nightwhisper", ["npc:514"] = "Smith Argus", ["npc:547"] = "Great Goretusk", ["npc:550"] = "Defias Messenger", ["npc:6171"] = "Duthorian Rall", ["npc:6172"] = "Henze Faulk", ["npc:6173"] = "Gazin Tenorm", ["npc:639"] = "Edwin VanCleef", ["npc:6577"] = "Bingles Blastenheimer", ["npc:712"] = "Redridge Thrasher", ["npc:820"] = "Scout Riell", ["npc:8962"] = "Hilary", ["npc:8965"] = "Shawn", ["npc:8997"] = "Gershala Nightwhisper", ["object:154357"] = "Glinting Mud", ["object:171524"] = "Tinker Town", ["object:176370"] = "Boat to Auberdine", ["object:177790"] = "Strange Lockbox", ["object:2096"] = "Trade District", ["object:2098"] = "Cathedral Square", ["object:2100"] = "Old Town", ["object:2101"] = "Mage Quarter", ["object:257"] = "Suspicious Barrel", ["object:28027"] = "Dwarven District", ["object:32"] = "Sunken Chest", ["object:32356"] = "Hall of Explorers", ["object:32372"] = "Great Forge", ["object:665289"] = "Discarded Fishing Toolbox", ["quest:150"] = "Murloc Poachers", ["quest:166"] = "The Defias Brotherhood", ["quest:1786"] = "The Tome of Divinity", ["quest:2038"] = "Bingles' Missing Supplies", ["quest:214"] = "Red Silk Bandanas", ["quest:257"] = "A Hunter's Boast", ["quest:258"] = "A Hunter's Challenge", ["quest:3741"] = "Hilary's Necklace", ["quest:389"] = "Bazil Thredd", ["quest:436"] = "Ironband's Excavation", ["quest:455"] = "The Algaz Gauntlet", ["quest:86613"] = "Excavation Tools", ["spell:133"] = "Fireball", ["zone:1418"] = "Badlands", ["zone:1426"] = "Dun Morogh", ["zone:1429"] = "Elwynn Forest", ["zone:1432"] = "Loch Modan", ["zone:1433"] = "Redridge Mountains", ["zone:1436"] = "Westfall", ["zone:1437"] = "Wetlands", ["zone:1439"] = "Darkshore", ["zone:1440"] = "Ashenvale", ["zone:1442"] = "Stonetalon Mountains", ["zone:1453"] = "Stormwind", ["zone:1455"] = "Ironforge" },
-			written = { ["Back north to {npc:234}. For your {area:1581} run he then sends you after {npc:639}, and {npc:820}, beside him at the top of the tower, wants {quest:214}. Look for a group now if you have none yet."] = "Back north to Gryan Stoutmantle. For your Deadmines run he then sends you after Edwin VanCleef, and Scout Riell, beside him at the top of the tower, wants Red Silk Bandanas. Look for a group now if you have none yet.", ["Through town east to west: {npc:8962} and {npc:341} at the north end of the bridge, {npc:381} on the docks, then {npc:342}'s garden at the west end; {npc:379} and {npc:343} are in the inn."] = "Through town east to west: Hilary and Foreman Oslow at the north end of the bridge, Dockmaster Baren on the docks, then Martie's garden at the west end; Darcy and Chef Breanna are in the inn." },
+			written = { ["For your {area:1581} run, {npc:234} sends you after {npc:639}, and {npc:820}, beside him at the top of the tower, wants {quest:214}. Look for a group now if you have none yet."] = "For your Deadmines run, Gryan sends you after Edwin VanCleef, and Scout Riell, beside him at the top of the tower, wants Red Silk Bandanas. Look for a group now if you have none yet.", ["Through town east to west: {npc:8962} and {npc:341} at the north end of the bridge, {npc:381} on the docks, then {npc:342}'s garden at the west end; {npc:379} and {npc:343} are in the inn."] = "Through town east to west: Hilary and Foreman Oslow at the north end of the bridge, Dockmaster Baren on the docks, then Martie's garden at the west end; Darcy and Chef Breanna are in the inn.", ["{area:1581} quests"] = "Deadmines quests" },
 			fresh = { from = "forever/alliance/02-westfall", share = 39, xp = 57960, needs = { 65, 1786, 13, 92744, 353, 97914 } },
 			steps = {
 				{
@@ -2559,10 +2559,17 @@ do
 				},
 				{
 					title = "{npc:234}",
-					note = "Back north to {npc:234}. For your {area:1581} run he then sends you after {npc:639}, and {npc:820}, beside him at the top of the tower, wants {quest:214}. Look for a group now if you have none yet.",
+					note = "Back north to {npc:234}.",
 					when = { { k = "turnedin", q = 65 }, { k = "dungeon", name = "The Deadmines", map = 36 } },
 					goals = {
 						{ t = "turnin", quest = 155, title = "The Defias Brotherhood", npc = 234, npcName = "Gryan Stoutmantle", map = 1436, x = 56.18, y = 47.48, z = 60.7 },
+					},
+				},
+				{
+					title = "{area:1581} quests",
+					note = "For your {area:1581} run, {npc:234} sends you after {npc:639}, and {npc:820}, beside him at the top of the tower, wants {quest:214}. Look for a group now if you have none yet.",
+					when = { { k = "turnedin", q = 65 }, { k = "dungeon", name = "The Deadmines", map = 36 }, { k = "level", op = ">=", n = 20, frac = 0.3 } },
+					goals = {
 						{ t = "accept", quest = 166, title = "The Defias Brotherhood", npc = 234, npcName = "Gryan Stoutmantle", minLevel = 14, qlvl = 22, pre = { 155 }, preTitles = { [155] = "The Defias Brotherhood" }, map = 1436, x = 56.18, y = 47.48, z = 60.7, group = { kind = "dungeon", map = 36, name = "Deadmines" } },
 						{ t = "accept", quest = 214, title = "Red Silk Bandanas", npc = 820, npcName = "Scout Riell", minLevel = 14, qlvl = 17, pre = { 155 }, preTitles = { [155] = "The Defias Brotherhood" }, map = 1436, x = 56.64, y = 47.26, z = 95.8, note = "{npc:820}, at the top of the tower" },
 					},
@@ -2570,7 +2577,7 @@ do
 				{
 					title = "{area:1581}",
 					note = "{area:1581} is a dungeon for a group of five, about levels 17 to 24, and a full run takes about an hour. Its door is the mine below {area:20}, where the traitor led you: the portal is at the far end of the mine's tunnels.\nInside: the Defias drop the {quest:214}, and {npc:639} waits on the ship at the end. Open the Unsent Letter he drops: its quest goes to {zone:1453}, where this guide hands it in.",
-					when = { { k = "turnedin", q = 65 }, { k = "dungeon", name = "The Deadmines", map = 36 }, { k = "onquest", q = { 214, 166 } } },
+					when = { { k = "turnedin", q = 65 }, { k = "dungeon", name = "The Deadmines", map = 36 }, { k = "level", op = ">=", n = 20, frac = 0.3 }, { k = "onquest", q = { 214, 166 } } },
 					goals = {
 						{ t = "enter", location = "The Deadmines", area = 1581, map = 1436, x = 42.5, y = 71.7, f = "e" },
 						{ t = "collect", quest = 214, title = "Red Silk Bandanas", item = 915, itemName = "Red Silk Bandana", count = 10, oi = 1, map = 1436, x = 42.77, y = 72.12, z = 30, f = "e", spotsPacked = "43.2,73.2,23.6,34,7;42.3,75.6,20.4,55,19;42.9,78.6,28.7,57,22,,17;40,78.1,33.1,59,19,,17", lvl = 16, note = "{item:915}: the Defias", fromNpcs = { { npc = 824, npcName = "Defias Digger" }, { npc = 1727, npcName = "Defias Worker" } } },
@@ -2707,7 +2714,7 @@ do
 				{
 					title = "{npc:1646}",
 					note = "For your {area:717} run, later in {zone:1453}: keep it until then.",
-					when = { { k = "dungeon", name = "The Stockade", map = 34 }, { k = "turnedin", q = 373 }, { k = "turnedin", neg = true, q = 389 }, { k = "zone", neg = true, name = "Darkshore", area = 148 } },
+					when = { { k = "dungeon", name = "The Stockade", map = 34 }, { k = "level", op = ">=", n = 18 }, { k = "turnedin", q = 373 }, { k = "turnedin", neg = true, q = 389 }, { k = "zone", neg = true, name = "Darkshore", area = 148 } },
 					goals = {
 						{ t = "accept", quest = 389, title = "Bazil Thredd", npc = 1646, npcName = "Baros Alexston", minLevel = 16, qlvl = 22, pre = { 373 }, preTitles = { [373] = "The Unsent Letter" }, map = 1453, x = 57.44, y = 47.85, z = 101.8, spotsPacked = "57.6,47.8,101.8,15,2", note = "{npc:1646}: for {npc:1719}, at the {area:717}'s gate" },
 					},
@@ -3007,7 +3014,7 @@ do
 				{
 					title = "{npc:270}",
 					note = "For your {area:717} run, in {zone:1453} at about 29: {npc:270} is in the town hall. Keep it until then.",
-					when = { { k = "dungeon", name = "The Stockade", map = 34 } },
+					when = { { k = "dungeon", name = "The Stockade", map = 34 }, { k = "level", op = ">=", n = 22 } },
 					goals = {
 						{ t = "accept", quest = 377, title = "Crime and Punishment", npc = 270, npcName = "Councilman Millstipe", minLevel = 22, qlvl = 26, map = 1431, x = 71.9, y = 47.63, z = 30.1, group = { kind = "dungeon", map = 34, name = "Stormwind Stockade" } },
 					},
@@ -4009,7 +4016,7 @@ do
 				{
 					title = "{area:2797}",
 					note = "{area:2797} is a dungeon for a group of five, about levels 22 to 30, and a full run takes about an hour. The way in is the sunken ruins at the north end of the strand: go down the stairs into the pit, swim through the tunnels under the wall, past the blue crystals, to the portal.\nInside: the naga and the satyrs drop the Corrupted Brain Stems for Gershala. {npc:4787}, by a campfire in an underwater side room off Ghamoo-ra's room, has a quest for {zone:1457}, which this route leaves to the Dungeons page.",
-					when = { { k = "dungeon", name = "Blackfathom Deeps", map = 48 }, { k = "onquest", q = { 1275 } } },
+					when = { { k = "dungeon", name = "Blackfathom Deeps", map = 48 }, { k = "level", op = ">=", n = 25, frac = 0.2 }, { k = "onquest", q = { 1275 } } },
 					goals = {
 						{ t = "enter", location = "Blackfathom Deeps", area = 2797, map = 1440, x = 14.5, y = 14.2, f = "e" },
 						{ t = "collect", quest = 1275, title = "Researching the Corruption", item = 5952, itemName = "Corrupted Brain Stem", count = 8, oi = 1, map = 1440, x = 13.28, y = 12.62, z = -13.1, f = "e", spotsPacked = "13.23,13.11,-18,18;13.5,12.1,-9.6,24,4,,21;13.8,9.4,-16.1,79,12,,22;15.3,10.9,-7.1,54,6,,22;17,11.4,-27.8,42,5,,22", note = "{quest:1275}: Corrupted Brain Stems", from = "Fallenroot Satyr", fromKind = "npc", fromRank = 1, fromAlso = "Fallenroot Rogue", fromId = 4788, fromAlsoId = 4789, fromMore = 2, fromNpcs = { { npc = 4788, npcName = "Fallenroot Satyr" }, { npc = 4789, npcName = "Fallenroot Rogue" }, { npc = 4802, npcName = "Blackfathom Tide Priestess" }, { npc = 4803, npcName = "Blackfathom Oracle" } }, group = { kind = "elite", lvl = 22, rank = 1 }, carriedTo = "forever/alliance/06-wetlands" },
@@ -4730,7 +4737,7 @@ do
 				{
 					title = "{npc:2094}",
 					note = "For your {area:17732} run, later in this guide: {npc:2094}, by the docks, wants hides from the raptors inside.",
-					when = { { k = "dungeon", name = "Excavation Site: Wetlands", map = 2998 }, { k = "turnedin", q = 484 } },
+					when = { { k = "dungeon", name = "Excavation Site: Wetlands", map = 2998 }, { k = "level", op = ">=", n = 27 }, { k = "turnedin", q = 484 } },
 					goals = {
 						{ t = "accept", quest = 98815, title = "Highland Hides", npc = 2094, npcName = "James Halloran", minLevel = 24, qlvl = 28, pre = { 484 }, preTitles = { [484] = "Young Crocolisk Skins" }, map = 1437, x = 8.4, y = 55.76, z = 10.1, group = { kind = "dungeon", map = 2998, name = "Excavation Site: Wetlands" } },
 					},
@@ -5014,7 +5021,7 @@ do
 				{
 					title = "{npc:1244}",
 					note = "For your {area:17732} run, on the way back west: {npc:1244} wants the root core of a {npc:260808} inside.",
-					when = { { k = "dungeon", name = "Excavation Site: Wetlands", map = 2998 } },
+					when = { { k = "dungeon", name = "Excavation Site: Wetlands", map = 2998 }, { k = "level", op = ">=", n = 28, frac = 0.1 } },
 					goals = {
 						{ t = "accept", quest = 95646, title = "Horrors in the Highland", npc = 1244, npcName = "Rethiel the Greenwarden", minLevel = 24, qlvl = 31, pre = { 275 }, preTitles = { [275] = "Blisters on the Land" }, map = 1437, x = 56.17, y = 40.33, z = 9.5, spotsPacked = "56.2,40.5,9.5,15,2" },
 					},
@@ -5022,17 +5029,17 @@ do
 				{
 					title = "{area:17732}",
 					note = "{area:17732} is a dungeon for a group of five at about level 28 to 31. Its entrance lies just south of the road west, east of Whelgar's dig.\nInside: the Thicket raptors and Shadetooth drop the hides for Halloran, a {npc:260808} the root core for {npc:1244}. Saltspine, Shadetooth and the {npc:260326} are the bosses; the {npc:260326} drops a {item:270865}, which starts a quest for {npc:1077}.",
-					when = { { k = "dungeon", name = "Excavation Site: Wetlands", map = 2998 }, { k = "onquest", q = { 98815, 95646 } } },
+					when = { { k = "dungeon", name = "Excavation Site: Wetlands", map = 2998 }, { k = "level", op = ">=", n = 28, frac = 0.1 }, { k = "onquest", q = { 98815, 95646 } } },
 					goals = {
-						{ t = "enter", location = "Excavation Site: Wetlands", area = 17732, map = 1437, x = 48, y = 56.5 },
-						{ t = "complete", quest = 98815, title = "Highland Hides", map = 1437, x = 48, y = 56.5, note = "{quest:98815}: the hides, inside", group = { kind = "dungeon", map = 2998, name = "Excavation Site: Wetlands" }, objs = { { text = "Thicket Raptor Hide", count = 4 } } },
-						{ t = "complete", quest = 95646, title = "Horrors in the Highland", map = 1437, x = 48, y = 56.5, note = "{quest:95646}: the root core, inside", objs = { { text = "Horrible Rootcore", count = 1 } }, carriedTo = "forever/alliance/30-40/01-hillsbrad-foothills" },
+						{ t = "enter", location = "Excavation Site: Wetlands", area = 17732, map = 1437, x = 50.7, y = 61.1, z = 140 },
+						{ t = "complete", quest = 98815, title = "Highland Hides", map = 1437, x = 50.7, y = 61.1, z = 140, note = "{quest:98815}: the hides, inside", group = { kind = "dungeon", map = 2998, name = "Excavation Site: Wetlands" }, objs = { { text = "Thicket Raptor Hide", count = 4 } } },
+						{ t = "complete", quest = 95646, title = "Horrors in the Highland", map = 1437, x = 50.7, y = 61.1, z = 140, note = "{quest:95646}: the root core, inside", objs = { { text = "Horrible Rootcore", count = 1 } }, carriedTo = "forever/alliance/30-40/01-hillsbrad-foothills" },
 					},
 				},
 				{
 					title = "{npc:1077}",
 					note = "The {item:270865} from your {area:17732} run: {npc:1077} is below ground in his dig, west of the entrance on the way back west.",
-					when = { { k = "dungeon", name = "Excavation Site: Wetlands", map = 2998 }, { k = "onquest", q = { 95810 } } },
+					when = { { k = "dungeon", name = "Excavation Site: Wetlands", map = 2998 }, { k = "level", op = ">=", n = 24 }, { k = "onquest", q = { 95810 } } },
 					goals = {
 						{ t = "turnin", quest = 95810, title = "Lost Relic Carry", npc = 1077, npcName = "Prospector Whelgar", map = 1437, x = 38.7, y = 52.29, z = 117, note = "{npc:1077}, below ground", group = { kind = "dungeon", map = 2998, name = "Excavation Site: Wetlands" } },
 						{ t = "accept", quest = 98824, title = "Prehistoric Prism", npc = 1077, npcName = "Prospector Whelgar", minLevel = 24, qlvl = 31, pre = { 95810 }, preTitles = { [95810] = "Lost Relic Carry" }, map = 1437, x = 38.7, y = 52.29, z = 117, note = "{npc:1077}: for {npc:5387} in {zone:1455}, at the end of this guide", group = { kind = "dungeon", map = 2998, name = "Excavation Site: Wetlands" } },
@@ -5041,7 +5048,7 @@ do
 				{
 					title = "{npc:1077}",
 					note = "The {item:287959} is already with {npc:1077}: take {quest:98824} from him, below ground in his dig.",
-					when = { { k = "dungeon", name = "Excavation Site: Wetlands", map = 2998 }, { k = "turnedin", q = 95810 }, { k = "available", q = 98824, minLevel = 24, pre = { 95810 } } },
+					when = { { k = "dungeon", name = "Excavation Site: Wetlands", map = 2998 }, { k = "level", op = ">=", n = 24 }, { k = "turnedin", q = 95810 }, { k = "available", q = 98824, minLevel = 24, pre = { 95810 } } },
 					goals = {
 						{ t = "accept", quest = 98824, title = "Prehistoric Prism", npc = 1077, npcName = "Prospector Whelgar", minLevel = 24, qlvl = 31, pre = { 95810 }, preTitles = { [95810] = "Lost Relic Carry" }, map = 1437, x = 38.7, y = 52.29, z = 117, note = "{npc:1077}: for {npc:5387} in {zone:1455}, at the end of this guide", group = { kind = "dungeon", map = 2998, name = "Excavation Site: Wetlands" } },
 					},
@@ -5680,7 +5687,7 @@ do
 				{
 					title = "{npc:1719}",
 					note = "For your {area:717} run: {npc:1719} keeps the {area:717}'s gate, south of the {object:2098}.",
-					when = { { k = "dungeon", name = "The Stockade", map = 34 } },
+					when = { { k = "dungeon", name = "The Stockade", map = 34 }, { k = "level", op = ">=", n = 26, frac = 0.1 } },
 					goals = {
 						{ t = "accept", quest = 387, title = "Quell the Uprising", npc = 1719, npcName = "Warden Thelwater", minLevel = 22, qlvl = 26, map = 1453, x = 50.54, y = 67.14, z = 97.6, spotsPacked = "51.3,68.7,97.6,18,7", group = { kind = "dungeon", map = 34, name = "Stormwind Stockade" } },
 					},
@@ -5694,7 +5701,7 @@ do
 				},
 				{
 					title = "{npc:1719}",
-					when = { { k = "dungeon", name = "The Stockade", map = 34 }, { k = "turnedin", q = 389 } },
+					when = { { k = "dungeon", name = "The Stockade", map = 34 }, { k = "level", op = ">=", n = 26, frac = 0.1 }, { k = "turnedin", q = 389 } },
 					goals = {
 						{ t = "accept", quest = 391, title = "The Stockade Riots", npc = 1719, npcName = "Warden Thelwater", minLevel = 16, qlvl = 29, pre = { 389 }, preTitles = { [389] = "Bazil Thredd" }, map = 1453, x = 50.54, y = 67.14, z = 97.6, spotsPacked = "51.3,68.7,97.6,18,7", note = "{npc:1719}: {quest:391}", group = { kind = "dungeon", map = 34, name = "Stormwind Stockade" } },
 					},
@@ -5702,7 +5709,7 @@ do
 				{
 					title = "{area:717}",
 					note = "{area:717} is a dungeon for a group of five, about levels 23 to 29, and a run takes under an hour. Its gate is {npc:1719}'s, south of the {object:2098}.\nInside: the Defias prisoners, convicts and insurgents for Thelwater, {npc:1663}'s hand for Millstipe, and {quest:389} at the far end.",
-					when = { { k = "dungeon", name = "The Stockade", map = 34 }, { k = "onquest", q = { 387, 377, 391 } } },
+					when = { { k = "dungeon", name = "The Stockade", map = 34 }, { k = "level", op = ">=", n = 26, frac = 0.1 }, { k = "onquest", q = { 387, 377, 391 } } },
 					goals = {
 						{ t = "enter", location = "The Stockade", area = 717, map = 1453, x = 50.8, y = 67 },
 						{ t = "complete", quest = 387, title = "Quell the Uprising", note = "{quest:387}", group = { kind = "dungeon", map = 34, name = "Stormwind Stockade" }, objs = { { text = "Defias Prisoner", count = 10 }, { text = "Defias Convict", count = 8 }, { text = "Defias Insurgent", count = 8 } } },
@@ -6263,7 +6270,7 @@ do
 				{
 					title = "{npc:1077}",
 					note = "The {item:270865} from your {area:17732} run: {npc:1077} is below ground in his dig, south of the road west.",
-					when = { { k = "dungeon", name = "Excavation Site: Wetlands", map = 2998 }, { k = "onquest", q = { 95810 } } },
+					when = { { k = "dungeon", name = "Excavation Site: Wetlands", map = 2998 }, { k = "level", op = ">=", n = 24 }, { k = "onquest", q = { 95810 } } },
 					goals = {
 						{ t = "turnin", quest = 95810, title = "Lost Relic Carry", npc = 1077, npcName = "Prospector Whelgar", map = 1437, x = 38.7, y = 52.29, z = 117, note = "{npc:1077}, below ground", group = { kind = "dungeon", map = 2998, name = "Excavation Site: Wetlands" } },
 						{ t = "accept", quest = 98824, title = "Prehistoric Prism", npc = 1077, npcName = "Prospector Whelgar", minLevel = 24, qlvl = 31, pre = { 95810 }, preTitles = { [95810] = "Lost Relic Carry" }, map = 1437, x = 38.7, y = 52.29, z = 117, note = "{npc:1077}: for {npc:5387} in {zone:1455}, at the end of this guide", group = { kind = "dungeon", map = 2998, name = "Excavation Site: Wetlands" } },
@@ -6272,7 +6279,7 @@ do
 				{
 					title = "{npc:1077}",
 					note = "The {item:287959} is already with {npc:1077}: take {quest:98824} from him, below ground in his dig, south of the road west.",
-					when = { { k = "dungeon", name = "Excavation Site: Wetlands", map = 2998 }, { k = "turnedin", q = 95810 }, { k = "available", q = 98824, minLevel = 24, pre = { 95810 } } },
+					when = { { k = "dungeon", name = "Excavation Site: Wetlands", map = 2998 }, { k = "level", op = ">=", n = 24 }, { k = "turnedin", q = 95810 }, { k = "available", q = 98824, minLevel = 24, pre = { 95810 } } },
 					goals = {
 						{ t = "accept", quest = 98824, title = "Prehistoric Prism", npc = 1077, npcName = "Prospector Whelgar", minLevel = 24, qlvl = 31, pre = { 95810 }, preTitles = { [95810] = "Lost Relic Carry" }, map = 1437, x = 38.7, y = 52.29, z = 117, note = "{npc:1077}: for {npc:5387} in {zone:1455}, at the end of this guide", group = { kind = "dungeon", map = 2998, name = "Excavation Site: Wetlands" } },
 					},
@@ -7907,7 +7914,7 @@ do
 			pitch = "{zone:1435} first, then north to {area:271}, Alterac and Arathi. For characters of 37 to 39.",
 			author = "Polestar",
 			version = 1,
-			names = { ["area:1057"] = "Thoradin's Wall", ["area:1537"] = "Ironforge", ["area:1677"] = "Gavin's Naze", ["area:17203"] = "Stormwind Harbor", ["area:2257"] = "Deeprun Tram", ["area:271"] = "Southshore", ["area:272"] = "Tarren Mill", ["area:279"] = "Dalaran", ["area:280"] = "Strahnbrad", ["area:281"] = "Ruins of Alterac", ["area:314"] = "Go'Shek Farm", ["area:317"] = "Witherbark Village", ["area:318"] = "Drywhisker Gorge", ["area:320"] = "Refuge Pointe", ["area:321"] = "Hammerfall", ["area:333"] = "Circle of East Binding", ["area:334"] = "Circle of West Binding", ["area:336"] = "Circle of Outer Binding", ["area:35"] = "Booty Bay", ["area:42"] = "Darkshire", ["area:657"] = "Harborage", ["area:76"] = "Fallow Sanctuary", ["area:880"] = "Thandol Span", ["item:213562"] = "Bug Catching Net", ["item:213565"] = "Entomology Starter Kit", ["item:213568"] = "Hay Weevil Specimen", ["item:2321"] = "Fine Thread", ["item:2459"] = "Swiftness Potion", ["item:251961"] = "Arcane Mote", ["item:258530"] = "Lucky Lure", ["item:277507"] = "Dalaran Sewer Key", ["item:3505"] = "Alterac Signet Ring", ["item:3658"] = "Recovered Tome", ["item:3659"] = "Worn Leather Book", ["item:4435"] = "Mote of Myzrael", ["item:4483"] = "Burning Key", ["item:4484"] = "Cresting Key", ["item:4485"] = "Thundering Key", ["item:4503"] = "Witherbark Tusk", ["item:4525"] = "Trelane's Wand of Invocation", ["item:5040"] = "Shadow Hunter Knife", ["item:6071"] = "Draenethyst Crystal", ["npc:1075"] = "Rhag Garmason", ["npc:1141"] = "Angus Stern", ["npc:11863"] = "Azore Aldamort", ["npc:12336"] = "Brother Crowley", ["npc:1344"] = "Prospector Ironband", ["npc:1356"] = "Prospector Stormpike", ["npc:1416"] = "Grimand Elmore", ["npc:1440"] = "Milton Sheaf", ["npc:14448"] = "Molt Thorn", ["npc:1776"] = "Magtoor", ["npc:185335"] = "Summoned Incubus", ["npc:217412"] = "Amaryllis Webb", ["npc:217589"] = "Hay Weevil", ["npc:218032"] = "Witherbark Goliath", ["npc:2252"] = "Crushridge Ogre", ["npc:2254"] = "Crushridge Mauler", ["npc:2276"] = "Magistrate Henry Maleb", ["npc:2277"] = "Loremaster Dibbs", ["npc:2285"] = "Count Remington Ridgewell", ["npc:2287"] = "Crushridge Warmonger", ["npc:2306"] = "Baron Vardus", ["npc:2318"] = "Argus Shadow Mage", ["npc:2319"] = "Syndicate Wizard", ["npc:2381"] = "Micha Yance", ["npc:2409"] = "Felicia Maline", ["npc:2417"] = "Grel'borg the Miser", ["npc:2432"] = "Darla Harris", ["npc:2434"] = "Shadowy Assassin", ["npc:2438"] = "Bartolo Ginsetti", ["npc:247001"] = "Saturated Remnant", ["npc:247003"] = "Seeking Remnant", ["npc:2542"] = "Catelyn the Blade", ["npc:254770"] = "Pelluk", ["npc:254775"] = "Karana", ["npc:254797"] = "Lost One", ["npc:255597"] = "Father Tuttle", ["npc:2572"] = "Drywhisker Kobold", ["npc:2573"] = "Drywhisker Surveyor", ["npc:2574"] = "Drywhisker Digger", ["npc:257558"] = "Demar Brant", ["npc:2605"] = "Zalas Witherbark", ["npc:269127"] = "Image of Archmage Modera", ["npc:2696"] = "Foggy MacKreel", ["npc:2700"] = "Captain Nials", ["npc:2705"] = "Brewmeister Bilger", ["npc:2711"] = "Phin Odelic", ["npc:2712"] = "Quae", ["npc:2713"] = "Kinelory", ["npc:2714"] = "Forsaken Courier", ["npc:2760"] = "Burning Exile", ["npc:2761"] = "Cresting Exile", ["npc:2762"] = "Thundering Exile", ["npc:2784"] = "King Magni Bronzebeard", ["npc:2789"] = "Skuerto", ["npc:2790"] = "Grand Mason Marblesten", ["npc:2793"] = "Kor'gresh Coldrage", ["npc:5391"] = "Galen Goodward", ["npc:5476"] = "Watcher Biggs", ["npc:5677"] = "Summoned Succubus", ["npc:6122"] = "Gakin the Darkbinder", ["npc:6790"] = "Innkeeper Trelayne", ["npc:757"] = "Lost One Fisherman", ["npc:762"] = "Lost One Riftseeker", ["npc:767"] = "Swamp Jaguar", ["npc:858"] = "Sorrow Spinner", ["object:138492"] = "Shards of Myzrael", ["object:171709"] = "High Seat", ["object:1760"] = "Weathered Bookcase", ["object:2101"] = "Mage Quarter", ["object:2164"] = "Slaughtered Lamb", ["object:2653"] = "Lesser Bloodstone Deposit", ["object:2689"] = "Stone of West Binding", ["object:2690"] = "Stone of Outer Binding", ["object:2691"] = "Stone of East Binding", ["object:2701"] = "Iridescent Shards", ["object:2702"] = "Stone of Inner Binding", ["object:2714"] = "Alterac Granite", ["object:28027"] = "Dwarven District", ["object:32356"] = "Hall of Explorers", ["object:32362"] = "Mystic Ward", ["quest:1389"] = "Draenethyst Crystals", ["quest:1392"] = "Noboru the Cudgel", ["quest:1421"] = "The Lost Caravan", ["quest:1739"] = "The Binding", ["quest:322"] = "Blessed Arm", ["quest:525"] = "Further Mysteries", ["quest:538"] = "Southshore", ["quest:540"] = "Preserving Knowledge", ["quest:647"] = "MacKreel's Moonshine", ["quest:651"] = "Stones of Binding", ["quest:65602"] = "What Is Love?", ["quest:681"] = "Northfold Manor", ["quest:92457"] = "Starving Arcane", ["quest:92458"] = "Heart of Disruption", ["quest:93176"] = "My Little Friends", ["quest:93464"] = "The Visiting Mage", ["quest:95315"] = "The Riverglades Report", ["skill:186"] = "Mining", ["spell:5118"] = "Aspect of the Cheetah", ["spell:519"] = "Ghost Wolf", ["spell:712"] = "Summon Succubus", ["spell:783"] = "Travel Form", ["zone:1416"] = "Alterac Mountains", ["zone:1417"] = "Arathi Highlands", ["zone:1421"] = "Silverpine Forest", ["zone:1424"] = "Hillsbrad Foothills", ["zone:1430"] = "Deadwind Pass", ["zone:1431"] = "Duskwood", ["zone:1432"] = "Loch Modan", ["zone:1435"] = "Swamp of Sorrows", ["zone:1437"] = "Wetlands", ["zone:1443"] = "Desolace", ["zone:1453"] = "Stormwind", ["zone:1455"] = "Ironforge", ["zone:2548"] = "Riverglades" },
+			names = { ["area:1057"] = "Thoradin's Wall", ["area:1537"] = "Ironforge", ["area:16544"] = "City of Dalaran", ["area:1677"] = "Gavin's Naze", ["area:17203"] = "Stormwind Harbor", ["area:2257"] = "Deeprun Tram", ["area:271"] = "Southshore", ["area:272"] = "Tarren Mill", ["area:279"] = "Dalaran", ["area:280"] = "Strahnbrad", ["area:281"] = "Ruins of Alterac", ["area:314"] = "Go'Shek Farm", ["area:317"] = "Witherbark Village", ["area:318"] = "Drywhisker Gorge", ["area:320"] = "Refuge Pointe", ["area:321"] = "Hammerfall", ["area:333"] = "Circle of East Binding", ["area:334"] = "Circle of West Binding", ["area:336"] = "Circle of Outer Binding", ["area:35"] = "Booty Bay", ["area:42"] = "Darkshire", ["area:657"] = "Harborage", ["area:76"] = "Fallow Sanctuary", ["area:880"] = "Thandol Span", ["item:213562"] = "Bug Catching Net", ["item:213565"] = "Entomology Starter Kit", ["item:213568"] = "Hay Weevil Specimen", ["item:2321"] = "Fine Thread", ["item:2459"] = "Swiftness Potion", ["item:251961"] = "Arcane Mote", ["item:258530"] = "Lucky Lure", ["item:277507"] = "Dalaran Sewer Key", ["item:3505"] = "Alterac Signet Ring", ["item:3658"] = "Recovered Tome", ["item:3659"] = "Worn Leather Book", ["item:4435"] = "Mote of Myzrael", ["item:4483"] = "Burning Key", ["item:4484"] = "Cresting Key", ["item:4485"] = "Thundering Key", ["item:4503"] = "Witherbark Tusk", ["item:4525"] = "Trelane's Wand of Invocation", ["item:5040"] = "Shadow Hunter Knife", ["item:6071"] = "Draenethyst Crystal", ["npc:1075"] = "Rhag Garmason", ["npc:1141"] = "Angus Stern", ["npc:11863"] = "Azore Aldamort", ["npc:12336"] = "Brother Crowley", ["npc:1344"] = "Prospector Ironband", ["npc:1356"] = "Prospector Stormpike", ["npc:1416"] = "Grimand Elmore", ["npc:1440"] = "Milton Sheaf", ["npc:14448"] = "Molt Thorn", ["npc:1776"] = "Magtoor", ["npc:185335"] = "Summoned Incubus", ["npc:217412"] = "Amaryllis Webb", ["npc:217589"] = "Hay Weevil", ["npc:218032"] = "Witherbark Goliath", ["npc:2252"] = "Crushridge Ogre", ["npc:2254"] = "Crushridge Mauler", ["npc:2276"] = "Magistrate Henry Maleb", ["npc:2277"] = "Loremaster Dibbs", ["npc:2285"] = "Count Remington Ridgewell", ["npc:2287"] = "Crushridge Warmonger", ["npc:2306"] = "Baron Vardus", ["npc:2318"] = "Argus Shadow Mage", ["npc:2319"] = "Syndicate Wizard", ["npc:2381"] = "Micha Yance", ["npc:2409"] = "Felicia Maline", ["npc:2417"] = "Grel'borg the Miser", ["npc:2432"] = "Darla Harris", ["npc:2434"] = "Shadowy Assassin", ["npc:2438"] = "Bartolo Ginsetti", ["npc:247001"] = "Saturated Remnant", ["npc:247003"] = "Seeking Remnant", ["npc:2542"] = "Catelyn the Blade", ["npc:254770"] = "Pelluk", ["npc:254775"] = "Karana", ["npc:254797"] = "Lost One", ["npc:255597"] = "Father Tuttle", ["npc:2572"] = "Drywhisker Kobold", ["npc:2573"] = "Drywhisker Surveyor", ["npc:2574"] = "Drywhisker Digger", ["npc:257558"] = "Demar Brant", ["npc:2605"] = "Zalas Witherbark", ["npc:269127"] = "Image of Archmage Modera", ["npc:2696"] = "Foggy MacKreel", ["npc:2700"] = "Captain Nials", ["npc:2705"] = "Brewmeister Bilger", ["npc:2711"] = "Phin Odelic", ["npc:2712"] = "Quae", ["npc:2713"] = "Kinelory", ["npc:2714"] = "Forsaken Courier", ["npc:2760"] = "Burning Exile", ["npc:2761"] = "Cresting Exile", ["npc:2762"] = "Thundering Exile", ["npc:2784"] = "King Magni Bronzebeard", ["npc:2789"] = "Skuerto", ["npc:2790"] = "Grand Mason Marblesten", ["npc:2793"] = "Kor'gresh Coldrage", ["npc:5391"] = "Galen Goodward", ["npc:5476"] = "Watcher Biggs", ["npc:5677"] = "Summoned Succubus", ["npc:6122"] = "Gakin the Darkbinder", ["npc:6790"] = "Innkeeper Trelayne", ["npc:757"] = "Lost One Fisherman", ["npc:762"] = "Lost One Riftseeker", ["npc:767"] = "Swamp Jaguar", ["npc:858"] = "Sorrow Spinner", ["object:138492"] = "Shards of Myzrael", ["object:171709"] = "High Seat", ["object:1760"] = "Weathered Bookcase", ["object:2101"] = "Mage Quarter", ["object:2164"] = "Slaughtered Lamb", ["object:2653"] = "Lesser Bloodstone Deposit", ["object:2689"] = "Stone of West Binding", ["object:2690"] = "Stone of Outer Binding", ["object:2691"] = "Stone of East Binding", ["object:2701"] = "Iridescent Shards", ["object:2702"] = "Stone of Inner Binding", ["object:2714"] = "Alterac Granite", ["object:28027"] = "Dwarven District", ["object:32356"] = "Hall of Explorers", ["object:32362"] = "Mystic Ward", ["quest:1389"] = "Draenethyst Crystals", ["quest:1392"] = "Noboru the Cudgel", ["quest:1421"] = "The Lost Caravan", ["quest:1739"] = "The Binding", ["quest:322"] = "Blessed Arm", ["quest:525"] = "Further Mysteries", ["quest:538"] = "Southshore", ["quest:540"] = "Preserving Knowledge", ["quest:647"] = "MacKreel's Moonshine", ["quest:651"] = "Stones of Binding", ["quest:65602"] = "What Is Love?", ["quest:681"] = "Northfold Manor", ["quest:92457"] = "Starving Arcane", ["quest:92458"] = "Heart of Disruption", ["quest:93176"] = "My Little Friends", ["quest:93464"] = "The Visiting Mage", ["quest:95315"] = "The Riverglades Report", ["skill:186"] = "Mining", ["spell:5118"] = "Aspect of the Cheetah", ["spell:519"] = "Ghost Wolf", ["spell:712"] = "Summon Succubus", ["spell:783"] = "Travel Form", ["zone:1416"] = "Alterac Mountains", ["zone:1417"] = "Arathi Highlands", ["zone:1421"] = "Silverpine Forest", ["zone:1424"] = "Hillsbrad Foothills", ["zone:1430"] = "Deadwind Pass", ["zone:1431"] = "Duskwood", ["zone:1432"] = "Loch Modan", ["zone:1435"] = "Swamp of Sorrows", ["zone:1437"] = "Wetlands", ["zone:1443"] = "Desolace", ["zone:1453"] = "Stormwind", ["zone:1455"] = "Ironforge", ["zone:2548"] = "Riverglades" },
 			written = { ["South-east through the hills: {npc:2793}, an ogre mage, holds the cave at the southern end of the Witherbark valley.\nCareful: {npc:2793} is level 39, a caster: clear the cave mouth first, then pull him alone at full health."] = "South-east through the hills: Kor'gresh, an ogre mage, holds the cave at the southern end of the Witherbark valley.\nCareful: Kor'gresh is level 39, a caster: clear the cave mouth first, then pull him alone at full health.", ["South-west from {npc:2793}'s cave to the {area:880}: {npc:2696} stands on a broken section of the bridge. The jump down to him from its north end needs a speed boost: Sprint, {spell:783}, {spell:5118}, {spell:519}, or a {item:2459} for any class. Without one, skip this step: a missed jump costs 5 to 10 minutes. {quest:647} must reach {npc:2705} in {area:271} within 15 minutes: go straight back to {area:320}, hand {npc:2793}'s wand to {npc:2789} on the way to the flight master, and fly to {area:271}."] = "South-west from Kor'gresh's cave to the Thandol Span: Foggy MacKreel stands on a broken section of the bridge. The jump down to him from its north end needs a speed boost: Sprint, Travel Form, Aspect of the Cheetah, Ghost Wolf, or a Swiftness Potion for any class. Without one, skip this step: a missed jump costs 5 to 10 minutes. MacKreel's Moonshine must reach Brewmeister Bilger in Southshore within 15 minutes: go straight back to Refuge Pointe, hand Kor'gresh's wand to Skuerto on the way to the flight master, and fly to Southshore.", ["These are elite mobs: grouping up is encouraged, look for people to do it with. {npc:2417} is a level 40 elite: most classes solo it at level 42, but you may need help. Skip it if you are alone: the route has you grind the XP back.\n{npc:2417} walks from the arrow north-east through the ruins to about 40,47 and back: if he isn't at the arrow, follow his path."] = "These are elite mobs: grouping up is encouraged, look for people to do it with. Grel'borg the Miser is a level 40 elite: most classes solo it at level 42, but you may need help. Skip it if you are alone: the route has you grind the XP back.\nGrel'borg walks from the arrow north-east through the ruins to about 40,47 and back: if he isn't at the arrow, follow his path.", ["West along the road from {npc:5391}'s strongbox to the {area:657}."] = "West along the road from Galen's strongbox to the Harborage.", ["{area:657}"] = "The Harborage", ["{npc:2438} stands between the flight master and the inn; {npc:2381} beside him sells {item:2321} if you have none."] = "Bartolo stands between the flight master and the inn; Micha Yance beside him sells Fine Thread if you have none.", ["{npc:2789}: {npc:2793}'s cave, west past the {object:2689}"] = "Skuerto: Kor'gresh's cave, west past the Stone of West Binding", ["{npc:5391} is caged at the north end of the sanctuary. Free him and keep him alive on the walk out; his strongbox waits by the road afterwards. Careful: on the walk out the camp's Lost One Riftseekers (37-38) and their pets, with the Lost Ones around them, turn on {npc:5391}: clear the cage and the start of his path first, stay beside him and pull every attacker onto yourself. Many players lose him the first time; if he dies, abandon the quest and take it again at his cage."] = "Galen is caged at the north end of the sanctuary. Free him and keep him alive on the walk out; his strongbox waits by the road afterwards. Careful: on the walk out the camp's Lost One Riftseekers (37-38) and their pets, with the Lost Ones around them, turn on Galen: clear the cage and the start of his path first, stay beside him and pull every attacker onto yourself. Many players lose him the first time; if he dies, abandon the quest and take it again at his cage.", ["{npc:6122} binds the incubus to you"] = "Gakin binds the incubus to you" },
 			fresh = { from = "forever/alliance/30-40/01-hillsbrad-foothills", share = 53, xp = 108850, needs = { 92432, 659, 689, 337, 564, 565, 1738, 65602 } },
 			steps = {
@@ -8224,19 +8231,19 @@ do
 				},
 				{
 					title = "{npc:269127}",
-					note = "For your City of Dalaran run, next: the {npc:269127} wants the arcane remnants in the city thinned out and a mote from the heart of the disruption. {quest:92458} brings the {item:277507}, which opens the grate.",
-					when = { { k = "dungeon", name = "City of Dalaran", map = 2959 } },
+					note = "For your {area:16544} run, next: the {npc:269127} wants the arcane remnants in the city thinned out and a mote from the heart of the disruption. {quest:92458} brings the {item:277507}, which opens the grate.",
+					when = { { k = "dungeon", name = "City of Dalaran", map = 2959 }, { k = "level", op = ">=", n = 31, frac = 0.7 } },
 					goals = {
 						{ t = "accept", quest = 92457, title = "Starving Arcane", npc = 269127, npcName = "Image of Archmage Modera", minLevel = 24, qlvl = 33, pre = { 92432 }, preTitles = { [92432] = "An Alarming Request" }, map = 1421, x = 68.62, y = 45.18, z = 37.2, f = "e", group = { kind = "dungeon", map = 2959, name = "City of Dalaran" } },
 						{ t = "accept", quest = 92458, title = "Heart of Disruption", npc = 269127, npcName = "Image of Archmage Modera", minLevel = 24, qlvl = 33, pre = { 92432 }, closedBy = { 96984 }, endNpcs = { 269127 }, xp = 9400, preTitles = { [92432] = "An Alarming Request", [96984] = "Heart of Disruption" }, map = 1421, x = 68.62, y = 45.18, z = 37.2, f = "e" },
 					},
 				},
 				{
-					title = "City of Dalaran",
-					note = "The City of Dalaran is a dungeon for a group of five at about level 28 to 33: at your level it goes quickly. Its way in is the sewer grate in the city's western wall, by the lake, 30 yards from Modera's camp.\nInside: the Seeking Remnants, Saturated Remnants and Mana Echoes are Modera's {quest:92457}; the {item:251961} for {quest:92458} drops inside too.",
-					when = { { k = "dungeon", name = "City of Dalaran", map = 2959 }, { k = "onquest", q = { 92457, 92458 } } },
+					title = "{area:16544}",
+					note = "The {area:16544} is a dungeon for a group of five at about level 28 to 33: at your level it goes quickly. Its way in is the sewer grate in the city's western wall, by the lake, 30 yards from Modera's camp.\nInside: the Seeking Remnants, Saturated Remnants and Mana Echoes are Modera's {quest:92457}; the {item:251961} for {quest:92458} drops inside too.",
+					when = { { k = "dungeon", name = "City of Dalaran", map = 2959 }, { k = "level", op = ">=", n = 31, frac = 0.7 }, { k = "onquest", q = { 92457, 92458 } } },
 					goals = {
-						{ t = "enter", location = "City of Dalaran", map = 1416, x = 8.8, y = 59.5 },
+						{ t = "enter", location = "City of Dalaran", area = 16544, map = 1416, x = 8.8, y = 59.5 },
 						{ t = "complete", quest = 92457, title = "Starving Arcane", map = 1416, x = 8.8, y = 59.5, note = "{quest:92457}: the remnants and echoes, inside", group = { kind = "dungeon", map = 2959, name = "City of Dalaran" }, objs = { { text = "Seeking Remnant", count = 8 }, { text = "Saturated Remnant", count = 8 }, { text = "Mana Echo", count = 8 } } },
 						{ t = "complete", quest = 92458, title = "Heart of Disruption", map = 1416, x = 8.8, y = 59.5, note = "{quest:92458}: the {item:251961}, inside", objs = { { text = "Arcane Mote", count = 1 } }, startItem = 277507, startItemName = "Dalaran Sewer Key" },
 					},
@@ -12090,7 +12097,7 @@ do
 				{
 					title = "{area:976}",
 					note = "For your {area:978} run, later in this guide: {quest:2864} wants scarab shells, {npc:7407}, by the water tower, his {quest:2768} back, and Trenton Lighthammer Troll Temper from the Sandfury trolls.",
-					when = { { k = "dungeon", name = "Zul'Farrak", map = 209 } },
+					when = { { k = "dungeon", name = "Zul'Farrak", map = 209 }, { k = "level", op = ">=", n = 45, frac = 0.5 } },
 					goals = {
 						{ t = "accept", quest = 2865, title = "Scarab Shells", npc = 7876, npcName = "Tran'rek", minLevel = 40, qlvl = 45, crumbs = { 2864 }, preTitles = { [2864] = "Tran'rek" }, map = 1446, x = 51.5, y = 26.73, z = 8.8, group = { kind = "dungeon", map = 209, name = "Zul'Farrak" } },
 						{ t = "accept", quest = 2768, title = "Divino-matic Rod", npc = 7407, npcName = "Chief Engineer Bilgewhizzle", minLevel = 40, qlvl = 47, map = 1446, x = 52.31, y = 28.36, z = 8.7, group = { kind = "dungeon", map = 209, name = "Zul'Farrak" } },
@@ -12223,7 +12230,7 @@ do
 				{
 					title = "{area:978}",
 					note = "{area:978} is a dungeon for a group of five; its quests here are level 45 to 47. Its gate lies about 400 yards north of the pool.\nInside: the Scarabs drop the shells, every Sandfury troll can drop {quest:3042}, and {npc:7604} carries the {quest:2768}.",
-					when = { { k = "dungeon", name = "Zul'Farrak", map = 209 }, { k = "onquest", q = { 2865, 2768, 3042 } } },
+					when = { { k = "dungeon", name = "Zul'Farrak", map = 209 }, { k = "level", op = ">=", n = 46, frac = 0.1 }, { k = "onquest", q = { 2865, 2768, 3042 } } },
 					goals = {
 						{ t = "enter", location = "Zul'Farrak", area = 978, map = 1446, x = 38.7, y = 20.1, f = "e" },
 						{ t = "complete", quest = 2865, title = "Scarab Shells", map = 1446, x = 38.7, y = 20.1, f = "e", note = "{quest:2865}: the Scarabs, inside", group = { kind = "dungeon", map = 209, name = "Zul'Farrak" }, objs = { { text = "Uncracked Scarab Shell", count = 5 } } },

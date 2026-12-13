@@ -147,7 +147,6 @@ return {
 
 	-- Step 20: Dungeons: level 46-60
 	["Dungeons: level 46-60"] = "던전: 레벨 46-60",
-	-- was: ["The final boss of every level 46-60 dungeon earns one point together."] = "레벨 46-60 던전의 마지막 우두머리를 모두 처치하면 합쳐서 1점입니다."
 	["The final boss of every level 46-60 dungeon earns one point together."] = "레벨 46-60 던전의 마지막 우두머리를 모두 처치하면 합쳐서 1점입니다.",
 	-- {area:16620} Alcaz Prison · {npc:255702} Blazeroar
 	["{area:16620} (Forever's): {npc:255702}"] = "",

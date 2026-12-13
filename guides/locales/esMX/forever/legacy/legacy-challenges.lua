@@ -146,7 +146,6 @@ return {
 
 	-- Step 20: Dungeons: level 46-60
 	["Dungeons: level 46-60"] = "Calabozos: nivel 46-60",
-	-- was: ["The final boss of every level 46-60 dungeon earns one point together."] = "El jefe final de cada calabozo de nivel 46-60 otorga, en conjunto, un punto."
 	["The final boss of every level 46-60 dungeon earns one point together."] = "El jefe final de cada calabozo de nivel 46-60 otorga, en conjunto, un punto.",
 	-- {area:16620} Alcaz Prison · {npc:255702} Blazeroar
 	["{area:16620} (Forever's): {npc:255702}"] = "",

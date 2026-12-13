@@ -265,12 +265,12 @@ ns.UI.GuideFrame.Part(function(GF)
 		local function off(f)
 			f:EnableMouse(false)
 			f:EnableMouseWheel(false)
-			for _, c in ipairs({ f:GetChildren() }) do off(c) end
+			for i = 1, f:GetNumChildren() do off((select(i, f:GetChildren()))) end
 		end
 		if GF.noMouse then
 			off(F)
 		else
-			for _, c in ipairs({ F:GetChildren() }) do off(c) end
+			for i = 1, F:GetNumChildren() do off((select(i, F:GetChildren()))) end
 		end
 	end
 
@@ -440,8 +440,16 @@ ns.UI.GuideFrame.Part(function(GF)
 				if look then GF.ApplyLook() end
 			end)
 		end
-		ns.On("SETTING_CHANGED", function(path)
+		ns.On("SETTING_CHANGED", function(path, _, reason)
 			if not F then return end
+			if path == "" and reason == "mode" then
+				-- Switching Full <-> Lite does not change skin, scale, position
+				-- or look settings: only header buttons, visibility and content.
+				GF.ApplyHeader()
+				GF.ApplyVisibility()
+				GF.Render()
+				return
+			end
 			if ns.SettingLive() then
 				if LIVE[path] then return GF.ApplyGround() end
 				if Theme.LivePaints(path) then return end

@@ -38,7 +38,6 @@ return {
 
 	-- Step 6: Hilda the Breaker and Ephram Barbaro
 	-- {npc:246389} Hilda the Breaker · {npc:259190} Ephram Barbaro
-	-- was: ["{npc:246389} and {npc:259190}"] = "{npc:246389} et {npc:259190}"
 	["{npc:246389} and {npc:259190}"] = "{npc:246389} et {npc:259190}",
 	-- {npc:246389} Hilda the Breaker · {npc:259190} Ephram Barbaro · {quest:96896} A Righteous Cause · {npc:267009} Hadric Harlson · {area:159} Brill
 	-- was: ["{area:16602} stands on the bluffs north-west of the {area:156} (the road west starts near 29,46). {npc:246349} waits at the gate. {npc:246389}, the keep's trainer, and {npc:259190}, its stable master, stand at the forest's edge just south of him. They only have work for you from level 10 and after {quest:96896} from Leonid at the keep, the end of {npc:267009}'s chain that starts south-east of {area:159}; take their quests when you see them."] = "{area:16602} se dresse sur les falaises au nord-ouest de la {area:156} (la route vers l'ouest part vers 29,46). {npc:246349} attend à la porte. {npc:246389}, la maîtresse du donjon, et {npc:259190}, son maître des écuries, se tiennent à l'orée de la forêt juste au sud de lui. Ils n'ont du travail pour vous qu'à partir du niveau 10 et après {quest:96896}, donnée par Leonid au donjon, la fin de la suite de quêtes de {npc:267009} qui commence au sud-est de {area:159} ; acceptez leurs quêtes quand vous les voyez."

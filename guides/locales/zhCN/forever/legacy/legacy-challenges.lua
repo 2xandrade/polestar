@@ -146,7 +146,6 @@ return {
 
 	-- Step 20: Dungeons: level 46-60
 	["Dungeons: level 46-60"] = "地下城：46-60级",
-	-- was: ["The final boss of every level 46-60 dungeon earns one point together."] = "每个46-60级地下城的最终首领合计1点。"
 	["The final boss of every level 46-60 dungeon earns one point together."] = "每个46-60级地下城的最终首领合计1点。",
 	-- {area:16620} Alcaz Prison · {npc:255702} Blazeroar
 	["{area:16620} (Forever's): {npc:255702}"] = "",

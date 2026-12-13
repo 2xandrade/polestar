@@ -3494,8 +3494,9 @@ end
 -- The route line cards follow their setting, the route's colour and reduced motion.
 do
 	local LINE_SETTINGS = { ["nav.lineStyle"] = true, ["nav.dotColor"] = true, ["nav"] = true, ["ui.reduceMotion"] = true, ["ui"] = true, [""] = true }
-	ns.On("SETTING_CHANGED", function(path)
-		if not (F and F.Lines and LINE_SETTINGS[path or ""]) then return end
+	ns.On("SETTING_CHANGED", function(path, _, reason)
+		if not (F and F:IsShown() and F.Lines and LINE_SETTINGS[path or ""]) then return end
+		if path == "" and reason == "mode" then return end
 		for _, c in ipairs(F.Lines) do paintLook(c) end
 		restyleRoute(F.RouteMap)
 	end)
@@ -3534,11 +3535,12 @@ ns.On("SHOW_WELCOME", function(page) WEL.Show(page) end)
 -- one it is bound to (behavior.autoAccept), this for the other. A route
 -- style set anywhere (the rows, Options) moves the rows' pick; the option
 -- cards and the looks follow their settings however they change.
-ns.On("SETTING_CHANGED", function(path)
-	if not F then return end
+ns.On("SETTING_CHANGED", function(path, _, reason)
+	if not (F and F:IsShown()) then return end
+	if path == "" and reason == "mode" then return end
 	if (path == "ui.mode" or path == "ui" or path == "") and F.ModePicker then
 		F.ModePicker:Refresh()
-		if F:IsShown() and not F.psRendering then
+		if not F.psRendering then
 			F.psRendering = true
 			local ok, err = pcall(WEL._render)
 			F.psRendering = nil
@@ -3550,23 +3552,39 @@ ns.On("SETTING_CHANGED", function(path)
 		for _, c in ipairs(F.Styles) do paintStyle(c) end
 		redrawRoute(F.RouteMap)
 	end
-	if (path == "behavior.groupQuests" or path == "behavior" or path == "groupFinder.enabled" or path == "groupFinder" or path == "") and F.GroupStage and F.GroupStage:IsShown() then
+	if (path == "behavior.groupQuests" or path == "behavior" or path == "groupFinder.enabled" or path == "groupFinder" or path == "") and F.GroupStage and F.GroupStage:IsVisible() then
 		layGroupStage(F.GroupStage, F.GroupStage.psExtra or 0)
 	end
 	for _, g in ipairs(F.Groups) do
 		for _, c in ipairs(g.cards) do
-			if c:IsShown() then paintOption(c) end
+			if c:IsVisible() then paintOption(c) end
 		end
 	end
-	for _, r in ipairs(F.Skins or {}) do
-		if r:IsShown() then paintLookRow(r) end
+	if path == "ui.skin" or path == "ui" or path == "" then
+		for _, r in ipairs(F.Skins or {}) do
+			if r:IsVisible() then paintLookRow(r) end
+		end
 	end
 end)
 -- A new look or scheme measures every page anew in its fonts (the window keeps
--- its tallest page's height); hidden, the dots repaint.
+-- its tallest page's height); hidden, the dots repaint. A skin switch whose
+-- fonts did not move only re-lays out the Look page (scheme row visibility).
 Theme.OnChanged(function()
 	if not F then return end
 	if F:IsShown() and not F.psRendering then
+		local internal = ns.ThemeInternal
+		if internal and internal.skinOnly and internal.fontsMoved == false then
+			if current == "look" then
+				local P = F.pages.look
+				for _, pg in ipairs(PAGES) do
+					if pg.key == "look" and P then
+						pg.layout(P, 0)
+						break
+					end
+				end
+			end
+			return
+		end
 		F.psRendering = true
 		local ok, err = pcall(WEL._render)
 		F.psRendering = nil

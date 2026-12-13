@@ -166,7 +166,6 @@ return {
 
 	-- Step 29: Darnassus: Morrowgrain Research
 	-- {npc:9047} Jenal · {area:1658} Cenarion Enclave
-	-- was: ["{npc:9047}, beside Fandral in the {area:1658}, takes the soil."] = "{npc:9047} 在 {area:1658} 的范达尔身边，泥土交给他。"
 	["{npc:9047}, beside Fandral in the {area:1658}, takes the soil."] = "{npc:9047} 在 {area:1658} 的范达尔身边，泥土交给他。",
 
 	-- Step 31: Darnassus: Morrowgrain Research
