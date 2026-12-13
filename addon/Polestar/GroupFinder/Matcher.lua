@@ -34,13 +34,20 @@ local function stepQuests()
 end
 
 -- Copies what a message says about its sender into entry `e`.
+-- A later channel search carries no coords: keep a previously known position
+-- in the same zone, and clear it on a zone change.
 local function fill(e, m, source)
 	e.level, e.class, e.size = m.level, m.class, m.size or 0
-	e.map, e.x, e.y = m.map, m.x, m.y
+	if m.map ~= e.map then
+		e.map, e.x, e.y, e.posAt = m.map, m.x, m.y, nil
+	elseif m.x ~= nil and m.y ~= nil then
+		e.x, e.y = m.x, m.y
+	end
 	e.source = source
 	e.sid = m.sid
 	e.flags = m.flags or ""
 	e.autoGroup = e.flags:find("g", 1, true) ~= nil
+	e.onTaxi = e.flags:find("t", 1, true) ~= nil
 	e.faction = e.flags:match("[AH]")
 	e.langs = m.langs
 	e.langTag = ns.Lang.Summary(m.langs)
@@ -94,6 +101,29 @@ end
 
 function Matcher.Get(sender) return peers[sender] end
 
+-- Updates a listed player's position and flags from the private auto-group
+-- handshake (P). Records `posAt` only when map and coordinates are known.
+function Matcher.SetPosition(sender, m)
+	local e = peers[sender]
+	if not e then return nil end
+	e.map = m.map
+	if m.map and m.x ~= nil and m.y ~= nil then
+		e.x, e.y = m.x, m.y
+		e.posAt = ns.Now()
+	else
+		e.x, e.y, e.posAt = nil, nil, nil
+	end
+	if m.flags then
+		e.flags = m.flags
+		e.autoGroup = e.flags:find("g", 1, true) ~= nil
+		e.onTaxi = e.flags:find("t", 1, true) ~= nil
+		e.faction = e.flags:match("[AH]") or e.faction
+	end
+	e.at = ns.Now()
+	ns.Fire("PEERS")
+	return e
+end
+
 -- Finds a peer by exact sender name or realm-stripped NameKey.
 function Matcher.Find(name)
 	if type(name) ~= "string" then return nil end
@@ -139,11 +169,13 @@ local function inMyGroup(name)
 end
 Matcher.InGroup = function(name) local ok, r = pcall(inMyGroup, name) return ok and r end
 
--- What counts as "my" quests: those of the active search, else any with an
--- open objective in the log.
+-- What counts as "my" quests: those of the active search (the live step or an
+-- explicit single quest), else the open quests of the live step. Idle quests
+-- elsewhere in the quest log never match.
 function Matcher.Mine(id)
+	if not ns.Quests.Pending(id) then return false end
 	if ns.Session and ns.Session.Active() then return ns.Session.Has(id) end
-	return ns.Quests.Pending(id)
+	return ns.Quests.OnStep(id)
 end
 
 -- The list to show: entries with `yards` (or nil), `sameZone` and `score`.
@@ -190,4 +222,5 @@ end
 
 ns.RegisterEvent("GROUP_ROSTER_UPDATE", function() ns.Fire("PEERS") end)
 ns.On("SESSION", function() ns.Fire("PEERS") end)
+ns.On("POLESTAR_STEP", function() ns.Fire("PEERS") end)
 ns.On("ENABLED", function(on) if not on then Matcher.Clear() end end)

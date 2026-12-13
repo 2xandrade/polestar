@@ -125,7 +125,7 @@ and [CHANGELOG.md](CHANGELOG.md) list every change.
    - **By hand:** download `Polestar-<version>.zip` from the
      [newest release](https://github.com/fitzforge/polestar/releases/latest),
      under *Assets* (not "Source code").
-2. **Unzip it into the game's AddOns folder**, so the 24 Polestar folders (`Polestar`, `Polestar_Language`, `Polestar_Options`,
+2. **Unzip it into the game's AddOns folder**, so the 25 Polestar folders (`Polestar`, `Polestar_Language`, `Polestar_Options`,
    `Polestar_FreeMode`, `Polestar_GroundTrail`, `Polestar_Skins`, `Polestar_Guides` with `Polestar_Guides_Alliance` and `Polestar_Guides_Horde`, `Polestar_Codex`,
    `Polestar_Nav` with its two walking maps, the item and quest data packs, and one
    `Polestar_<language>` folder per client language such as `Polestar_deDE`) sit directly inside it:
@@ -386,8 +386,9 @@ Polestar's own windows, rendered from the addon on a game scene (game art
 
 Lookup, Dungeons and Rares read the Codex, a data pack that ships in the
 release as `Polestar_Codex` ([Lookup, Dungeons and
-Rares](#lookup-dungeons-and-rares)). Renders of every window and state, drawn
-without the game, are in [docs/preview](docs/preview).
+Rares](#lookup-dungeons-and-rares)). To render every window and state locally
+without the game, run `node tools/polestar.js preview` (writes SVGs into
+`docs/preview/`).
 
 ## polestar.guide
 
@@ -774,6 +775,12 @@ its source is in [apps/client](apps/client).
 - **Go anywhere.** Shift-click the world map or the minimap and the arrow
   takes you there, routed like any goal; Alt-click works over map icons.
   Click the spot again to let it go.
+- **Follow the game's waypoint.** Turn this on under Guide > Arrow & routes >
+  Getting around to route to the pin you place with Ctrl-click on the world
+  map. Move the pin to change course or remove it to return to the guide.
+  This also works when an addon sets the game's waypoint. In OpenMap, choose
+  **Use the game's own map pin** for a single temporary pin. With map clicks
+  enabled, Ctrl-click on the minimap also plans a temporary trip.
 - **Nearby services.** `/polestar near repair` (trainer, a profession,
   class, weapon, reagents, vendor, food, general, arrows, bullets, ranged,
   innkeeper, bank, mailbox, auction, flight, stable, battlemaster) points

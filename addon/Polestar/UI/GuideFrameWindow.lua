@@ -113,7 +113,8 @@ ns.UI.GuideFrame.Part(function(GF)
 
 	function GF.ApplyLock()
 		if not F then return end
-		grip:SetShown(not ns.Get("ui.locked"))
+		-- Super compact has no corner to spare for it.
+		grip:SetShown(not ns.Get("ui.locked") and not GF.Minimal())
 	end
 
 	function GF.ApplyWidth()
@@ -181,6 +182,12 @@ ns.UI.GuideFrame.Part(function(GF)
 		["ui.locked"] = function() GF.ApplyLock() end,
 		["ui.compact"] = function() GF.ApplyCompact() end,
 		["ui.compactParty"] = function() GF.Layout() end,
+		-- The bars and the band go or come back (ApplyStyle), the grip with them (ApplyLock).
+		["ui.minimal"] = function() GF.ApplyStyle(); GF.ApplyLock(); GF.ApplyCompact() end,
+		["ui.minimalPill"] = function() GF.ApplyStyle(); GF.ApplyCompact() end,
+		["ui.minimalDetailTip"] = function() GF.Render(); GF.Layout() end,
+		-- A part hidden or shown again (While you're here fills again: GF.FillHere).
+		["ui.minimalOrder"] = function() GF.Render(); GF.Layout() end,
 		["ui.width"] = function() GF.ApplyWidth() end,
 		-- With Grow upward the room above the bottom edge sets the window's height.
 		["ui.pos"] = function() GF.ApplyPosition(); if ns.Get("ui.growUp") or ns.Get("ui.heightMode") == "auto" then GF.Layout() end end,
@@ -212,11 +219,12 @@ ns.UI.GuideFrame.Part(function(GF)
 	-- nav.nearbyButton and the menu's own: Settings, Quick settings, Hand in,
 	-- Choose guide); off, the guide menu has them. Skip sits left of the last.
 	function GF.ApplyHeader()
-		nav.Lookup:SetShown(GF.On("lookupButton"))
-		nav.Nearby:SetShown(ns.Get("nav.nearbyButton") ~= false)
+		local lite = ns.LiteMode and ns.LiteMode()
+		nav.Lookup:SetShown(not lite and GF.On("lookupButton"))
+		nav.Nearby:SetShown(not lite and ns.Get("nav.nearbyButton") ~= false)
 		nav.Settings:SetShown(GF.On("settingsButton"))
 		nav.QuickSettings:SetShown(UI.QuickSettings ~= nil and GF.On("quickSettingsButton"))
-		nav.HandIn:SetShown(GF.On("handInButton"))
+		nav.HandIn:SetShown(not lite and GF.On("handInButton"))
 		nav.ChooseGuide:SetShown(GF.On("chooseGuideButton"))
 		anchorSkip()
 	end

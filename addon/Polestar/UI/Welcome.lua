@@ -24,10 +24,7 @@
 --      found in Lookup, #3701); a line on what the next pages do;
 --   2. questing: quest automation (behavior.autoAccept and autoTurnin as one
 --      switch), grey quests (behavior.skipGrey) and the guide at login
---      (behavior.autoSelectGuide), each with its description inline; then
---      the stat weights the gear advice scores rewards with
---      (gear.spec.<CLASS>: Automatic or one of the class's specs) as option
---      cards, while Gear knows the class;
+--      (behavior.autoSelectGuide), each with its description inline;
 --   3. targeting (with QoL loaded): a stage with the real target list
 --      centred in it (Buttons.NewListFaces with faces: the Polestar mark, a
 --      row per name with its face, count and drop) or, with Simple target
@@ -88,8 +85,7 @@
 --
 -- Per account: PolestarDB.welcomeSeen, the account has had its Install. The
 -- settings are the account's (the profile in use), so a later character
--- shown it at login gets the welcome, the choices that are its own (the
--- stat weights, kept per class) and the last page. The page set is fixed
+-- shown it at login gets the welcome and the last page. The page set is fixed
 -- when a showing starts. Any close (Skip install, Finish, Start guide,
 -- Browse guides, the ✕, Escape) sets both flags. The beta notice's old flag
 -- (betaNoticeSeen) is dropped.
@@ -852,6 +848,9 @@ PAGES[#PAGES + 1] = {
 			c.Desc:SetPoint("TOPLEFT", c.Title, "BOTTOMLEFT", 0, -4)
 		end
 		y = y + 6 + MEDIA_H + 10 + textH + 12 + 18
+		p.Follow:SetText((ns.LiteMode and ns.LiteMode())
+			and L["The arrow follows the route step you're on."]
+			or L["The arrow follows the route step you're on; to go to a quest you already have, open it in Lookup."])
 		place(p.Follow, 0, y)
 		y = y + p.Follow:GetStringHeight() + 10
 		-- A later character's settings are the account's: only its own choices follow.
@@ -1426,39 +1425,49 @@ do
 	end
 end
 
+-- 1b. Mode -------------------------------------------------------------------
+
+PAGES[#PAGES + 1] = {
+	key = "mode",
+	shown = function() return full and UI.Mode ~= nil end,
+	build = function(P)
+		compactHero(P.Hero, L["Choose your mode"], L["Pick how much Polestar does for you. You can switch anytime in Settings."], true)
+		local p = P.Body
+		p.Picker = UI.Mode.Create(p, {
+			note = function(mode)
+				if mode == "lite" then
+					return L["Next: guide choices, route style and look. Quality of life, alerts and extras stay off until you switch back to Full Mode."]
+				end
+				return L["Next: questing, targeting, groups, route style and look."]
+			end,
+			onChange = function()
+				if F and F:IsShown() and not F.psRendering and WEL._render then
+					F.psRendering = true
+					local ok, err = pcall(WEL._render)
+					F.psRendering = nil
+					if not ok then error(err, 0) end
+				end
+			end,
+		})
+		F.ModePicker = p.Picker
+		p.Keep = keepLine(p)
+	end,
+	layout = function(P)
+		local heroH = layoutCompactHero(P.Hero)
+		local p = P.Body
+		place(p.Picker, 0, 0)
+		local y = p.Picker:Layout(CW) + 14
+		place(p.Keep, 0, y)
+		return heroH, y + p.Keep:GetStringHeight()
+	end,
+	title = function(P) return P.Hero.Title:GetText() end,
+}
+
 -- 2. Questing ----------------------------------------------------------------
-
--- Gear advice's stat weights for the character's class (gear.spec.<CLASS>,
--- Gear/Weights.lua): kept per class, so a later character of another class
--- has its own. -> class, its entry | nil (no Gear, the class not known yet)
-local function gearClass()
-	local G = ns.Gear
-	local class = G and G.Client and G.Client.PlayerClass and G.Client.PlayerClass()
-	local meta = class and G.CLASSES and G.CLASSES[class]
-	if meta and meta.specs and #meta.specs > 0 and ns.GetDefault("gear.spec." .. class) ~= nil then return class, meta end
-	return nil
-end
-
--- Automatic (the talent tree with the most points), the class's specs, and
--- a custom scale (Settings, Gear advice) while one is in use.
-local function gearChoices()
-	local class, meta = gearClass()
-	if not class then return {} end
-	local out = { { value = "auto", name = L["Automatic (talents)"] } }
-	for _, spec in ipairs(meta.specs) do out[#out + 1] = { value = spec.key, name = L[spec.label] } end
-	local cur = ns.Get("gear.spec." .. class)
-	local id = type(cur) == "string" and cur:match("^custom:(.+)$")
-	local Scales = id and ns.Gear.Scales
-	for _, scale in ipairs(Scales and Scales.List and Scales.List(class) or {}) do
-		if tostring(scale.id) == id then out[#out + 1] = { value = cur, name = (L["Custom: %s"]):format(scale.name) } end
-	end
-	return out
-end
 
 PAGES[#PAGES + 1] = {
 	key = "questing",
-	-- A later character: its stat weights alone.
-	shown = function() return full or gearClass() ~= nil end,
+	shown = function() return full end,
 	build = function(P)
 		compactHero(P.Hero, L["Questing"], L["How Polestar helps with your quests."], true)
 		local p = P.Body
@@ -1469,25 +1478,19 @@ PAGES[#PAGES + 1] = {
 			L["Leaves out grey quests, and quests behind you that pay less than full XP when going back for them costs more time than they give. A quest still paying full XP stays, and so does one a later quest needs. The guide window says what it left out."])
 		F.AutoGuide = toggleRow(p, L["Load a guide for me when I log in"], "behavior.autoSelectGuide",
 			L["Opens the suggested guide when no tab is open."])
-		F.Gear = optionGroup(p, { title = L["Stat weights"],
-			note = L["Gear advice scores quest rewards with them: it names the one to take and marks upgrades. Automatic follows your talents."],
-			get = function()
-				local class = gearClass()
-				return class and ns.Get("gear.spec." .. class)
-			end,
-			set = function(v)
-				local class = gearClass()
-				if class then ns.Set("gear.spec." .. class, v) end
-			end,
-			choices = gearChoices })
 		p.Keep = keepLine(p)
 	end,
 	layout = function(P)
+		local lite = ns.LiteMode and ns.LiteMode()
+		P.Hero.Title:SetText(lite and L["Guides"] or L["Questing"])
+		P.Hero.Sub:SetText(lite and L["How Polestar picks and trims your routes."] or L["How Polestar helps with your quests."])
 		local heroH = layoutCompactHero(P.Hero)
 		local p = P.Body
-		local y = layRows({ F.AutoQuest, F.SkipGrey, F.AutoGuide }, 0, function() return full end)
-		local gear = gearClass() ~= nil
-		y = layGroup(F.Gear, (gear and y > 0) and y + 16 or y, gear) + 14
+		local y = layRows({ F.AutoQuest, F.SkipGrey, F.AutoGuide }, 0, function(row)
+			if not full then return false end
+			if lite and row == F.AutoQuest then return false end
+			return true
+		end) + 14
 		place(p.Keep, 0, y)
 		return heroH, y + p.Keep:GetStringHeight()
 	end,
@@ -1635,7 +1638,7 @@ do
 
 	PAGES[#PAGES + 1] = {
 		key = "targeting",
-		shown = function() return full and targetShown() end,
+		shown = function() return full and not (ns.LiteMode and ns.LiteMode()) and targetShown() end,
 		build = function(P)
 			compactHero(P.Hero, L["Targeting"], L["Target the mobs and NPCs of your step with one click."])
 			local p = P.Body
@@ -1856,7 +1859,7 @@ end
 
 PAGES[#PAGES + 1] = {
 	key = "groups",
-	shown = function() return full and (dungeonsShown() or groupQuestsShown() or groupFinderShown()) end,
+	shown = function() return full and not (ns.LiteMode and ns.LiteMode()) and (dungeonsShown() or groupQuestsShown() or groupFinderShown()) end,
 	build = function(P)
 		compactHero(P.Hero, groupsHero())
 		local p = P.Body
@@ -2932,7 +2935,10 @@ PAGES[#PAGES + 1] = {
 		else
 			nextLine = (L["%s opens the guide window on the right. The arrow points at your first stop."]):format(cmd(g and L["Start guide"] or L["Choose a guide"]))
 		end
-		p.Next.Text:SetText(L["Everything you chose works already, with no reload."] .. " " .. nextLine)
+		local modeLine = (ns.LiteMode and ns.LiteMode())
+			and (" " .. (L["Lite Mode is active: routes, the guide window, pathing, Dungeons and Attunements are on. Switch to Full Mode anytime in Settings or with %s."]):format(cmd("/polestar full")))
+			or ""
+		p.Next.Text:SetText(L["Everything you chose works already, with no reload."] .. " " .. nextLine .. modeLine)
 		place(p.Next, 0, y)
 		p.Next:SetHeight(10 + p.Next.Head:GetStringHeight() + 3 + p.Next.Text:GetStringHeight() + 12)
 		y = y + p.Next:GetHeight() + 14
@@ -2970,9 +2976,6 @@ end
 -- The window
 ---------------------------------------------------------------------------
 
-local render -- forward
-
--- The hero settles 8px up as it fades in (on open).
 local function settle(P)
 	Anim.Anchor(P.Hero, "TOPLEFT", P, "TOPLEFT", 0, 0)
 	Anim.To(P.Hero, "alpha", 0, 1, Anim.BASE, "out")
@@ -2989,7 +2992,7 @@ local function go(delta)
 	if list[to].key == current then return end
 	local from = current
 	current = list[to].key
-	render(from)
+	WEL._render(from)
 end
 
 local DOT, DOT_ON, DOT_GAP = 4, 16, 6
@@ -3236,7 +3239,7 @@ end
 -- in it), and a page with no preview keeps its last line ("Skip install
 -- keeps these as they are.") on the footer's edge, so no blank band opens
 -- under the hero. The look page's looks load as it first shows.
-function render(from)
+function WEL._render(from)
 	local list = pageList()
 	local at
 	for i, pg in ipairs(list) do if pg.key == current then at = i end end
@@ -3371,7 +3374,7 @@ local function open(why, deferred)
 	end
 	if not F then build() end
 	unasked = deferred and true or false
-	render()
+	WEL._render()
 	F:Show()
 	F:Raise()
 end
@@ -3506,6 +3509,15 @@ ns.On("SHOW_WELCOME", function(page) WEL.Show(page) end)
 -- cards and the looks follow their settings however they change.
 ns.On("SETTING_CHANGED", function(path)
 	if not F then return end
+	if (path == "ui.mode" or path == "ui" or path == "") and F.ModePicker then
+		F.ModePicker:Refresh()
+		if F:IsShown() and not F.psRendering then
+			F.psRendering = true
+			local ok, err = pcall(WEL._render)
+			F.psRendering = nil
+			if not ok then error(err, 0) end
+		end
+	end
 	if path == "behavior.autoTurnin" and F.AutoQuest then F.AutoQuest:Refresh() end
 	if (path == "nav.routeStyle" or path == "nav" or path == "") and F.Styles then
 		for _, c in ipairs(F.Styles) do paintStyle(c) end
@@ -3529,7 +3541,7 @@ Theme.OnChanged(function()
 	if not F then return end
 	if F:IsShown() and not F.psRendering then
 		F.psRendering = true
-		local ok, err = pcall(render)
+		local ok, err = pcall(WEL._render)
 		F.psRendering = nil
 		if not ok then error(err, 0) end
 	elseif F.psAt then

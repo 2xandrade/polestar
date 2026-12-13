@@ -187,6 +187,25 @@ fn standing_of(value: f64) -> f64 {
 	s
 }
 
+// Carry the pickup threshold separately from the combined reward gate.
+fn quest_accept_rep(q: &V) -> Option<Obj> {
+	let min = q.get("minRep");
+	let faction = whole_id(&min.get("faction"))?;
+	let value = min.get("value").as_num()?;
+	let standing = standing_of(value);
+	let points = value - STANDING_FLOOR[standing as usize - 1];
+	if standing == 1.0 && points <= 0.0 {
+		return None;
+	}
+	let rep = Obj::new();
+	rep.set("faction", faction);
+	rep.set("standing", standing);
+	if points > 0.0 {
+		rep.set("points", points);
+	}
+	Some(rep)
+}
+
 /// `questRep(q)` -> (faction, standing).
 pub fn quest_rep(q: &V) -> Option<(V, f64)> {
 	let mut best: Option<(V, f64)> = None;
@@ -516,6 +535,17 @@ fn public_how(public: &V, quest_id: f64) -> Option<String> {
 /// the quest's accept, where the step before its objectives shows it (#4898). None without one.
 fn public_how_accept(public: &V, quest_id: f64) -> Option<String> {
 	public_facts(public, quest_id, true)
+}
+
+/// Interface keys for the Codex tips, with the same grouping and ordering as the packed quests.
+pub fn quest_tip_keys(public: &V) -> Vec<String> {
+	let mut tips = Vec::new();
+	for key in public.get("quests").keys() {
+		let id = str_to_num(&key);
+		tips.extend(public_how_accept(public, id));
+		tips.extend(public_how(public, id));
+	}
+	tips
 }
 
 fn public_facts(public: &V, quest_id: f64, accept: bool) -> Option<String> {
@@ -2600,6 +2630,9 @@ pub fn merge_codex(inputs: &Inputs) -> Merged {
 			if let Some((faction, standing)) = quest_rep(&q) {
 				o.set("repFaction", faction);
 				o.set("repStanding", standing);
+			}
+			if let Some(rep) = quest_accept_rep(&q) {
+				o.set("acceptRep", rep);
 			}
 			quests.set(&ids, V::Obj(o));
 			continue;

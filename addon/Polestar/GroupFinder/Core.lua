@@ -37,7 +37,10 @@ end
 -- Settings: Polestar's, under groupFinder. (defaults in the door)
 ---------------------------------------------------------------------------
 
-function ns.Get(key) return P.Get(ns.SECTION .. "." .. key) end
+function ns.Get(key)
+	if key == "enabled" and P.LiteMode and P.LiteMode() then return false end
+	return P.Get(ns.SECTION .. "." .. key)
+end
 function ns.Set(key, value) P.Set(ns.SECTION .. "." .. key, value) end
 
 -- The per-character memory (Leave.lua).
@@ -121,6 +124,21 @@ function ns.InGroup()
 	return (IsInGroup and IsInGroup()) and true or false
 end
 
+function ns.OnTaxi()
+	return (UnitOnTaxi and ns.Readable(UnitOnTaxi("player"))) and true or false
+end
+
+function ns.IsDeadOrGhost()
+	if UnitIsDeadOrGhost and ns.Readable(UnitIsDeadOrGhost("player")) then return true end
+	if UnitIsDead and ns.Readable(UnitIsDead("player")) then return true end
+	return (UnitIsGhost and ns.Readable(UnitIsGhost("player"))) and true or false
+end
+
+function ns.InCombat()
+	if InCombatLockdown and InCombatLockdown() then return true end
+	return (UnitAffectingCombat and ns.Readable(UnitAffectingCombat("player"))) and true or false
+end
+
 function ns.InviteUnit(name)
 	local fn = (C_PartyInfo and C_PartyInfo.InviteUnit) or InviteUnit
 	if fn then pcall(fn, name) end
@@ -160,6 +178,10 @@ P.On("SETTING_CHANGED", function(path)
 	if path == nil or path == "" then
 		-- A profile switch or Reset all: every setting may have moved.
 		ns.Fire("SETTING", nil)
+		checkEnabled()
+		return
+	end
+	if path == "ui.mode" then
 		checkEnabled()
 		return
 	end

@@ -179,16 +179,16 @@ do
 	end
 end
 SKIN_PALETTES.forever = gamePalette({
-	bg = hex("211F1D", 0.95), bgBottom = hex("161514", 0.95), panel = hex("1B1A18", 0.94), menuBg = hex("181615"),
-	sidebar = hex("000000", 0.28),
-	textDim = hex("D4C7B2"), tabRest = hex("B8A14F"), icon = hex("FFD100"), iconHover = hex("FFF2B2"),
-	-- GameFontNormal gold for headers, labels, navigation rows and card titles.
-	rowLabel = hex("FFD100"), navRest = hex("FFD100"), cardTitle = hex("FFD100"), personName = hex("FFD100"),
-	separator = hex("9A7A34", 0.45), divider = hex("9A7A34", 0.45), accentLine = hex("C8A048", 0.65),
-	border = hex("6B5420"), windowEdge = hex("6B5420"), hover = hex("FFD100", 0.1), selected = hex("FFD100", 0.14),
-	-- A mechanic's violet and the experimental chip's orchid, kept bright to
-	-- read cleanly over terrain as well as on dark panels.
+	bg = hex("000000", 0.96), bgBottom = hex("000000", 0.96), sidebar = hex("000000", 0.25),
+	textDim = hex("AE9D81"), tabRest = hex("FFD100"), icon = hex("CEB282"), iconHover = hex("F2D199"),
+	-- The Settings panel's labels and its list's rows: GameFontNormal, gold.
+	rowLabel = hex("FFD100"), navRest = hex("FFD100"), cardTitle = hex("FFD100"),
+	separator = hex("AE9D81", 0.35), divider = hex("AE9D81", 0.35), accentLine = hex("AE9D81", 0.5),
+	border = hex("5C4A30"), windowEdge = hex("5C4A30"), hover = hex("FFD100", 0.1), selected = hex("FFD100", 0.14),
+	-- A mechanic's violet (an escort's line) a step lighter, to read on the
+	-- lit goal's gold card as well as on black.
 	dungeon = hex("BBA6FF"),
+	-- The experimental chip's orchid, lighter for the same reason.
 	experimental = hex("DCA6FF"),
 })
 -- Blizzard Style: the damage meter's greys. Its parts are parted by 1px
@@ -209,9 +209,12 @@ SKIN_PALETTES.blizzard = gamePalette({
 -- 0.09 0.09 0.19, as its grey tile draws it) under the guide window and the
 -- toasts, the dialog box's black over it on the big windows; gold labels
 -- (GameFontNormal), the quest log's gold title highlight for selection and
--- its silver one under the cursor; the resting chat tab's muted gold.
+-- its silver one under the cursor; the resting chat tab's muted gold. The
+-- big windows' detail panes (pane) take the dialog box's black as it reads
+-- over the ground (#05050b in game), not the tooltip colour.
 SKIN_PALETTES.classic = gamePalette({
 	bg = hex("0D0D1C", 0.92), bgBottom = hex("0D0D1C", 0.92), panel = hex("171730", 0.95), menuBg = hex("171730"), sidebar = hex("000000", 0),
+	pane = hex("05050B", 0.95),
 	icon = hex("FFD100"), iconHover = hex("FFFFFF"), tabRest = hex("B8A14F"), rowLabel = hex("FFD100"), navRest = hex("FFD100"),
 	cardTitle = hex("FFD100"),
 	separator = hex("969696", 0.35), divider = hex("969696", 0.25), accentLine = hex("969696", 0.6),
@@ -220,6 +223,43 @@ SKIN_PALETTES.classic = gamePalette({
 })
 Theme.SKIN_PALETTES = SKIN_PALETTES
 Theme.SKIN_ORDER = { "polestar", "halo", "hearth", "forever", "blizzard", "classic" }
+-- Curated look lineup: ordered Polestar looks (9), Class looks (9), then
+-- authentic WoW-asset Game looks (3).
+local CURATED = {
+	order = {
+		-- Polestar Looks (Signature & Editorial)
+		"celestial", "obsidian", "folio", "tactical", "halo_craft",
+		"rose_pine", "nord", "ember", "mocha",
+		-- Class Looks (All 9 Classes)
+		"forest", "class_warrior", "class_paladin", "class_hunter", "class_rogue",
+		"class_priest", "class_shaman", "class_mage", "class_warlock",
+		-- Authentic WoW-Asset Game Looks (built-in GameSkins.lua)
+		"forever", "blizzard", "classic",
+	},
+	group = {
+		celestial = "polestar", obsidian = "polestar", folio = "polestar",
+		tactical = "polestar", halo_craft = "polestar",
+		rose_pine = "polestar", nord = "polestar", ember = "polestar", mocha = "polestar",
+		forest = "class", class_warrior = "class", class_paladin = "class",
+		class_hunter = "class", class_rogue = "class", class_priest = "class",
+		class_shaman = "class", class_mage = "class", class_warlock = "class",
+		forever = "game", blizzard = "game", classic = "game",
+	},
+	upgrade = {
+		polestar = "celestial",
+		halo = "halo_craft",
+		hearth = "folio",
+		forever_craft = "forever",
+		blizzard_craft = "blizzard",
+		classic_craft = "classic",
+	},
+	retired = {
+		vellum = true, lumen = true, beacon = true, aurora = true, hairline = true,
+		umbra = true, waymark = true, lanterns = true, sheen = true, atlas = true,
+		forever_craft = true, blizzard_craft = true, classic_craft = true,
+	},
+}
+Theme.SKIN_UPGRADE = CURATED.upgrade
 -- Skins hidden from the picker while their issues are fixed. A saved value
 -- naming a hidden skin resolves to the house style at load; the raw saved
 -- value is left alone so the player's choice restores when the skin returns.
@@ -687,28 +727,66 @@ function Theme.SkinId()
 	if drawing.id then return drawing.id end
 	if skinMemo and skinMemo.id then return skinMemo.id end
 	local k = get("ui.skin")
+	local up = not Theme._testShowHidden and CURATED.upgrade[k]
+	if up and SKINS[up] and not FAILED[up] and not HIDDEN_SKINS[up] then
+		k = up
+	end
 	local id = "polestar"
-	if SKINS[k] and not FAILED[k] and (Theme._testShowHidden or not HIDDEN_SKINS[k]) then id = k end
+	if SKINS[k] and not FAILED[k] and (Theme._testShowHidden or not HIDDEN_SKINS[k]) then
+		id = k
+	elseif SKINS["celestial"] and not FAILED["celestial"] and (Theme._testShowHidden or not HIDDEN_SKINS["celestial"]) then
+		id = "celestial"
+	end
 	if skinMemo then skinMemo.id = id end
 	return id
 end
 
 
--- The skin choices for the options: the built-in skins, then the skins other
--- addons registered, each with its addon. Installed skin addons that load
--- on demand load first (Theme.LoadInstalledSkins, Theme/SkinApi.lua), so
--- every skin the player has is listed. -> { { value, text, addon?, desc?, author? } }
+-- The skin choices for the options: curated looks in order (Polestar looks,
+-- then Game looks), followed by any remaining built-ins not superseded by an
+-- upgraded skin addon, and then any third-party community skins.
+-- -> { { value, text, addon?, desc?, author?, group? } }
 function Theme.SkinChoices()
 	if Theme.LoadInstalledSkins then Theme.LoadInstalledSkins() end
-	local out = {}
+	local out, added = {}, {}
+	local function addChoice(id)
+		if added[id] then return end
+		local s = SKINS[id]
+		if not (s and (Theme._testShowHidden or not HIDDEN_SKINS[id])) then return end
+		added[id] = true
+		local own = s.builtin or s.addon == "Polestar"
+		if s.builtin then
+			out[#out + 1] = { value = id, text = s.label(), group = CURATED.group[id] }
+		else
+			out[#out + 1] = {
+				value = id, text = s.name, addon = s.addon,
+				desc = s.desc, author = s.author, group = own and CURATED.group[id] or nil,
+			}
+		end
+	end
+	for _, id in ipairs(CURATED.order) do
+		if CURATED.group[id] ~= "game" then
+			local s = SKINS[id]
+			if s and (s.builtin or s.addon == "Polestar") then addChoice(id) end
+		end
+	end
 	for _, id in ipairs(Theme.SKIN_ORDER) do
 		local s = SKINS[id]
-		if s and (Theme._testShowHidden or not HIDDEN_SKINS[id]) then
-			if s.builtin then
-				out[#out + 1] = { value = id, text = s.label() }
-			else
-				out[#out + 1] = { value = id, text = s.name, addon = s.addon, desc = s.desc, author = s.author }
-			end
+		if s and s.builtin and not GAME_SKINS[id] then
+			local up = CURATED.upgrade[id]
+			local superseded = up and SKINS[up] and not FAILED[up] and not Theme._testShowHidden
+			if not superseded then addChoice(id) end
+		end
+	end
+	for _, id in ipairs(CURATED.order) do
+		if CURATED.group[id] == "game" then addChoice(id) end
+	end
+	for _, id in ipairs(Theme.SKIN_ORDER) do
+		local up = CURATED.upgrade[id]
+		local superseded = up and SKINS[up] and not FAILED[up] and not Theme._testShowHidden
+		local retired = CURATED.retired[id] and SKINS["celestial"] and not Theme._testShowHidden
+		if not superseded and not retired then
+			addChoice(id)
 		end
 	end
 	return out
@@ -726,9 +804,12 @@ local HOUSE_EXTRA = {
 	-- Polestar's experimental guides' chip: a scheme or skin without its own
 	-- shows it in its dungeon violet.
 	experimental = "dungeon",
+	-- The ground of a window's detail pane (the guide menu's and Lookup's
+	-- right side): the panel colour, unless the look's windows read darker.
+	pane = "panel",
 }
 -- Those a non-house skin falls back on too.
-local SKIN_EXTRA = { "closeFill", "closeEdge", "closeGlyph", "experimental" }
+local SKIN_EXTRA = { "closeFill", "closeEdge", "closeGlyph", "experimental", "pane" }
 
 -- Menus and popups open over other frames (a panel marked psMenu: the
 -- dropdown menus, a setting's cog, Quick settings; the tooltip too): their
@@ -999,7 +1080,10 @@ local function resolve(id, schemeKey)
 		end
 	end
 	local custom = get("ui.bgColor")
-	if isColor(custom) then deriveGrounds(out, custom) end
+	if isColor(custom) then
+		deriveGrounds(out, custom)
+		out.menuBg = copy(out.panel)
+	end
 	-- The panels' and the sidebar's own grounds (alpha optional).
 	for _, gname in ipairs({ "panel", "sidebar" }) do
 		local c = get("ui." .. gname .. "Color")
@@ -1081,6 +1165,52 @@ function Theme.Palette()
 	if drawing.pal then return drawing.pal end
 	if not P then P = resolve() end
 	return P
+end
+
+-- Skin `id` (its saved variant; `scheme` for the player's on a look drawn
+-- on Polestar's own) answering for the skin in use while fn(...) runs, as on
+-- a picker card: Theme.SkinId, SkinKey, Palette, Color, SkinMedia,
+-- SkinToken and the fonts give that skin's; nothing is switched, saved or
+-- repainted. The waypoint arrow draws in a theme of its own this way
+-- (nav.arrowTheme, Nav/Arrow.lua). A skin not registered (its addon not
+-- loaded yet), failed or hidden stands for the skin in use, an unknown
+-- scheme for the player's. Its palettes are kept while the live one is,
+-- unless ns.Get answers other values (a profile's card): then each is its
+-- own. -> fn's results
+-- (In a block of its own: off the main chunk's locals.)
+do
+	local drawnAs = { pals = {}, get = ns.Get }
+	local function drawnAsDone(wasId, wasPal, ok, ...)
+		drawing.id, drawing.pal = wasId, wasPal
+		if not ok then error((...), 0) end
+		return ...
+	end
+	function Theme.DrawAs(id, scheme, fn, ...)
+		local live = Theme.SkinId()
+		if not (type(id) == "string" and SKINS[id] and not FAILED[id] and (Theme._testShowHidden or not HIDDEN_SKINS[id])) then id = live end
+		-- A scheme only on a look drawn on Polestar's own that brings none of its own (as the player's scheme).
+		local s = SKINS[id]
+		if s and (baseOf(s) ~= "polestar" or (not s.builtin and field(s, "scheme"))) then scheme = nil end
+		if not (type(scheme) == "string" and (SCHEMES[scheme] or (scheme == "ellesmere" and S))) then scheme = nil end
+		local real = ns.Get == drawnAs.get
+		if real and id == live and not scheme then return fn(...) end
+		local pal
+		if real then
+			local base = Theme.Palette()
+			if drawnAs.base ~= base then drawnAs.base, drawnAs.pals = base, {} end
+			local key = scheme and (id .. "\n" .. scheme) or id
+			pal = drawnAs.pals[key]
+			if not pal then
+				pal = resolve(id, scheme)
+				drawnAs.pals[key] = pal
+			end
+		else
+			pal = resolve(id, scheme)
+		end
+		local wasId, wasPal = drawing.id, drawing.pal
+		drawing.id, drawing.pal = id, pal
+		return drawnAsDone(wasId, wasPal, pcall(fn, ...))
+	end
 end
 
 function Theme.Accent()
@@ -1194,7 +1324,7 @@ end
 -- strength there): what the knob is seen against when on. On a light
 -- accent (Halo's yellow, a player's pale one) the shadow deepens until the
 -- knob reads at 3:1 against it.
--- -> { track, edge, knob, contact = { r, g, b }, shadow = { r, g, b, a } },
+-- -> { track, edge, knob, text, contact = { r, g, b }, shadow = { r, g, b, a } },
 -- shared per palette and state (read only), so repaints make no garbage.
 -- (Its helpers in a block of their own: this file is at Lua 5.1's 200 locals.)
 do
@@ -1204,7 +1334,7 @@ do
 	Theme.SWITCH_SHADOW_EDGE = 0.5
 	local function switchColors(pal, on, hover, enabled)
 		local ground, light = pal.panel, isLight(pal)
-		local track, edge, knob, shadowA
+		local track, edge, knob, text, shadowA
 		if on then
 			local t, p = pal.text, pal.panel
 			local lighter = Theme.Luminance(t[1], t[2], t[3]) >= Theme.Luminance(p[1], p[2], p[3]) and t or p
@@ -1217,6 +1347,8 @@ do
 			end
 			track = { track[1], track[2], track[3] }
 			edge = track
+			local ink = pal.onAccent or pal.text
+			text = { ink[1], ink[2], ink[3] }
 			shadowA = light and 0.45 or 0.7
 		else
 			track = light and shifted(ground, -0.07) or mix(ground, pal.shade, 0.55)
@@ -1224,6 +1356,7 @@ do
 			local wash = pal.toggle
 			edge = mix(ground, wash, math.min(1, (wash[4] or 1) * 1.6))
 			knob = { pal.textDim[1], pal.textDim[2], pal.textDim[3] }
+			text = knob
 			shadowA = light and 0.25 or 0.5
 		end
 		local s = pal.shade
@@ -1233,11 +1366,12 @@ do
 			end
 		end
 		if not enabled then
-			track, edge, knob = shifted(track, 0, 0.12), shifted(edge, 0, 0.12), shifted(knob, 0, 0.12)
+			track, edge, knob, text = shifted(track, 0, 0.12), shifted(edge, 0, 0.12), shifted(knob, 0, 0.12), shifted(text, 0, 0.12)
 			shadowA = shadowA * 0.5
 		end
 		return {
 			track = { track[1], track[2], track[3] }, edge = { edge[1], edge[2], edge[3] }, knob = { knob[1], knob[2], knob[3] },
+			text = { text[1], text[2], text[3] },
 			shadow = { s[1], s[2], s[3], shadowA }, contact = mix(track, s, shadowA * Theme.SWITCH_SHADOW_EDGE),
 		}
 	end
@@ -1536,10 +1670,31 @@ function Theme.Metric(key, house)
 end
 
 -- The bundled fonts cover Latin, Greek and Cyrillic; these locales need
--- the client font.
+-- the game's font for their language.
 local CJK = { zhCN = true, zhTW = true, koKR = true }
 
+-- The game's text font for each language the Latin clients' font (FRIZQT__)
+-- has no letters for, as the game's own fonts name it
+-- (Blizzard_Fonts_Shared/Shared/GameFonts.xml); every client has these files.
+Theme.LANGUAGE_FONTS = {
+	koKR = "Fonts\\2002.TTF", zhCN = "Fonts\\ARKai_T.ttf", zhTW = "Fonts\\blei00d.TTF", ruRU = "Fonts\\FRIZQT___CYR.TTF",
+}
+
+-- The language whose game font Polestar's text is drawn in: the one the
+-- Language setting shows when it is one of those (Russian or Korean chosen
+-- on an English client: the client's own font draws them as boxes), else
+-- the client's.
+function Theme.FontLanguage()
+	local client = GetLocale and GetLocale()
+	local names = ns.Names
+	local shown = names and names.Language and names.Language()
+	if shown ~= client and Theme.LANGUAGE_FONTS[shown] then return shown end
+	return client
+end
+
 local function gameFont()
+	local lang = Theme.FontLanguage()
+	if lang ~= (GetLocale and GetLocale()) then return Theme.LANGUAGE_FONTS[lang] end
 	return STANDARD_TEXT_FONT or "Fonts\\FRIZQT__.TTF"
 end
 
@@ -1671,11 +1826,10 @@ local function resolveFace(v)
 end
 
 -- A family's file at a weight ("regular", "medium", "semibold"); the game's
--- font for "game" and on clients the bundled faces cannot draw.
+-- font for "game" and for languages the bundled faces cannot draw.
 local function facePath(face, weight)
-	local locale = GetLocale and GetLocale()
 	local fam = FAMILIES[face]
-	if not fam or CJK[locale] then return gameFont() end
+	if not fam or CJK[Theme.FontLanguage()] then return gameFont() end
 	return fam[weight or "medium"] or fam.medium
 end
 
@@ -1717,11 +1871,12 @@ function Theme.FontSpec(role, scale)
 		local ok, path, flag = pcall(S.GetFont)
 		if ok and type(path) == "string" then return path, size, outline ~= "" and outline or flag or "" end
 	end
-	local locale = GetLocale and GetLocale()
+	local locale = Theme.FontLanguage()
 	local face = heading and resolveFace(heading) or Theme.FontKey()
-	-- The ruRU client font (FRIZQT___CYR) has no middle dot, which the UI and
-	-- guide text use as a separator, and Open Sans has no arrow (U+2192), which
-	-- the Russian guide texts use; Fira Sans has both and covers Cyrillic.
+	-- The Russian game font (FRIZQT___CYR: a ruRU client's, or Russian shown
+	-- on another) has no middle dot, which the UI and guide text use as a
+	-- separator, and Open Sans has no arrow (U+2192), which the Russian guide
+	-- texts use; Fira Sans has both and covers Cyrillic.
 	-- Only when the skin picks the face: a font the player chose stays.
 	local f = heading or get("ui.font")
 	if (face == "game" or face == "opensans") and locale == "ruRU" and (f == nil or f == "skin") then face = "fira" end
@@ -1734,12 +1889,14 @@ function Theme.FontSpec(role, scale)
 	return facePath(face, spec[1]), size, outline
 end
 
--- Polestar's faces, and a Latin or Cyrillic client's own font, have no
--- Hangul, kana or Chinese characters, and a font set by its file keeps none
--- of the game's per-script fallback, so a Chinese name came out as boxes
--- (#353). Text with them takes the client's font for that script, as the
--- game's own font families name it (Blizzard_Fonts_Shared/Shared/Fonts.xml),
--- unless the client's own locale already draws that script. -> path | nil
+-- Polestar's faces, and a Latin or Cyrillic game font, have no Hangul, kana
+-- or Chinese characters, and a font set by its file keeps none of the game's
+-- per-script fallback, so a Chinese name came out as boxes (#353). Text with
+-- them takes the game's font for that script, as the game's own font
+-- families name it (Blizzard_Fonts_Shared/Shared/Fonts.xml): the shown
+-- language's when it writes that script (Traditional Chinese's for Chinese
+-- shown in it), none when that is the client's own (its font draws it).
+-- -> path | nil
 -- UTF-8 lead bytes E3-E9: U+3000-U+9FFF (CJK punctuation, kana, Chinese);
 -- EA-ED: U+A000-U+DFFF (Hangul syllables).
 local SCRIPT_FONTS = {
@@ -1752,8 +1909,11 @@ function Theme.ScriptFont(text)
 	if not at then return nil end
 	local b = text:byte(at)
 	local script = SCRIPT_FONTS[b >= 234 and "hangul" or "han"]
-	local locale = GetLocale and GetLocale()
-	if script.locales[locale] then return nil end
+	local lang = Theme.FontLanguage()
+	if script.locales[lang] then
+		if lang == (GetLocale and GetLocale()) then return nil end
+		return Theme.LANGUAGE_FONTS[lang]
+	end
 	return script.path
 end
 
@@ -3484,6 +3644,15 @@ if ns.On then
 			elseif LIVE[path] and ns.SettingLive and ns.SettingLive() then
 				queueLive()
 			else
+				-- Load any lazy skin/scheme addon before refreshing so its
+				-- RegisterSkin does not trigger a second Theme.Refresh right after.
+				local internal = ns.ThemeInternal
+				if internal and internal.ensureSaved
+					and (path == "ui.skin" or path == "ui.scheme" or path == "ui" or path == "nav" or path == "") then
+					Batch.active, Batch.refresh = true, false
+					pcall(internal.ensureSaved)
+					Batch.active, Batch.refresh = false, false
+				end
 				Theme.Refresh()
 			end
 		end
@@ -3615,9 +3784,10 @@ function Batch.run(fn)
 	Batch.active, Batch.refresh = true, false
 	local ok, err = pcall(fn)
 	Batch.active = false
+	local willRefresh = Batch.refresh
 	local ends = Batch.ends
 	for i = 1, #ends do
-		local hok, herr = pcall(ends[i])
+		local hok, herr = pcall(ends[i], willRefresh)
 		if not hok and geterrorhandler then geterrorhandler()(herr) end
 	end
 	local refreshed = false
@@ -3668,6 +3838,7 @@ ns.ThemeInternal = {
 	switchSkin = switchSkin,
 	type = type,
 	batch = Batch.run,
+	markRefresh = function() Batch.refresh = true end,
 	field = field,
 	variantOf = variantOf,
 	previewing = previewing,

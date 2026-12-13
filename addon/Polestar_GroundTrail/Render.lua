@@ -210,7 +210,8 @@ local function marker(width, height)
 	local readable = x and y and not secret(x, y)
 	if readable then
 		local k = (f:GetEffectiveScale() or 1) / (gr:GetEffectiveScale() or 1)
-		x, y = x * k, y * k
+		x = x * k - (gr.GetLeft and gr:GetLeft() or 0)
+		y = y * k - (gr.GetBottom and gr:GetBottom() or 0)
 	end
 	-- Pinned to the screen's edge by the game, or without a place on screen at all.
 	local off = N.WasClampedToScreen and call(N.WasClampedToScreen)
@@ -778,12 +779,6 @@ local function solveHeld(rx, ry, ax, ay, zoom, focal, width, height, yaw0, dz)
 	return pitchHeld
 end
 
--- The flat distance to a place `away` yards off through the air and `dz` above or below.
-local function flatTo(away, dz)
-	local flat2 = away * away - dz * dz
-	return flat2 > 1 and math.sqrt(flat2) or 1
-end
-
 -- Whether the marker stands where the route's current stretch ends: a map pin by its place (gx, gy), any
 -- other marker by its flat distance. Only then is the marker's height the height the walk ends at.
 local function atRouteEnd(path, px, py, gx, gy, flat)
@@ -1076,6 +1071,9 @@ local RECENTER = 1.5
 -- retain a wrong fallback until the marker or existing recovery restores it.
 local LEFT_HOLD = 0.20 -- seconds from the first observed left-button press
 local lastTick, leftSince
+-- The last paint's clock (trackCamera asks whether the marker was seen on it)
+-- and when the trail first showed.
+local lastDraw, shownAt
 
 local function trackCamera()
 	local now = GetTime and GetTime() or 0
@@ -1579,8 +1577,6 @@ local function drawnLength(path, px, py, along, cam, dt, sightAllowed, sightRead
 end
 
 function Render.Sight() return sight end
-
-local lastDraw, shownAt
 
 -- A route that changes, or ends. Each paint keeps what it drew as places in
 -- the world: every sparkle's spot and height, its number and how strongly it
@@ -2315,7 +2311,8 @@ local function recordSample()
 		local cx, cy = f:GetCenter()
 		if cx and cy and not secret(cx, cy) then
 			local k = (f:GetEffectiveScale() or 1) / (gr:GetEffectiveScale() or 1)
-			x, y = cx * k, cy * k
+			x = cx * k - (gr.GetLeft and gr:GetLeft() or 0)
+			y = cy * k - (gr.GetBottom and gr:GetBottom() or 0)
 		end
 	end
 	local distance = N and N.GetDistance and call(N.GetDistance)
@@ -2479,7 +2476,11 @@ local function ensureGround()
 	-- On Polestar's layer (Core/Init.lua), anchored to the screen as before: hiding
 	-- Polestar hides the trail with everything else and stops its painting.
 	gr=newOwner(CreateFrame("Frame",nil,ns.UIParent))
-	gr:SetAllPoints(UIParent)
+	-- Anchor to WorldFrame (not UIParent) so viewport addons like Offhand that shrink or
+	-- offset the 3D world onto one screen keep the trail centered on the 3D viewport and clipped to it.
+	local viewport = WorldFrame and WorldFrame.GetWidth and (WorldFrame:GetWidth() or 0) > 0 and WorldFrame or UIParent
+	gr:SetAllPoints(viewport)
+	if gr.SetClipsChildren then gr:SetClipsChildren(true) end
 	gr:SetScript("OnHide",pauseCameraTracking)
 	gr:SetFrameStrata("BACKGROUND"); gr:SetFrameLevel(1); gr:EnableMouse(false)
 	return true
