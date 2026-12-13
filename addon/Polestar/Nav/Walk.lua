@@ -371,8 +371,13 @@ local wanted = false         -- a search is owed (deferred in combat)
 local landX, landY           -- the path just in was searched from here: Walk.Aim catches the follower up to the player (Follow.Catch)
 local askedAt = -huge
 -- Strays while walking away (Walk.Aim, #4873): n the wait's doublings; len the walk's yards from its start (left[1]),
--- worst the most yards left on that walk. (A field, not locals, as Walk.dropped.)
+-- worst the most yards left on that walk, cost the router milliseconds the last stray's search took, stray the stray request
+-- in progress (nil when none is): a table { ms } the request's searches add their router milliseconds to, which becomes cost
+-- when its walk comes in. (A field, not locals, as Walk.dropped.)
 Walk.away = { n = 0 }
+-- A stray waits at least Walk.costWait times the router time of the last stray's search (its milliseconds as seconds), at most
+-- ASK_FAR_EVERY seconds (Walk.Aim).
+Walk.costWait = 80
 local failed = false
 local failAt, failX, failY = 0, 0, 0
 local failAgain = false -- false: the goal's quick re-ask (FAIL_AGAIN) unused; true: owed; nil: spent
@@ -1526,6 +1531,9 @@ local function ask(P, pc, px, py, flat, terminal)
 	wanted = false
 	askedAt, failed = GetTime(), false
 	Walk.askX, Walk.askY = px, py
+	-- The stray request this search answers (Walk.Aim), if it is one: its explicit retries come back here with it; a search
+	-- that replaces it (a floor's, a new goal's) finds none.
+	local acc = not terminal and Walk.away.stray or nil
 	cancel()
 	walked.Use(P, pc)
 	if P.Available and not P.Available(pc) then
@@ -1533,6 +1541,7 @@ local function ask(P, pc, px, py, flat, terminal)
 		-- faction/level check alone cannot establish a line across it.
 		Walk.blockedReason = "unmapped"
 		failed, failAt, failX, failY = true, askedAt, px, py
+		Walk.away.cost, Walk.away.stray = nil, nil
 		return
 	end
 	local mine = {}
@@ -1567,6 +1576,10 @@ local function ask(P, pc, px, py, flat, terminal)
 		if token ~= mine then return end
 		token, job = nil, nil
 		dropSketch()
+		-- A stray ask's router time, its retries' too, is the cost of its walk (Walk.Aim); a goal's first search is not, nor
+		-- is one that replaced a stray (acc is not away.stray then: a turn back or a failure ended that request).
+		local away = Walk.away
+		if acc and away.stray == acc then acc[1] = acc[1] + (type(answer) == "table" and type(answer.cpu) == "number" and answer.cpu or 0) end
 		local got = type(points) == "table" and #points > 0
 		local said = reason -- the router's own answer, before the checks below may refuse a walk it found
 		if Walk.checkedOnly and not (got and sz ~= nil and not flat and not city.dropped and type(answer) == "table"
@@ -1580,6 +1593,7 @@ local function ask(P, pc, px, py, flat, terminal)
 		-- again for Walk.budgetHold seconds (Walk.failHold), and then only once the player has moved (FAIL_MOVED).
 		if not got and reason == "budget" and not terminal then
 			failed, failAt, failX, failY, Walk.failHold = true, GetTime(), px, py, Walk.budgetHold
+			away.cost, away.stray = nil, nil
 			count, hubs, shape = 0, nil, nil
 			restore(gc, gx, gy)
 			changed()
@@ -1638,6 +1652,7 @@ local function ask(P, pc, px, py, flat, terminal)
 			local none = failAgain == nil and said == "no safe walking route" and not inCity and not Walk.checkedOnly
 				and not (type(answer) == "table" and answer.blockedReason)
 			count, hubs, shape, failed, failAt, failX, failY = 0, nil, nil, true, GetTime(), px, py
+			away.cost, away.stray = nil, nil
 			restore(gc,gx,gy)
 			local T = Nav.travel
 			if none and T and T.WalkUnreachable then T.WalkUnreachable(gc, gx, gy) end
@@ -1661,6 +1676,7 @@ local function ask(P, pc, px, py, flat, terminal)
 		city.Note(city.dropped or (z ~= nil and (not got or approach or offFloor(points, z))), type(approach) == "table" and approach.z or nil)
 		if got then
 			failed = false
+			if acc and away.stray == acc then away.cost, away.stray = acc[1] > 0 and acc[1] or nil, nil end
 			if P.Rush then P.Rush(false) end
 			Walk.blockedReason = nil
 			sightC = gc
@@ -1671,6 +1687,8 @@ local function ask(P, pc, px, py, flat, terminal)
 			if Walk.Split then Walk.Split() end
 		else
 			failed, failAt, failX, failY = true, GetTime(), px, py
+			-- A stray that found no walk sets no cost, and the last one no longer stands: the walk is asked again as a new one.
+			away.cost, away.stray = nil, nil
 			count, hubs, shape = 0, nil, nil
 			Walk.trail.lostC, Walk.trail.lostX, Walk.trail.lostY = gc, gx, gy
 			restore(gc, gx, gy)
@@ -1692,6 +1710,7 @@ local function ask(P, pc, px, py, flat, terminal)
 		end
 		city.Note(z ~= nil or city.dropped)
 		failed, failAt, failX, failY = true, askedAt, px, py
+		Walk.away.cost, Walk.away.stray = nil, nil
 		return
 	end
 	if token == mine then
@@ -1976,6 +1995,7 @@ function Walk.Aim(pc, px, py, goalC, goalX, goalY, handmade, goalZ, stop, checke
 		city.Note(false)
 		askedAt = -huge
 		Walk.away.n, Walk.away.len, Walk.away.worst = 0, nil, nil
+		Walk.away.cost, Walk.away.stray = nil, nil
 		if had then changed() end
 		if checkedOnly or not takeBaked(pc, px, py) then
 			if P.Rush then P.Rush(true) end
@@ -1987,6 +2007,7 @@ function Walk.Aim(pc, px, py, goalC, goalX, goalY, handmade, goalZ, stop, checke
 		floorAsk = false
 		if city.blindDrop and type(gzFor) == "number" then gz, city.dropped = gzFor, nil end
 		city.blindDrop = nil
+		Walk.away.stray = nil
 		ask(P, pc, px, py)
 	elseif failed then
 		local dx, dy = px - failX, py - failY
@@ -2061,6 +2082,7 @@ function Walk.Aim(pc, px, py, goalC, goalX, goalY, handmade, goalZ, stop, checke
 				and GetTime() - askedAt >= ASK_EVERY and (not city.partialAskX
 					or (px - city.partialAskX)^2 + (py - city.partialAskY)^2 > Nav.follow.REACH^2) then
 				city.partialAskX, city.partialAskY = px, py
+				Walk.away.stray = nil
 				ask(P, pc, px, py)
 			end
 			return nil, nil, nil, nil, true
@@ -2104,13 +2126,26 @@ function Walk.Aim(pc, px, py, goalC, goalX, goalY, handmade, goalZ, stop, checke
 	local away = Walk.away
 	if away.len ~= left[1] then away.len, away.worst = left[1], lastLeft end
 	if lastLeft > away.worst then away.worst = lastLeft end
-	if lastLeft < away.worst - FAIL_MOVED then away.n = 0 end
+	if lastLeft < away.worst - FAIL_MOVED then
+		if away.n > 0 then away.cost, away.stray = nil, nil end
+		away.n = 0
+	end
 	local every = lastLeft > ASK_FAR and ASK_FAR_EVERY or ASK_EVERY
 	if away.n > 0 then every = math.min(math.max(every, ASK_EVERY * 2 ^ away.n), ASK_FAR_EVERY) end
+	-- A stray also waits Walk.costWait times as long as the last stray's search took (the router milliseconds it spent, job.cpu,
+	-- as seconds), up to ASK_FAR_EVERY: each ask searches the whole walk again (13,000-130,000 expansions, 55-660 ms), and
+	-- one every few seconds kept the router at several percent of every frame for as long as a player rode straight at the
+	-- goal beside the line. Its time, not its frames: the slice and the frame rate do not change what a search costs. A
+	-- search of up to 25 ms (2 s at 80 times) keeps the rate above. The goal's first search does not count (its caches and
+	-- packs load in it), nor does a baked leg or a new goal: the first stray of a goal asks at the usual rate. Turning
+	-- back toward the goal after walking away forgets the cost as it does the doublings (riding on toward it keeps it).
+	local cost = away.cost
+	if cost then every = math.max(every, math.min(cost * Walk.costWait / 1000, ASK_FAR_EVERY)) end
 	local ax0, ay0 = Walk.askX, Walk.askY
 	local moved = not ax0 or (px - ax0) * (px - ax0) + (py - ay0) * (py - ay0) > FAIL_MOVED * FAIL_MOVED
 	if moved and fstate.off > STRAY and not fstate.sighted and token == nil and not wanted and GetTime() - askedAt >= every then
 		away.n = lastLeft >= left[1] and away.n + 1 or 0
+		away.stray = { 0 }
 		ask(P, pc, px, py)
 	end
 	Walk.trail.rebind()
