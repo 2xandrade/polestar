@@ -3957,6 +3957,12 @@ local Spots = {
 	WORK_SAME = 20, -- yards: a fight this close to the last one updates it
 	SETTLE = 5, -- seconds after a fight or progress the automatic picks hold
 	lastWork = -1e9, -- GetTime() of the last work noted (none yet: long ago)
+	-- One more each time work is noted (noteWork), a place is left, or a spot is chosen, pinned or unpinned. Not
+	-- counted: `seen`, which repick stamps for the spots the player stands within reach of (the look is kept only
+	-- while the player stands on the same point, so the same spots stay in reach and keep the stamp they have; the
+	-- waypoint's own goal is repicked on every poll outside the kept look). The poll's look at a step with several
+	-- open field goals is kept while this and the rest it reads hold (Own.nearTick).
+	rev = 0,
 	world = setmetatable({}, { __mode = "k" }), -- spot -> { c, wx, wy } | false
 	points = setmetatable({}, { __mode = "k" }), -- spot list -> whether its spots are exact points (Spots.exact)
 }
@@ -4757,12 +4763,35 @@ function Spots.busy(now)
 	return (now or GetTime()) - Spots.lastWork <= Spots.SETTLE
 end
 
+-- When (GetTime) the notes the picks weigh by their age next run out: the settling after the last fight or progress
+-- (Spots.busy), and a place left or ground worked on, FORGET seconds each (Spots.isLeft, Own.workedNear). math.huge
+-- with none still running. Until then the picks that read only these, the player's place and what Spots.rev counts
+-- come out as they did.
+-- Kept per Spots.rev (every change to these notes counts one) until its time comes: the scan over the places left
+-- (they stay in the table after their time) is made once for a miss of the poll's look, not for each.
+Spots.expires = { rev = -1, first = -math.huge }
+function Spots.expiry(now)
+	local kept = Spots.expires
+	if kept.rev == Spots.rev and now <= kept.first then return kept.first end
+	local first = math.huge
+	if now - Spots.lastWork <= Spots.SETTLE then first = Spots.lastWork + Spots.SETTLE end
+	for _, at in pairs(Spots.left) do
+		if now - at <= Spots.FORGET and at + Spots.FORGET < first then first = at + Spots.FORGET end
+	end
+	for _, e in ipairs(Spots.work) do
+		if now - e.t <= Spots.FORGET and e.t + Spots.FORGET < first then first = e.t + Spots.FORGET end
+	end
+	kept.rev, kept.first = Spots.rev, first
+	return first
+end
+
 -- Where the player worked (a fight, progress on the waypoint's goal): kept by
 -- position, not by place, so the ground counts for every goal whose places lie
 -- there (two goals' spots on the same camp; the arrow's replay of recorded sessions). The nearest
 -- entry within WORK_SAME yards is updated, else the oldest of WORK_KEEP reused.
 function Spots.noteWork(c, x, y, now)
 	Spots.lastWork = now
+	Spots.rev = Spots.rev + 1
 	local list, oldest, oldT = Spots.work, nil, nil
 	for i = 1, #list do
 		local e = list[i]
@@ -4849,6 +4878,7 @@ function Spots.repick(goal, c, px, py, moveOn)
 		if Spots.pinned[goal] == cur then
 			if not (curD and curD <= reach) then return false end
 			Spots.pinned[goal] = nil
+			Spots.rev = Spots.rev + 1
 		end
 		if spread and not exact and curD and curD <= reach + Spots.LEAVE then return false end
 	end
@@ -4899,6 +4929,7 @@ function Spots.repick(goal, c, px, py, moveOn)
 	new = new or spots[1]
 	if new == cur then return false end
 	Spots.chosen[goal] = new
+	Spots.rev = Spots.rev + 1
 	return true
 end
 
@@ -9411,7 +9442,10 @@ local function goalWorld(goal)
 	local w = worldOf[goal]
 	if not w then
 		local c, wx, wy = Compat().MapToWorld(goal.map, goal.x, goal.y, goal.f)
-		if not c then return nil end
+		if not c then
+			Own.worldFailed = true -- Own.nearTick looks again soon
+			return nil
+		end
 		w = { c, wx, wy }
 		worldOf[goal] = w
 	end
@@ -9897,6 +9931,7 @@ function Own.dwelt(s, g, goal, c, px, py)
 	if Own.workedNear(goal, place, now) then return false end
 	if now - st.since < Spots.DWELL then return false end
 	Spots.left[place], Spots.seen[place] = now, now
+	Spots.rev = Spots.rev + 1
 	Spots.stay[goal] = nil
 	return true
 end
@@ -11979,6 +12014,40 @@ function Own.arriveLoaded(c, px, py)
 	return Own.arriveStep(current, c, px, py)
 end
 
+-- The poll's look at a step with several open field goals (Own.nearestField): the groups of the step, the goal the
+-- arrow is on, true when the pick moved. Standing on, with what it reads unchanged, it comes out the same and is not
+-- worked out again: the same evaluation (generation) and context, the same place for the player, the same notes of
+-- work, places left and spots (Spots.rev), none of the notes it weighs by age run out (Spots.expiry), and no fight
+-- (the pick holds in one). A step with a `wait` goal counts time itself and is looked at each poll. Other inputs
+-- have a time or an arrival of their own: an item's use hold (Own.useHolds), a field goal's place the client could not
+-- convert in this look (goalWorld asks again at the next one: NEAR_RETRY seconds), and quest data that comes late
+-- (QUEST_DATA_LOAD_RESULT: the quest's level, Own.fieldDelay), counted in Own.nearData.
+Own.nearMemo = {}
+Own.NEAR_RETRY, Own.nearData = 2, 0
+ns.RegisterEvent("QUEST_DATA_LOAD_RESULT", function() Own.nearData = Own.nearData + 1 end)
+function Own.nearTick(c, px, py)
+	local step, m, now = guide.steps[current], Own.nearMemo, GetTime()
+	local fighting = UnitAffectingCombat and UnitAffectingCombat("player")
+	if not fighting and m.step == step and m.gen == generation and m.ctx == contextGen and m.rev == Spots.rev
+		and m.data == Own.nearData and m.c == c and m.x == px and m.y == py and now < m.till then
+		return false
+	end
+	Own.nearMoved, Own.worldFailed = false, false
+	local groups, focus = stepGroups(current)
+	Own.currentGoal(current, groups, focus)
+	if Own.nearMoved then return true end
+	local till = fighting and -1 or Spots.expiry(now)
+	for _, goal in ipairs(step.goals) do
+		if goal.t == "wait" and goalApplies(goal) then till = -1 end
+	end
+	if Own.worldFailed then till = math.min(till, now + Own.NEAR_RETRY) end
+	for _, held in pairs(Own.useHeld) do
+		if now - held.at <= Own.USE_HOLD then till = math.min(till, held.at + Own.USE_HOLD) end
+	end
+	m.step, m.gen, m.ctx, m.rev, m.data, m.c, m.x, m.y, m.till = step, generation, contextGen, Spots.rev, Own.nearData, c, px, py, till
+	return false
+end
+
 local function checkArrival()
 	if #tabs == 0 then return end
 	local c, px, py = Compat().GetPlayerWorldPosition()
@@ -12008,12 +12077,7 @@ local function checkArrival()
 	-- The waypoint's gathering area (Own.areaTick): in or out of it, gathers there, mined out, the way in.
 	if wg and Own.isAreaGoal(wg) and not Own.takenFrom(wg) and Own.areaTick(wg, c, px, py) then hit = true end
 	-- A step with several open field goals: the nearest may have changed.
-	if guide and current and Own.nearPick[guide.steps[current]] then
-		Own.nearMoved = false
-		local groups, focus = stepGroups(current)
-		Own.currentGoal(current, groups, focus)
-		if Own.nearMoved then hit = true end
-	end
+	if guide and current and Own.nearPick[guide.steps[current]] and Own.nearTick(c, px, py) then hit = true end
 	-- "While you're here": the nearest quick objective of a later step.
 	if Own.hereTick(c, px, py) then hit = true end
 	-- A via the arrow goes by (#4467): reached, passed or left behind.
@@ -20069,7 +20133,10 @@ function Engine.AimWhileHere(i)
 	if not (cur and guide and current) then return false end
 	cur.seenAt = Own.hereSeenAt(cur)
 	-- The arrow leads to the spot the row measures to, until it is reached.
-	if not cur.seenAt and cur.spot and cur.goal.spots then Spots.chosen[cur.goal], Spots.pinned[cur.goal] = cur.spot, cur.spot end
+	if not cur.seenAt and cur.spot and cur.goal.spots then
+		Spots.chosen[cur.goal], Spots.pinned[cur.goal] = cur.spot, cur.spot
+		Spots.rev = Spots.rev + 1
+	end
 	if not waypointOf(cur.g, cur.goal, cur.seenAt, cur.s) then return false end
 	aim, cur.since = cur.goal, GetTime()
 	evaluate()
@@ -22783,6 +22850,7 @@ function Engine.CycleSpot(stepIndex, goalIndex, index)
 		Spots.repick(goal, c, px, py, true)
 	end
 	Spots.pinned[goal] = Spots.chosen[goal]
+	Spots.rev = Spots.rev + 1
 	if stepIndex == current then aim = goal else ns.Fire("STEP_UPDATED", current) end
 	evaluate()
 	return Spots.index(goal)
@@ -24265,6 +24333,7 @@ ns.On("GUIDE_RELEASED", function(def, oldSteps)
 	Own.focusCache[def] = nil
 	Own.grindPoints[def] = nil
 	Own.objectiveGoals[def] = nil
+	Own.nearMemo.step = nil -- the poll's kept look holds the step it was made for
 	for _, step in ipairs(oldSteps) do
 		Own.travelSteps[step] = nil
 		Own.ledAsTravel[step] = nil
