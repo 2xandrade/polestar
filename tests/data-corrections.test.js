@@ -60,6 +60,13 @@ test('Imp Delivery sends the jar to the alchemy lab in Scholomance (#6110)', () 
 	assert.match(step.fact, /alchemy lab inside Scholomance/);
 });
 
+test("A Serving of Strength is fed to the Rog'mar Trainees with the Hearty Stew, not a kill (#6232)", () => {
+	const { params: [use], steps: [step] } = require('../data/mechanics-public.json').quests[94481];
+	assert.deepEqual(use, { kind: 'use-item-on-mob', item: 265066, npcs: [256749] });
+	assert.deepEqual([step.action, step.target.id, step.item], ['use-item', 256749, 265066]);
+	assert.match(step.fact, /don't kill them/);
+});
+
 test('A Reliquary of Purity opens at Rabine Saturna only after a Dire Maul visit (#3104, #3270)', () => {
 	const [step] = require('../data/mechanics-public.json').quests[5527].steps;
 	assert.deepEqual([step.action, step.target.type, step.target.id], ['accept', 'npc', 11801]);

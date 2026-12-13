@@ -1438,6 +1438,18 @@
 				{ "n": 1, "action": "collect", "target": { "type": "object", "id": 164958 }, "item": 11315, "count": 3, "fact": "Bloodpetal Sprouts is Muigin's follow-up to Haze of Evil: pick three Bloodpetal Sprouts from the small sprout plants on the ground around Un'Goro Crater, then bring them to Muigin at Marshal's Refuge. He takes them in one talk, so the quest never shows in your log.", "confidence": "high" }
 			],
 			"note": "Bloodpetal Sprouts (4144) is a hand-in at one talk with Muigin (9119), never in the log (quests.json `direct`). Source: players' in-game recordings to 2026-12-06: 32 people handed it in, none accepted it first; the sprouts come from the Bloodpetal Sprout object (164958) in the data. The hand-in guide's collect step said nothing about what the sprouts are for (#5408)."
+		},
+		"94481": {
+			"kinds": [
+				{ "kind": "use-item-on-mob", "confidence": "high" }
+			],
+			"params": [
+				{ "kind": "use-item-on-mob", "item": 265066, "npcs": [256749] }
+			],
+			"steps": [
+				{ "n": 1, "action": "use-item", "target": { "type": "npc", "id": 256749 }, "item": 265066, "count": 8, "fact": "Feed the Rog'mar Trainees at the training grounds with Gorg's Hearty Stew: use it on each trainee, don't kill them.", "confidence": "high" }
+			],
+			"note": "A Serving of Strength (94481): the quest's own text is 'Feed 8 Rog'mar Trainees at the training grounds.' and Gorg gives the Hearty Stew (265066) as its start item; the Horde Riverglades guide already has the player use the stew on the trainees (256749). The objective is a kill of the trainee in the data, so the tooltip and the Lookup line read 'Kill Rog'mar Trainee'. Player report #6232."
 		}
 	}
 }
