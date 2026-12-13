@@ -3206,7 +3206,20 @@ local function plan(target, held)
 		if Travel.corpseProbe.job and W then W.CancelProbe(Travel.corpseProbe.job) end
 		Travel.corpseProbe = nil
 	end
-	local pending = places and W.Measure(tc, twx, twy, ghost, places, tz) or false
+	-- What the plan can ride that it could not before: Walk.Measure asks for a place new with it at once (a flight path
+	-- learned, a new bind, a teleport), not only after the wait it keeps for the places that come and go as the player moves.
+	local news
+	if places then
+		-- By identity, never by count: one scan of a flight map can add a node and drop another.
+		local nodes, seen, spells = {}, {}, {}
+		for id in pairs(knownNodes()) do nodes[#nodes + 1] = tostring(id) end
+		for id in pairs(seenSet()) do seen[#seen + 1] = tostring(id) end
+		for _, u in ipairs(teleports or {}) do spells[#spells + 1] = tostring(u.spell) end
+		table.sort(nodes) table.sort(seen) table.sort(spells)
+		local inn, loc = bindInn()
+		news = table.concat(nodes, ",") .. "|" .. table.concat(seen, ",") .. "|" .. table.concat(spells, ",") .. "|" .. tostring(loc) .. "|" .. tostring(inn)
+	end
+	local pending = places and W.Measure(tc, twx, twy, ghost, places, tz, news) or false
 	-- A completed batch for another floor (or without a checked price) is no
 	-- better than a pending batch. Replanning must not resurrect that ticket.
 	-- While the batch runs, the route is held for it (Travel.Waiting), but never again once that measure gave up

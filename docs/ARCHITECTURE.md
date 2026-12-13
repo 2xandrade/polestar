@@ -6784,7 +6784,9 @@ player's walk counts as missing from the measure, so the next plan (at most
 once per replan) measures it again: alone (a batch of one from the target,
 at the height and with the opts the measure found its walks with, the other
 places' walks kept, as a batch prices each place's walk on its own) when
-every other place is in the measure, else in a whole batch; meanwhile it is that measure less the
+every other place is in the measure, else in a batch that asks the router only for the places it has no walk
+for (`known` on the rest of the batch's targets, `Path.FindMany`: the walk found before stands; a place new to the
+target is measured once per 30 s (Walk.measureAgain); one the plan rides to, a measure left stale, news (a flight path learned, a new bind or teleport) and the player's own walk are measured at once); meanwhile it is that measure less the
 yards moved (its cost scaled alike), never less than the straight distance (x1.0), so a walk never
 gets dearer for coming closer. Within 400 yd of the target, where it is not measured again, the
 player's walk keeps the straight estimate (#1053: a winding walk measured from the Barrens, less
