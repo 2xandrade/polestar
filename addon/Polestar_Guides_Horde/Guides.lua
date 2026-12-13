@@ -1901,7 +1901,7 @@ do
 				{
 					title = "{npc:3446}",
 					note = "For your {area:718} run: {npc:3446}'s next errand, {quest:1491}.",
-					when = { { k = "dungeon", name = "Wailing Caverns", map = 43 }, { k = "turnedin", q = 865 } },
+					when = { { k = "dungeon", name = "Wailing Caverns", map = 43 }, { k = "level", op = ">=", n = 16 }, { k = "turnedin", q = 865 } },
 					goals = {
 						{ t = "accept", quest = 1491, title = "Smart Drinks", npc = 3446, npcName = "Mebok Mizzyrix", minLevel = 13, qlvl = 18, pre = { 865 }, preTitles = { [865] = "Raptor Horns" }, map = 1413, x = 62.33, y = 37.65, z = 8.1 },
 					},
@@ -1980,7 +1980,7 @@ do
 				{
 					title = "{npc:3446}",
 					note = "For your {area:718} run: {npc:3446}'s next errand, {quest:1491}.",
-					when = { { k = "dungeon", name = "Wailing Caverns", map = 43 }, { k = "turnedin", q = 865 } },
+					when = { { k = "dungeon", name = "Wailing Caverns", map = 43 }, { k = "level", op = ">=", n = 16 }, { k = "turnedin", q = 865 } },
 					goals = {
 						{ t = "accept", quest = 1491, title = "Smart Drinks", npc = 3446, npcName = "Mebok Mizzyrix", minLevel = 13, qlvl = 18, pre = { 865 }, preTitles = { [865] = "Raptor Horns" }, map = 1413, x = 62.33, y = 37.65, z = 8.1 },
 					},
@@ -2274,7 +2274,7 @@ do
 				{
 					title = "{area:392}: {area:718} quests",
 					note = "Your {area:718} quests, if you have not taken them yet: {npc:3446} beside the WANTED poster, {npc:3665} on the dock by the flight master. The run is later in this guide, after {npc:3396}.",
-					when = { { k = "dungeon", name = "Wailing Caverns", map = 43 } },
+					when = { { k = "dungeon", name = "Wailing Caverns", map = 43 }, { k = "level", op = ">=", n = 18 } },
 					goals = {
 						{ t = "accept", quest = 1491, title = "Smart Drinks", npc = 3446, npcName = "Mebok Mizzyrix", minLevel = 13, qlvl = 18, pre = { 865 }, preTitles = { [865] = "Raptor Horns" }, map = 1413, x = 62.33, y = 37.65, z = 8.1 },
 						{ t = "accept", quest = 959, title = "Trouble at the Docks", npc = 3665, npcName = "Crane Operator Bigglefuzz", minLevel = 14, qlvl = 18, map = 1413, x = 63.03, y = 37.61, z = 6.4 },
@@ -2547,7 +2547,7 @@ do
 				{
 					title = "{npc:5767} and {npc:5768}",
 					note = "For your {area:718} run: {npc:5767} and {npc:5768} stand in a hidden cave in the rocks above the entrance, at the north end of the oasis' west shore: climb up from the west side. Follow the arrow up.",
-					when = { { k = "dungeon", name = "Wailing Caverns", map = 43 } },
+					when = { { k = "dungeon", name = "Wailing Caverns", map = 43 }, { k = "level", op = ">=", n = 20, frac = 0.5 } },
 					goals = {
 						{ t = "accept", quest = 1486, title = "Deviate Hides", npc = 5767, npcName = "Nalpak", minLevel = 13, qlvl = 17, map = 1413, x = 45.99, y = 35.66, z = 96.8, f = "e" },
 						{ t = "accept", quest = 1487, title = "Deviate Eradication", npc = 5768, npcName = "Ebru", minLevel = 15, qlvl = 21, map = 1413, x = 46.01, y = 35.74, z = 96.6, f = "e", group = { kind = "dungeon", map = 43, name = "Wailing Caverns" } },
@@ -2556,13 +2556,13 @@ do
 				{
 					title = "{area:718}",
 					note = "{area:718} is a dungeon for a group of five, about levels 17 to 24, and a full run takes about an hour. Its mouth is just north of {npc:3396}'s shore, at the north end of {area:387}, under {npc:5767}'s cave.\nIn the caves before the portal: {npc:3655}, stealthed, with the {item:5334} (he moves between a few spots and comes back slowly: leave him if he's gone). Inside: the Deviates for {npc:5768}, and their hides for {npc:5767} (they drop rarely: one run may not be enough, so leave the rest for another run), {item:6464} from the Ectoplasms. After the four Fanglords, the {npc:3678} at the entrance leads you to Naralex: {npc:3654} drops the {item:10441}: its quest (someone in {area:392}, then {npc:8418} above the caverns) is not on this route; the Dungeons page's hand-in guide takes it.",
-					when = { { k = "dungeon", name = "Wailing Caverns", map = 43 }, { k = "onquest", q = { 1486, 1487, 1491, 959 } } },
+					when = { { k = "dungeon", name = "Wailing Caverns", map = 43 }, { k = "level", op = ">=", n = 20, frac = 0.5 }, { k = "onquest", q = { 1486, 1487, 1491, 959 } } },
 					goals = {
-						{ t = "enter", location = "Wailing Caverns", area = 718, map = 1413, x = 46, y = 36.5, f = "e" },
-						{ t = "collect", quest = 1486, title = "Deviate Hides", item = 6443, itemName = "Deviate Hide", count = 20, oi = 1, map = 1413, x = 46, y = 36.4, f = "e", spotsPacked = "46,35.9,79.7,47,4;46.8,36.3,,22,3;46.3,34.5,65.5,59,6,,16;47.9,34.9,16,28,2;46,33,63,39,3,,16;47.9,33.7,12.9,59,6;47.4,32.7,49.7,71,6;45.2,36.2,,15,1,1;45.2,35,,15,1,1,16;44.6,35.6,,15,1,1,16;48.2,36.6,,15,1,1;48.8,35.6,,15,1,1;48.5,32.2,31.9,47,5,1;49.2,33.4,20.7,46,5,1", lvl = 17, optional = true, fromNpcs = { { npc = 3630, npcName = "Deviate Coiler" }, { npc = 3641, npcName = "Deviate Lurker" }, { npc = 3633, npcName = "Deviate Slayer" }, { npc = 3632, npcName = "Deviate Creeper" }, { npc = 3631, npcName = "Deviate Stinglash" }, { npc = 3634, npcName = "Deviate Stalker" } }, fromNpcsAt = "4,1,6,3,5,2;1,6,3,4,5,2;4,1,3,5,6,2;1,5,3,4,6,2;4,3,1,5,6,2;2,3,5,4,1,6;3,5,2,4,1,6;6,3,4,1,5,2;1,3,4,5,6,2;1,3,4,5,6,2;6,3,4,1,5,2;6,3,4,1,5,2;3,5,4,1,6,2;3,5,4,1,6,2", group = { kind = "elite", lvl = 17, rank = 1 } },
+						{ t = "enter", location = "Wailing Caverns", area = 718, map = 1413, x = 46.6, y = 35.7, z = 87 },
+						{ t = "collect", quest = 1486, title = "Deviate Hides", item = 6443, itemName = "Deviate Hide", count = 20, oi = 1, map = 1413, x = 46.6, y = 36.2, f = "e", spotsPacked = "46.8,36.3,,22,3;46,35.9,79.7,47,4;46.3,34.5,65.5,59,6,,16;47.9,34.9,16,28,2;47.9,33.7,12.9,59,6;46,33,63,39,3,,16;47.4,32.7,49.7,71,6;45.2,36.2,,15,1,1;45.2,35,,15,1,1,16;48.2,36.6,,15,1,1;44.6,35.6,,15,1,1,16;48.8,35.6,,15,1,1;49.2,33.4,20.7,46,5,1;48.5,32.2,31.9,47,5,1", lvl = 17, optional = true, fromNpcs = { { npc = 3634, npcName = "Deviate Stalker" }, { npc = 3641, npcName = "Deviate Lurker" }, { npc = 3633, npcName = "Deviate Slayer" }, { npc = 3630, npcName = "Deviate Coiler" }, { npc = 3632, npcName = "Deviate Creeper" }, { npc = 3631, npcName = "Deviate Stinglash" } }, fromNpcsAt = "4,1,3,5,6,2;5,4,1,3,6,2;5,4,3,6,1,2;4,6,3,5,1,2;2,3,6,5,4,1;5,3,4,6,1,2;3,6,2,5,4,1;1,3,5,4,6,2;4,3,5,6,1,2;1,3,5,4,6,2;4,3,5,6,1,2;1,3,5,4,6,2;3,6,5,4,1,2;3,6,5,4,1,2", group = { kind = "elite", lvl = 17, rank = 1 } },
 						{ t = "complete", quest = 1487, title = "Deviate Eradication", note = "{quest:1487}", group = { kind = "dungeon", map = 43, name = "Wailing Caverns" }, objs = { { text = "Deviate Ravager", count = 7 }, { text = "Deviate Viper", count = 7 }, { text = "Deviate Shambler", count = 7 }, { text = "Deviate Dreadfang", count = 7 } } },
-						{ t = "collect", quest = 1491, title = "Smart Drinks", item = 6464, itemName = "Wailing Essence", count = 6, oi = 1, map = 1413, x = 46.05, y = 33.86, z = 66.1, f = "e", spotsPacked = "46,33.6,66.1,22,2;47.7,34.1,26.3,24,2;47.6,32.8,45.6,18,2;48.5,32.2,29.8,26,2;49.2,33.6,19.7,20,2", lvl = 17, note = "{item:6464}: the Ectoplasms", from = "Devouring Ectoplasm", fromKind = "npc", fromRank = 1, fromId = 3638, fromNpcs = { { npc = 3638, npcName = "Devouring Ectoplasm" } }, group = { kind = "elite", lvl = 17, rank = 1 }, carriedTo = "forever/horde/04-the-barrens" },
-						{ t = "collect", quest = 959, title = "Trouble at the Docks", item = 5334, itemName = "99-Year-Old Port", count = 1, oi = 1, map = 1413, x = 45.69, y = 33.62, z = 61.7, f = "e", spotsPacked = "45.7,33.6,61.7,15,1;46.6,35.1,,38,2", lvl = 18, optional = true, note = "{item:5334}: {npc:3655}", from = "Mad Magglish", fromKind = "npc", fromRank = 1, fromId = 3655, fromNpcs = { { npc = 3655, npcName = "Mad Magglish" } }, group = { kind = "elite", lvl = 18, rank = 1 }, carriedTo = "forever/horde/04-the-barrens" },
+						{ t = "collect", quest = 1491, title = "Smart Drinks", item = 6464, itemName = "Wailing Essence", count = 6, oi = 1, map = 1413, x = 47.55, y = 34.28, z = 26.3, f = "e", spotsPacked = "47.7,34.1,26.3,24,2;47.6,32.8,45.6,18,2;46,33.6,66.1,22,2;48.5,32.2,29.8,26,2;49.2,33.6,19.7,20,2", lvl = 17, note = "{item:6464}: the Ectoplasms", from = "Devouring Ectoplasm", fromKind = "npc", fromRank = 1, fromId = 3638, fromNpcs = { { npc = 3638, npcName = "Devouring Ectoplasm" } }, group = { kind = "elite", lvl = 17, rank = 1 }, carriedTo = "forever/horde/04-the-barrens" },
+						{ t = "collect", quest = 959, title = "Trouble at the Docks", item = 5334, itemName = "99-Year-Old Port", count = 1, oi = 1, map = 1413, x = 46.83, y = 34.66, f = "e", spotsPacked = "46.6,35.1,,38,2;45.7,33.6,61.7,15,1", lvl = 18, optional = true, note = "{item:5334}: {npc:3655}", from = "Mad Magglish", fromKind = "npc", fromRank = 1, fromId = 3655, fromNpcs = { { npc = 3655, npcName = "Mad Magglish" } }, group = { kind = "elite", lvl = 18, rank = 1 }, carriedTo = "forever/horde/04-the-barrens" },
 					},
 				},
 				{
@@ -3516,7 +3516,7 @@ do
 				{
 					title = "{npc:3216}",
 					note = "For your {area:2437} run: the {object:172960} is the canyon under the {object:172982}; {npc:3216} stands at its far end, next to the {area:2437} portal.",
-					when = { { k = "dungeon", name = "Ragefire Chasm", map = 389 } },
+					when = { { k = "dungeon", name = "Ragefire Chasm", map = 389 }, { k = "level", op = ">=", n = 14, frac = 0.1 } },
 					goals = {
 						{ t = "accept", quest = 5761, title = "Slaying the Beast", npc = 3216, npcName = "Neeru Fireblade", minLevel = 9, qlvl = 16, map = 1454, x = 49.61, y = 50.41, z = -17.3, spotsPacked = "49.5,50.4,-17.3,15,4", group = { kind = "dungeon", map = 389, name = "Ragefire Chasm" } },
 					},
@@ -3524,7 +3524,7 @@ do
 				{
 					title = "{area:2437}",
 					note = "{area:2437} is a dungeon for a group of five, about levels 13 to 18, and a full run takes 30 to 45 minutes. Its portal is in the {object:172960}, beside {npc:3216}.\nInside: past Oggleflint and his troggs, {npc:11520} waits in the lava cave and drops his heart. {npc:11518} and Bazzalan, further in, are for {quest:5726}' Ragefire part, which this route leaves out.",
-					when = { { k = "dungeon", name = "Ragefire Chasm", map = 389 }, { k = "onquest", q = { 5761 } } },
+					when = { { k = "dungeon", name = "Ragefire Chasm", map = 389 }, { k = "level", op = ">=", n = 14, frac = 0.1 }, { k = "onquest", q = { 5761 } } },
 					goals = {
 						{ t = "enter", location = "Ragefire Chasm", area = 2437, map = 1454, x = 52.6, y = 49, f = "e" },
 						{ t = "complete", quest = 5761, title = "Slaying the Beast", note = "{quest:5761}: {item:14540}", group = { kind = "dungeon", map = 389, name = "Ragefire Chasm" }, objs = { { text = "Taragaman the Hungerer's Heart", count = 1 } } },
@@ -4457,7 +4457,7 @@ do
 				{
 					title = "{npc:266484}",
 					note = "For your {area:153} run: the zeppelin lands beside the ruins. Walk into the {zone:1458} through them and down to the {object:36126}: {npc:266484} stands there, near {npc:10181}.",
-					when = { { k = "dungeon", name = "Ruins of Lordaeron", map = 2999 } },
+					when = { { k = "dungeon", name = "Ruins of Lordaeron", map = 2999 }, { k = "level", op = ">=", n = 18, frac = 0.2 } },
 					goals = {
 						{ t = "accept", quest = 92421, title = "Light's Justice", npc = 266484, npcName = "Morbin Lightbane", minLevel = 15, qlvl = 22, map = 1458, x = 57.89, y = 89.48, z = -60, spotsPacked = "57.9,89.5,-60,15,7", group = { kind = "dungeon", map = 2999, name = "Ruins of Lordaeron" } },
 					},
@@ -4465,7 +4465,7 @@ do
 				{
 					title = "{area:153}",
 					note = "The {area:153} is a dungeon for a group of five, about levels 15 to 22, in the ruined city above the {zone:1458}: its portal is in the ruins you walked through.\nInside: every undead can drop {item:268580} for {npc:266484}, so clear as you go. {npc:250660} can drop an {item:280438}, which starts a quest for {npc:2055}, and a {npc:256102} found inside starts one for {npc:7825}: both are in the {zone:1458}, on this route's next stop there.",
-					when = { { k = "dungeon", name = "Ruins of Lordaeron", map = 2999 }, { k = "onquest", q = { 92421 } } },
+					when = { { k = "dungeon", name = "Ruins of Lordaeron", map = 2999 }, { k = "level", op = ">=", n = 18, frac = 0.2 }, { k = "onquest", q = { 92421 } } },
 					goals = {
 						{ t = "enter", location = "Ruins of Lordaeron", area = 153, map = 1420, x = 63.2, y = 67.5 },
 						{ t = "complete", quest = 92421, title = "Light's Justice", map = 1420, x = 63.2, y = 67.5, note = "{quest:92421}: the {item:268580}, inside", group = { kind = "dungeon", map = 2999, name = "Ruins of Lordaeron" }, objs = { { text = "Intact Limbs", count = 25 } }, carriedTo = "forever/horde/06-hillsbrad-foothills" },
@@ -4474,7 +4474,7 @@ do
 				{
 					title = "{area:228}",
 					note = "Out of the ruins, take the road south through Tirisfal into {zone:1421} and on to the {area:228}.",
-					when = { { k = "dungeon", name = "Ruins of Lordaeron", map = 2999 }, { k = "onquest", neg = true, q = { 30 } } },
+					when = { { k = "dungeon", name = "Ruins of Lordaeron", map = 2999 }, { k = "level", op = ">=", n = 18, frac = 0.2 }, { k = "onquest", neg = true, q = { 30 } } },
 					via = true,
 					goals = {
 						{ t = "goto", text = "{area:228}", area = 228, map = 1421, x = 44, y = 40.9, f = "e" },
@@ -4511,7 +4511,7 @@ do
 				{
 					title = "{npc:1952}",
 					note = "For your {area:236} run, at the end of the {area:287} guide: {npc:1952} stands below ground in the crypt.",
-					when = { { k = "dungeon", name = "Shadowfang Keep", map = 33 } },
+					when = { { k = "dungeon", name = "Shadowfang Keep", map = 33 }, { k = "level", op = ">=", n = 21 } },
 					goals = {
 						{ t = "accept", quest = 1098, title = "Deathstalkers in Shadowfang", npc = 1952, npcName = "High Executor Hadrec", minLevel = 18, qlvl = 25, map = 1421, x = 43.29, y = 40.89, z = 105, note = "{npc:1952}, below ground", group = { kind = "dungeon", map = 33, name = "Shadowfang Keep" } },
 					},
@@ -4735,7 +4735,7 @@ do
 				{
 					title = "Hadrec and {npc:1938}",
 					note = "For your {area:236} run: {npc:1952} stands below ground in the crypt, {npc:1938} just north of Allister.",
-					when = { { k = "dungeon", name = "Shadowfang Keep", map = 33 } },
+					when = { { k = "dungeon", name = "Shadowfang Keep", map = 33 }, { k = "level", op = ">=", n = 23 } },
 					goals = {
 						{ t = "accept", quest = 1098, title = "Deathstalkers in Shadowfang", npc = 1952, npcName = "High Executor Hadrec", minLevel = 18, qlvl = 25, map = 1421, x = 43.29, y = 40.89, z = 105, note = "{npc:1952}, below ground", group = { kind = "dungeon", map = 33, name = "Shadowfang Keep" } },
 						{ t = "accept", quest = 1014, title = "Arugal Must Die", npc = 1938, npcName = "Dalar Dawnweaver", minLevel = 18, qlvl = 27, map = 1421, x = 44.11, y = 39.77, z = 130.1, group = { kind = "dungeon", map = 33, name = "Shadowfang Keep" } },
@@ -4744,7 +4744,7 @@ do
 				{
 					title = "{area:236}",
 					note = "{area:236} is a dungeon for a group of five, about levels 20 to 30, and a full run takes about an hour. Follow the road south from the {area:228}: the keep stands on the hill above {area:204}, its gate at the top of the path.\nInside: Rethilgore first; the Deathstalker freed from the cells after him opens the courtyard door, and {npc:4444} lies just inside the courtyard, to the right: hand {quest:1098} in to him there. Then {npc:3886}, {npc:3887}, {npc:4278}, {npc:4279}, {npc:4274} and {npc:3927}; {npc:4275} at the top drops his head for {npc:1938}.",
-					when = { { k = "dungeon", name = "Shadowfang Keep", map = 33 }, { k = "onquest", q = { 1098, 1014 } } },
+					when = { { k = "dungeon", name = "Shadowfang Keep", map = 33 }, { k = "level", op = ">=", n = 23 }, { k = "onquest", q = { 1098, 1014 } } },
 					goals = {
 						{ t = "enter", location = "Shadowfang Keep", area = 236, map = 1421, x = 44.8, y = 67.8, f = "e" },
 						{ t = "complete", quest = 1014, title = "Arugal Must Die", note = "{quest:1014}: the {item:5442}", group = { kind = "dungeon", map = 33, name = "Shadowfang Keep" }, objs = { { text = "Head of Arugal", count = 1 } } },
@@ -5055,7 +5055,7 @@ do
 				{
 					title = "{npc:12736}",
 					note = "For your {area:2797} run, in the same tunnels as the Sapphires: {npc:12736}'s ruins errand. Look for a group now if you have none yet.",
-					when = { { k = "dungeon", name = "Blackfathom Deeps", map = 48 } },
+					when = { { k = "dungeon", name = "Blackfathom Deeps", map = 48 }, { k = "level", op = ">=", n = 25, frac = 0.2 } },
 					goals = {
 						{ t = "accept", quest = 6921, title = "Amongst the Ruins", npc = 12736, npcName = "Je'neu Sancrea", minLevel = 21, qlvl = 27, map = 1440, x = 11.52, y = 34.3, z = 6, group = { kind = "dungeon", map = 48, name = "Blackfathom Deeps" } },
 					},
@@ -5078,7 +5078,7 @@ do
 				{
 					title = "{area:2797}",
 					note = "{area:2797} is a dungeon for a group of five, about levels 22 to 30, and a full run takes about an hour. Its portal is a little further along the tunnels you are in, past the Sapphires.\nInside, the {object:177964} lies under the water of the Moonshrine Ruins' pool, beneath the walkway, among crabs, and opening it for the {item:16762} brings {quest:6922}. His {item:16782} and the {item:16790} the Tide Priestesses sometimes drop each start a quest for {npc:12736}. {npc:4787}, by a campfire in an underwater side room off Ghamoo-ra's room, offers Blackfathom Villainy ({npc:4832}' head, for {npc:9087} on {zone:1456}'s {area:1639}).",
-					when = { { k = "dungeon", name = "Blackfathom Deeps", map = 48 }, { k = "onquest", q = { 6921 } } },
+					when = { { k = "dungeon", name = "Blackfathom Deeps", map = 48 }, { k = "level", op = ">=", n = 25, frac = 0.2 }, { k = "onquest", q = { 6921 } } },
 					goals = {
 						{ t = "enter", location = "Blackfathom Deeps", area = 2797, map = 1440, x = 14.5, y = 14.2, f = "e" },
 						{ t = "interact", quest = 6921, title = "Amongst the Ruins", object = 177964, objName = "Fathom Stone", group = { kind = "dungeon", map = 48, name = "Blackfathom Deeps" } },
@@ -5943,7 +5943,7 @@ do
 			pitch = "For characters of 29 to 31: the {quest:527}, {area:272}'s errands and the gnolls of the foothills, all at or under your level.",
 			author = "Polestar",
 			version = 1,
-			names = { ["area:1057"] = "Thoradin's Wall", ["area:1497"] = "Undercity", ["area:1637"] = "Orgrimmar", ["area:228"] = "Sepulcher", ["area:271"] = "Southshore", ["area:272"] = "Tarren Mill", ["area:275"] = "Durnholde Keep", ["area:277"] = "Foothill Caverns", ["area:279"] = "Dalaran", ["area:286"] = "Hillsbrad Fields", ["area:287"] = "Hillsbrad", ["area:288"] = "Azurelode Mine", ["area:290"] = "Dun Garok", ["area:313"] = "Northfold Manor", ["area:321"] = "Hammerfall", ["area:378"] = "Camp Taurajo", ["area:392"] = "Ratchet", ["area:439"] = "Shimmering Flats", ["area:484"] = "Freewind Post", ["item:277507"] = "Dalaran Sewer Key", ["item:278225"] = "Surgical Spidersilk", ["item:278462"] = "Packaged Tonics", ["item:3388"] = "Lesser Troll's Blood Elixir", ["item:3467"] = "Dull Iron Key", ["item:3499"] = "Burnished Gold Key", ["item:3502"] = "Mudsnout Blossoms", ["item:3692"] = "Hillsbrad Human Skull", ["item:3703"] = "Southshore Stout", ["item:3708"] = "Helcular's Rod", ["item:3712"] = "Turtle Meat", ["item:3713"] = "Soothing Spices", ["item:3714"] = "Worn Stone Token", ["item:4495"] = "Bloodstone Amulet", ["item:5620"] = "Vial of Innocent Blood", ["item:5628"] = "Zamah's Note", ["item:6637"] = "Water Sapta", ["item:7813"] = "Shard of Water", ["npc:12920"] = "Doctor Gregory Victor", ["npc:2055"] = "Master Apothecary Faranell", ["npc:2215"] = "High Executor Darthalia", ["npc:2216"] = "Apothecary Lydon", ["npc:2229"] = "Krusk", ["npc:2238"] = "Tog'thar", ["npc:2244"] = "Syndicate Shadow Mage", ["npc:2248"] = "Cave Yeti", ["npc:2251"] = "Giant Yeti", ["npc:2267"] = "Hillsbrad Peasant", ["npc:2271"] = "Dalaran Shield Guard", ["npc:2278"] = "Melisara", ["npc:2304"] = "Captain Ironhill", ["npc:2305"] = "Foreman Bonds", ["npc:2316"] = "Gol'dir", ["npc:232"] = "Farmer Ray", ["npc:2333"] = "Henchman Valik", ["npc:2335"] = "Magistrate Burnside", ["npc:2388"] = "Innkeeper Shay", ["npc:2393"] = "Christoph Jeffcoat", ["npc:2403"] = "Farmer Getz", ["npc:2404"] = "Blacksmith Verringtan", ["npc:2406"] = "Mountain Lion", ["npc:2407"] = "Hulking Mountain Lion", ["npc:2410"] = "Magus Wordeen Voidglare", ["npc:2414"] = "Kegan Darkmar", ["npc:2418"] = "Deathguard Samsa", ["npc:2419"] = "Deathguard Humbert", ["npc:2425"] = "Varimathras", ["npc:2427"] = "Jailor Eston", ["npc:2428"] = "Jailor Marlgen", ["npc:2429"] = "Novice Thaivand", ["npc:2437"] = "Keeper Bel'varil", ["npc:2448"] = "Clerk Horrace Whitesteed", ["npc:2449"] = "Citizen Wilkes", ["npc:2450"] = "Miner Hackett", ["npc:2451"] = "Farmer Kalaba", ["npc:246848"] = "Kirin Tor Guard", ["npc:247126"] = "Atrexis the Grave Knight", ["npc:2559"] = "Highland Strider", ["npc:2560"] = "Highland Thrasher", ["npc:2563"] = "Plains Creeper", ["npc:260093"] = "Garen Largo", ["npc:268743"] = "Rexxie Copperclutch", ["npc:270038"] = "Calder Gray", ["npc:270438"] = "Deathstalker Masoj", ["npc:2706"] = "Tor'gan", ["npc:2733"] = "Apothecary Jorell", ["npc:2770"] = "Tallow", ["npc:2792"] = "Gor'mul", ["npc:3428"] = "Korran", ["npc:4483"] = "Moktar Krin", ["npc:4485"] = "Belgrom Rockmaul", ["npc:4949"] = "Thrall", ["npc:5895"] = "Minor Manifestation of Water", ["npc:5901"] = "Islen Waterseer", ["object:113791"] = "Brazier of Everfount", ["object:172957"] = "Valley of Wisdom", ["object:172958"] = "Valley of Honor", ["object:1736"] = "Shipment of Iron", ["object:1761"] = "Hillsbrad Proclamation", ["object:36070"] = "War Quarter", ["object:36073"] = "Rogues' Quarter", ["object:36082"] = "Magic Quarter", ["object:36126"] = "Royal Quarter", ["quest:1066"] = "Blood of Innocents", ["quest:1145"] = "The Swarm Grows", ["quest:1361"] = "Regthar Deathgate", ["quest:513"] = "Elixir of Agony", ["quest:527"] = "Battle of Hillsbrad", ["quest:535"] = "Valik", ["quest:539"] = "Battle of Hillsbrad", ["quest:544"] = "Prison Break In", ["quest:547"] = "Humbert's Sword", ["quest:556"] = "Stone Tokens", ["quest:567"] = "Dangerous!", ["quest:671"] = "Foul Magics", ["quest:672"] = "Raising Spirits", ["quest:7321"] = "Soothing Turtle Bisque", ["quest:93680"] = "Key to the City", ["quest:96986"] = "The Grave Knight", ["quest:97985"] = "Thundering Hearts", ["quest:98094"] = "Scout Support", ["quest:98095"] = "Valuable Vantages", ["skill:171"] = "Alchemy", ["zone:1417"] = "Arathi Highlands", ["zone:1424"] = "Hillsbrad Foothills", ["zone:1437"] = "Wetlands", ["zone:1441"] = "Thousand Needles", ["zone:1445"] = "Dustwallow Marsh", ["zone:1454"] = "Orgrimmar", ["zone:1456"] = "Thunder Bluff", ["zone:1458"] = "Undercity" },
+			names = { ["area:1057"] = "Thoradin's Wall", ["area:1497"] = "Undercity", ["area:1637"] = "Orgrimmar", ["area:16544"] = "City of Dalaran", ["area:228"] = "Sepulcher", ["area:271"] = "Southshore", ["area:272"] = "Tarren Mill", ["area:275"] = "Durnholde Keep", ["area:277"] = "Foothill Caverns", ["area:279"] = "Dalaran", ["area:286"] = "Hillsbrad Fields", ["area:287"] = "Hillsbrad", ["area:288"] = "Azurelode Mine", ["area:290"] = "Dun Garok", ["area:313"] = "Northfold Manor", ["area:321"] = "Hammerfall", ["area:378"] = "Camp Taurajo", ["area:392"] = "Ratchet", ["area:439"] = "Shimmering Flats", ["area:484"] = "Freewind Post", ["item:277507"] = "Dalaran Sewer Key", ["item:278225"] = "Surgical Spidersilk", ["item:278462"] = "Packaged Tonics", ["item:3388"] = "Lesser Troll's Blood Elixir", ["item:3467"] = "Dull Iron Key", ["item:3499"] = "Burnished Gold Key", ["item:3502"] = "Mudsnout Blossoms", ["item:3692"] = "Hillsbrad Human Skull", ["item:3703"] = "Southshore Stout", ["item:3708"] = "Helcular's Rod", ["item:3712"] = "Turtle Meat", ["item:3713"] = "Soothing Spices", ["item:3714"] = "Worn Stone Token", ["item:4495"] = "Bloodstone Amulet", ["item:5620"] = "Vial of Innocent Blood", ["item:5628"] = "Zamah's Note", ["item:6637"] = "Water Sapta", ["item:7813"] = "Shard of Water", ["npc:12920"] = "Doctor Gregory Victor", ["npc:2055"] = "Master Apothecary Faranell", ["npc:2215"] = "High Executor Darthalia", ["npc:2216"] = "Apothecary Lydon", ["npc:2229"] = "Krusk", ["npc:2238"] = "Tog'thar", ["npc:2244"] = "Syndicate Shadow Mage", ["npc:2248"] = "Cave Yeti", ["npc:2251"] = "Giant Yeti", ["npc:2267"] = "Hillsbrad Peasant", ["npc:2271"] = "Dalaran Shield Guard", ["npc:2278"] = "Melisara", ["npc:2304"] = "Captain Ironhill", ["npc:2305"] = "Foreman Bonds", ["npc:2316"] = "Gol'dir", ["npc:232"] = "Farmer Ray", ["npc:2333"] = "Henchman Valik", ["npc:2335"] = "Magistrate Burnside", ["npc:2388"] = "Innkeeper Shay", ["npc:2393"] = "Christoph Jeffcoat", ["npc:2403"] = "Farmer Getz", ["npc:2404"] = "Blacksmith Verringtan", ["npc:2406"] = "Mountain Lion", ["npc:2407"] = "Hulking Mountain Lion", ["npc:2410"] = "Magus Wordeen Voidglare", ["npc:2414"] = "Kegan Darkmar", ["npc:2418"] = "Deathguard Samsa", ["npc:2419"] = "Deathguard Humbert", ["npc:2425"] = "Varimathras", ["npc:2427"] = "Jailor Eston", ["npc:2428"] = "Jailor Marlgen", ["npc:2429"] = "Novice Thaivand", ["npc:2437"] = "Keeper Bel'varil", ["npc:2448"] = "Clerk Horrace Whitesteed", ["npc:2449"] = "Citizen Wilkes", ["npc:2450"] = "Miner Hackett", ["npc:2451"] = "Farmer Kalaba", ["npc:246848"] = "Kirin Tor Guard", ["npc:247126"] = "Atrexis the Grave Knight", ["npc:2559"] = "Highland Strider", ["npc:2560"] = "Highland Thrasher", ["npc:2563"] = "Plains Creeper", ["npc:260093"] = "Garen Largo", ["npc:268743"] = "Rexxie Copperclutch", ["npc:270038"] = "Calder Gray", ["npc:270438"] = "Deathstalker Masoj", ["npc:2706"] = "Tor'gan", ["npc:2733"] = "Apothecary Jorell", ["npc:2770"] = "Tallow", ["npc:2792"] = "Gor'mul", ["npc:3428"] = "Korran", ["npc:4483"] = "Moktar Krin", ["npc:4485"] = "Belgrom Rockmaul", ["npc:4949"] = "Thrall", ["npc:5895"] = "Minor Manifestation of Water", ["npc:5901"] = "Islen Waterseer", ["object:113791"] = "Brazier of Everfount", ["object:172957"] = "Valley of Wisdom", ["object:172958"] = "Valley of Honor", ["object:1736"] = "Shipment of Iron", ["object:1761"] = "Hillsbrad Proclamation", ["object:36070"] = "War Quarter", ["object:36073"] = "Rogues' Quarter", ["object:36082"] = "Magic Quarter", ["object:36126"] = "Royal Quarter", ["quest:1066"] = "Blood of Innocents", ["quest:1145"] = "The Swarm Grows", ["quest:1361"] = "Regthar Deathgate", ["quest:513"] = "Elixir of Agony", ["quest:527"] = "Battle of Hillsbrad", ["quest:535"] = "Valik", ["quest:539"] = "Battle of Hillsbrad", ["quest:544"] = "Prison Break In", ["quest:547"] = "Humbert's Sword", ["quest:556"] = "Stone Tokens", ["quest:567"] = "Dangerous!", ["quest:671"] = "Foul Magics", ["quest:672"] = "Raising Spirits", ["quest:7321"] = "Soothing Turtle Bisque", ["quest:93680"] = "Key to the City", ["quest:96986"] = "The Grave Knight", ["quest:97985"] = "Thundering Hearts", ["quest:98094"] = "Scout Support", ["quest:98095"] = "Valuable Vantages", ["skill:171"] = "Alchemy", ["zone:1417"] = "Arathi Highlands", ["zone:1424"] = "Hillsbrad Foothills", ["zone:1437"] = "Wetlands", ["zone:1441"] = "Thousand Needles", ["zone:1445"] = "Dustwallow Marsh", ["zone:1454"] = "Orgrimmar", ["zone:1456"] = "Thunder Bluff", ["zone:1458"] = "Undercity" },
 			written = { ["Fly to the {area:228}. The {object:113791} stands on the hill just south-west of it: beat the Corrupt Manifestation of Water beside it, place its bracers in the brazier, speak to the {npc:5895} and keep the {item:7813} for {npc:5901}. Fly on to {area:272} from the {area:228}."] = "Fly to the Sepulcher. The Brazier of Everfount stands on the hill just south-west of it: beat the Corrupt Manifestation of Water beside it, place its bracers in the brazier, speak to the Minor Manifestation of Water and keep the Shard of Water for Islen. Fly on to Tarren Mill from the Sepulcher.", ["{area:228} flight master"] = "The Sepulcher flight master" },
 			fresh = { from = "forever/horde/06-hillsbrad-foothills", share = 29, xp = 71630, needs = { 528, 1065, 220, 93739 } },
 			steps = {
@@ -6315,19 +6315,10 @@ do
 				},
 				{
 					title = "{npc:2278}",
-					note = "For your City of Dalaran run, later in this guide: {npc:2278} stands in {area:272}, a short walk east of {npc:2410}.",
-					when = { { k = "dungeon", name = "City of Dalaran", map = 2959 } },
+					note = "For your {area:16544} run, later in this guide: {npc:2278} stands in {area:272}, a short walk east of {npc:2410}.",
+					when = { { k = "dungeon", name = "City of Dalaran", map = 2959 }, { k = "level", op = ">=", n = 30, frac = 0.5 } },
 					goals = {
 						{ t = "accept", quest = 96986, title = "The Grave Knight", npc = 2278, npcName = "Melisara", minLevel = 24, qlvl = 33, map = 1424, x = 62.48, y = 20.58, z = 54.4, group = { kind = "dungeon", map = 2959, name = "City of Dalaran" } },
-					},
-				},
-				{
-					title = "City of Dalaran",
-					note = "The City of Dalaran is a dungeon for a group of five, about levels 28 to 33, under the violet dome. Without the {item:277507}, go in through the sewer pipe north-west of the crater: the arrow leads there.\nInside: {npc:247126} is {npc:2278}'s. {npc:268743}, in the sewer, gives Opportunistic Education and takes it back there.",
-					when = { { k = "dungeon", name = "City of Dalaran", map = 2959 }, { k = "onquest", q = { 96986 } } },
-					goals = {
-						{ t = "enter", location = "City of Dalaran", map = 1416, x = 12.8, y = 62.2 },
-						{ t = "complete", quest = 96986, title = "The Grave Knight", map = 1416, x = 12.8, y = 62.2, note = "{quest:96986}: Atrexis, inside", group = { kind = "dungeon", map = 2959, name = "City of Dalaran" }, objs = { { text = "Atrexis the Grave Knight", count = 1 } } },
 					},
 				},
 				{
@@ -6468,6 +6459,15 @@ do
 					},
 				},
 				{
+					title = "{area:16544}",
+					note = "The {area:16544} is a dungeon for a group of five, about levels 28 to 33, under the violet dome. Without the {item:277507}, go in through the sewer pipe north-west of the crater: the arrow leads there.\nInside: {npc:247126} is {npc:2278}'s. {npc:268743}, in the sewer, gives Opportunistic Education and takes it back there.",
+					when = { { k = "dungeon", name = "City of Dalaran", map = 2959 }, { k = "level", op = ">=", n = 31, frac = 0.7 }, { k = "onquest", q = { 96986 } } },
+					goals = {
+						{ t = "enter", location = "City of Dalaran", area = 16544, map = 1416, x = 12.8, y = 62.2 },
+						{ t = "complete", quest = 96986, title = "The Grave Knight", map = 1416, x = 12.8, y = 62.2, note = "{quest:96986}: Atrexis, inside", group = { kind = "dungeon", map = 2959, name = "City of Dalaran" }, objs = { { text = "Atrexis the Grave Knight", count = 1 } } },
+					},
+				},
+				{
 					title = "{area:272}: {quest:556}",
 					note = "Head back east to {area:272} to hand in Bel'varil's {quest:556} (Bracers of Binding waits for the 36-38 Alterac visit).",
 					when = { { k = "onquest", q = { 556 } } },
@@ -6477,7 +6477,7 @@ do
 				},
 				{
 					title = "{npc:2278}",
-					note = "{quest:96986} from your City of Dalaran run: {npc:2278}, a short walk east of {npc:2410}.",
+					note = "{quest:96986} from your {area:16544} run: {npc:2278}, a short walk east of {npc:2410}.",
 					when = { { k = "dungeon", name = "City of Dalaran", map = 2959 }, { k = "complete", q = 96986 } },
 					goals = {
 						{ t = "turnin", quest = 96986, title = "The Grave Knight", npc = 2278, npcName = "Melisara", map = 1424, x = 62.48, y = 20.58, z = 54.4, group = { kind = "dungeon", map = 2959, name = "City of Dalaran" } },
@@ -11847,7 +11847,7 @@ do
 				{
 					title = "{area:976}",
 					note = "For your {area:978} run, in the next guide: {quest:2864} wants scarab shells, and {npc:7804}, a short walk from the flight master, {quest:3042} from the Sandfury trolls.",
-					when = { { k = "taxi", name = "Gadgetzan", node = 40 }, { k = "dungeon", name = "Zul'Farrak", map = 209 } },
+					when = { { k = "taxi", name = "Gadgetzan", node = 40 }, { k = "dungeon", name = "Zul'Farrak", map = 209 }, { k = "level", op = ">=", n = 43 } },
 					goals = {
 						{ t = "accept", quest = 2865, title = "Scarab Shells", npc = 7876, npcName = "Tran'rek", minLevel = 40, qlvl = 45, crumbs = { 2864 }, preTitles = { [2864] = "Tran'rek" }, map = 1446, x = 51.5, y = 26.73, z = 8.8, group = { kind = "dungeon", map = 209, name = "Zul'Farrak" } },
 						{ t = "accept", quest = 3042, title = "Troll Temper", npc = 7804, npcName = "Trenton Lighthammer", minLevel = 40, qlvl = 45, map = 1446, x = 51.39, y = 28.66, z = 8.9, group = { kind = "dungeon", map = 209, name = "Zul'Farrak" } },
@@ -11902,7 +11902,7 @@ do
 				{
 					title = "{area:976}",
 					note = "For your {area:978} run, in the next guide: {quest:2864} wants scarab shells, and {npc:7804}, a short walk from the flight master, {quest:3042} from the Sandfury trolls.",
-					when = { { k = "dungeon", name = "Zul'Farrak", map = 209 } },
+					when = { { k = "dungeon", name = "Zul'Farrak", map = 209 }, { k = "level", op = ">=", n = 43 } },
 					goals = {
 						{ t = "accept", quest = 2865, title = "Scarab Shells", npc = 7876, npcName = "Tran'rek", minLevel = 40, qlvl = 45, crumbs = { 2864 }, preTitles = { [2864] = "Tran'rek" }, map = 1446, x = 51.5, y = 26.73, z = 8.8, group = { kind = "dungeon", map = 209, name = "Zul'Farrak" } },
 						{ t = "accept", quest = 3042, title = "Troll Temper", npc = 7804, npcName = "Trenton Lighthammer", minLevel = 40, qlvl = 45, map = 1446, x = 51.39, y = 28.66, z = 8.9, group = { kind = "dungeon", map = 209, name = "Zul'Farrak" } },
@@ -12536,7 +12536,7 @@ do
 				{
 					title = "{area:976}",
 					note = "For your {area:978} run, after {area:979}: {npc:7407}, by the water tower, wants his {quest:2768} back; {quest:2864} his scarab shells and Trenton Lighthammer Troll Temper, if you have not taken those yet.",
-					when = { { k = "dungeon", name = "Zul'Farrak", map = 209 } },
+					when = { { k = "dungeon", name = "Zul'Farrak", map = 209 }, { k = "level", op = ">=", n = 46, frac = 0.1 } },
 					goals = {
 						{ t = "accept", quest = 2768, title = "Divino-matic Rod", npc = 7407, npcName = "Chief Engineer Bilgewhizzle", minLevel = 40, qlvl = 47, map = 1446, x = 52.31, y = 28.36, z = 8.7, group = { kind = "dungeon", map = 209, name = "Zul'Farrak" } },
 						{ t = "accept", quest = 2865, title = "Scarab Shells", npc = 7876, npcName = "Tran'rek", minLevel = 40, qlvl = 45, crumbs = { 2864 }, preTitles = { [2864] = "Tran'rek" }, map = 1446, x = 51.5, y = 26.73, z = 8.8, group = { kind = "dungeon", map = 209, name = "Zul'Farrak" } },
@@ -12561,7 +12561,7 @@ do
 				{
 					title = "{area:978}",
 					note = "{area:978} is a dungeon for a group of five; its quests here are level 45 to 47. Its gate lies about 400 yards north of the troll camp's water hole.\nInside: the Scarabs drop the shells, every Sandfury troll can drop {quest:3042}, and {npc:7604} carries the {quest:2768}.",
-					when = { { k = "dungeon", name = "Zul'Farrak", map = 209 }, { k = "onquest", q = { 2865, 2768, 3042 } } },
+					when = { { k = "dungeon", name = "Zul'Farrak", map = 209 }, { k = "level", op = ">=", n = 46, frac = 0.1 }, { k = "onquest", q = { 2865, 2768, 3042 } } },
 					goals = {
 						{ t = "enter", location = "Zul'Farrak", area = 978, map = 1446, x = 38.7, y = 20.1, f = "e" },
 						{ t = "complete", quest = 2865, title = "Scarab Shells", map = 1446, x = 38.7, y = 20.1, f = "e", note = "{quest:2865}: the Scarabs, inside", group = { kind = "dungeon", map = 209, name = "Zul'Farrak" }, objs = { { text = "Uncracked Scarab Shell", count = 5 } } },
@@ -15770,7 +15770,7 @@ do
 				{
 					title = "{area:340}'s poster",
 					note = "For your {area:1584} run, next, on the way through {area:254}: the WANTED poster in {area:340} wants the Anvilrage dwarves inside thinned out.",
-					when = { { k = "dungeon", name = "Blackrock Depths", map = 230 } },
+					when = { { k = "dungeon", name = "Blackrock Depths", map = 230 }, { k = "level", op = ">=", n = 54 } },
 					goals = {
 						{ t = "accept", quest = 4081, title = "KILL ON SIGHT: Dark Iron Dwarves", object = 164867, objName = "WANTED", minLevel = 48, qlvl = 52, map = 1418, x = 3.7, y = 47.77, z = 243.9, group = { kind = "dungeon", map = 230, name = "Blackrock Depths" } },
 					},
@@ -15887,10 +15887,10 @@ do
 				{
 					title = "{area:1584}",
 					note = "{area:1584} is a dungeon for a group of five from about level 48, the biggest in the mountain: its Anvilrage dwarves are this quest's, and you need not go further in than they are. Its portal is deep inside the mountain, down the chain walkways from the bridge.\nInside: the Anvilrage Guardsmen, Wardens and Footmen. Then back out of the portal and on through the mountain's southern exit to the {zone:1428}.",
-					when = { { k = "dungeon", name = "Blackrock Depths", map = 230 }, { k = "onquest", q = { 4081 } }, { k = "level", op = ">=", n = 52 } },
+					when = { { k = "dungeon", name = "Blackrock Depths", map = 230 }, { k = "onquest", q = { 4081 } }, { k = "level", op = ">=", n = 54, frac = 0.7 } },
 					goals = {
-						{ t = "enter", location = "Blackrock Depths", area = 1584, map = 1427, x = 34.8, y = 85.3, f = "e" },
-						{ t = "complete", quest = 4081, title = "KILL ON SIGHT: Dark Iron Dwarves", map = 1427, x = 34.8, y = 85.3, f = "e", note = "{quest:4081}: the Anvilrage dwarves, inside", group = { kind = "dungeon", map = 230, name = "Blackrock Depths" }, objs = { { text = "Anvilrage Guardsman", count = 15 }, { text = "Anvilrage Warden", count = 10 }, { text = "Anvilrage Footman", count = 5 } } },
+						{ t = "enter", location = "Blackrock Depths", area = 1584, map = 1427, x = 26.8, y = 72.6, z = 167 },
+						{ t = "complete", quest = 4081, title = "KILL ON SIGHT: Dark Iron Dwarves", map = 1427, x = 26.8, y = 72.6, z = 167, note = "{quest:4081}: the Anvilrage dwarves, inside", group = { kind = "dungeon", map = 230, name = "Blackrock Depths" }, objs = { { text = "Anvilrage Guardsman", count = 15 }, { text = "Anvilrage Warden", count = 10 }, { text = "Anvilrage Footman", count = 5 } } },
 					},
 				},
 				{
