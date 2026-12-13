@@ -12646,7 +12646,10 @@
 		"set": {
 			"minLevel": 25,
 			"pre": [],
-			"preAny": []
+			"preAny": [],
+			"activePre": [
+				2841
+			]
 		},
 		"source": [
 			{
@@ -12662,7 +12665,7 @@
 				"ref": "players' in-game recordings (to 2026-11-08): 2 people took Chief Engineer Scooty (2842) with Rig Wars (2841) still in the log, none after handing it in (#6157)"
 			}
 		],
-		"note": "Chief Engineer Scooty is offered while Rig Wars (2841, minLevel 25) is in the log, not after it is handed in: both world databases give the prerequisite as in the log, and players took it that way. Setting minLevel 25 prevents Gnomeregan's pick-up guide from offering it to level 20 to 24 players who cannot take Rig Wars (#6157)."
+		"note": "Chief Engineer Scooty is offered while Rig Wars (2841, minLevel 25) is in the log, not after it is handed in: both world databases give the prerequisite as in the log, and players took it that way. Setting minLevel 25 and activePre [2841] keeps Gnomeregan's pick-up guide from offering it before Rig Wars is taken or after it is handed in (#6157)."
 	},
 	"79362": {
 		"set": {
