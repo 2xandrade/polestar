@@ -36,7 +36,7 @@ const PINNED = {
 		optional: ['astral-knot-garment', 'atiesh', 'destroy-morphaz', 'dungeon-set-2', 'ju-ju-heaps', 'mages-wand', 'manaweave-robe', 'nether-lace-garment', 'spellfire-robes', 'staff-or-orb-alliance'],
 	},
 	PALADIN: {
-		prompted: ['alliance/paladin-charger', 'alliance/paladin-warhorse', 'horde/paladin-warhorse', 'lumina-windsinger', 'tome-of-divinity', 'tyrs-watch', 'verigans-fist'],
+		prompted: ['alliance/paladin-charger', 'alliance/paladin-warhorse', 'horde/paladin-charger', 'horde/paladin-warhorse', 'lumina-windsinger', 'tome-of-divinity', 'tyrs-watch', 'verigans-fist'],
 		optional: ['cloak-of-the-divine-storm', 'dungeon-set-2', 'holy-mightstone'],
 	},
 	PRIEST: {
