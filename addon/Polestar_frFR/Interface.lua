@@ -2281,6 +2281,7 @@ L["Cooking"] = "Cuisine"
 L["Fishing"] = "Pêche"
 L["First Aid"] = "Secourisme"
 L["%s walks around here: look inside the circle on the map"] = "%s se promène par ici : cherchez dans le cercle sur la carte"
+-- L["No longer offered"] = ""
 
 -- Lookup/Guide.lua
 L["Sovik's window lists no quest: pick his chat option, the one that is not his goods, and Chief Engineer Scooty opens."] = "La fenêtre de Sovik ne montre aucune quête : choisissez sa ligne de dialogue (pas celle de ses marchandises), et « L'ingénieur en chef Scooty » s'ouvre."
@@ -2388,6 +2389,8 @@ L["Only visible while dead: die nearby and talk to them as a ghost."] = "Visible
 -- L["Offered only after a letter: once you have the level and the earlier quests, visit a capital city and the letter arrives in its mailbox."] = ""
 -- L["Chain: this part finished, %d skipped"] = ""
 -- L["Chain: this part finished"] = ""
+-- L["Buy a Shadowy Potion from Gorzeeki Wildeyes before heading to Shadow Hold: Lord Banehollow only speaks to you while disguised."] = ""
+-- L["Use the Imp in a Jar at the alchemy lab inside Scholomance. Wait for J'eevee to make the parchment before returning to Gorzeeki Wildeyes."] = ""
 
 -- Lookup/Spotter.lua
 L["From"] = "Provenance"
@@ -2485,7 +2488,6 @@ L["Opens the inner doors of Dire Maul's North and West wings."] = "Ouvre les por
 L["Opens Gnomeregan's back door, the Workshop entrance."] = "Ouvre la porte arrière de Gnomeregan, l'entrée de l'Atelier."
 L["Opens the doors of the Armory and the Cathedral."] = "Ouvre les portes de l'Armurerie et de la Cathédrale."
 L["Rings the gong by the sacred pool in Zul'Farrak to call Gahz'rilla; one mallet does it for the group. Qiaga the Keeper (elite) on top of the Altar of Zul in the Hinterlands drops the Sacred Mallet: use it at the altar at the very top of Jintha'Alor and it becomes the Mallet of Zul'Farrak. Both places are full of elites."] = "Fait sonner le gong près du bassin sacré de Zul'Farrak pour appeler Gahz'rilla ; un seul maillet suffit pour le groupe. Qiaga la Gardienne (élite), au sommet de l'autel de Zul dans les Hinterlands, lâche le Maillet sacré : utilisez-le sur l'autel tout en haut de Jintha'Alor et il devient le Maillet de Zul'Farrak. Les deux endroits sont pleins d'élites."
-L["Opens the gate of the Horde's way into the City of Dalaran; one key opens it for the group. The Image of Archmage Modera gives it with Heart of Disruption: keep that quest in your log until you are inside. The Alliance walks in through the sewer pipe in Cantrips & Crows."] = "Ouvre la grille de l'accès de la Horde à la Cité de Dalaran ; une clé l'ouvre pour tout le groupe. Image of Archmage Modera la donne avec Heart of Disruption : gardez cette quête dans votre journal jusqu'à ce que vous soyez à l'intérieur. L'Alliance entre par le tuyau des égouts dans Cantrips & Crows."
 L["Calls up Lyn the Ignored, a hidden boss, at the summoning circle in the City of Dalaran's Underbelly, in the small room past Atrexis the Grave Knight. The Black Tome lies on a table up the stairs behind Archmage Arugal in Shadowfang Keep; use it at the Ambermill Leyline Focus, the blue crystal beside Archmage Ataeric in Ambermill's town hall, and it becomes the Tome of Dalaran."] = "Fait apparaître Lyn l'Ignoré, un boss caché, au cercle d'invocation de l'Underbelly de la Cité de Dalaran, dans la petite salle après Atrexis le Chevalier de la tombe. Le Tome noir est posé sur une table en haut des escaliers derrière l'Archimage Arugal au Donjon d'Ombrecroc ; utilisez-le sur l'Ambermill Leyline Focus, le cristal bleu près de l'Archimage Ataeric dans la mairie de Moulin-de-l'Ambre, et il devient le Tome de Dalaran."
 L["Opens a portal from the first khan's spot in Maraudon's outer caves to Earth Song Falls in inner Maraudon; the group walks through it. Celebras the Redeemed makes it once Celebras the Cursed is dead inside."] = "Ouvre un portail depuis l'emplacement du premier khan, dans les grottes extérieures de Maraudon, jusqu'à Earth Song Falls, au cœur de Maraudon ; le groupe le traverse. Celebras le Racheté le crée une fois Celebras le Maudit mort à l'intérieur."
 L["Opens the way into the upper area of Krol'dok Stronghold. Tunk, by the smithy near War Handler Ashka, drops the Krol'dok Moulding; Alphonse Dumas in Farholde Keep forges the key from it with 4 Thick Leather and 12 Iron Bars."] = "Ouvre l'accès à la partie haute du Bastion Krol’dok. Tunk, près de la forge à côté de War Handler Ashka, laisse tomber le Moulage krol’dok ; Alphonse Dumas, au Donjon de Fort-Lointain, en forge la clé avec 4 Cuir épais et 12 Barre de fer."
@@ -2494,6 +2496,8 @@ L["Use %s beside %s: it becomes %s."] = "Utilisez %s près de %s : il devient %s
 L["Keep %s in your quest log until you are inside: taking it gives you %s, and dropping the quest takes it back."] = "Gardez %s dans votre journal des quêtes jusqu'à ce que vous soyez à l'intérieur : l'accepter vous donne %s, et abandonner la quête vous le reprend."
 L["Not open on Forever yet: the attunement is ready for when it opens."] = "Pas encore ouvert sur Forever : l'accès est prêt pour son ouverture."
 -- L["The Black Tome lies on a table up the stairs behind Archmage Arugal."] = ""
+-- L["Opens the gate of the Horde's way into the City of Dalaran; one key opens it for the group. The Image of Archmage Modera gives it with Heart of Disruption: keep that quest in your log until you are inside. Alliance characters can enter through the sewer pipe in Cantrips & Crows without a key, or use the sewer grate while holding their Heart of Disruption key."] = ""
+-- L["Grants access to the Vord'anaar Prison within Barrow Deeps."] = ""
 
 -- UI/UI.lua
 L["Map %d"] = "Carte %d"
@@ -7969,3 +7973,4 @@ L["Change it later with %s"] = "Modifiable plus tard avec %s"
 -- L["Transport sound"] = "Son de transport"
 -- L["Most used"] = "Les plus utilisés"
 -- L["Turning"] = "Rotation"
+-- L["Opens the gate of the Horde's way into the City of Dalaran; one key opens it for the group. The Image of Archmage Modera gives it with Heart of Disruption: keep that quest in your log until you are inside. The Alliance walks in through the sewer pipe in Cantrips & Crows."] = "Ouvre la grille de l'accès de la Horde à la Cité de Dalaran ; une clé l'ouvre pour tout le groupe. Image of Archmage Modera la donne avec Heart of Disruption : gardez cette quête dans votre journal jusqu'à ce que vous soyez à l'intérieur. L'Alliance entre par le tuyau des égouts dans Cantrips & Crows."
