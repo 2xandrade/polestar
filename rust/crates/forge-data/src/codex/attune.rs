@@ -404,7 +404,16 @@ fn build_one(entry: &V, codex: &V, warn: &mut Vec<String>, inside: &[V]) -> V {
 				ao.set("kind", kind);
 				ao.set("id", nn(use_at.get("id")));
 				let nm = use_at.get("name");
-				ao.set("name", if nm.truthy() { nm } else if at.truthy() { or_null(at.get("name")) } else { V::Null });
+				ao.set(
+					"name",
+					if nm.truthy() {
+						nm
+					} else if at.truthy() {
+						or_null(at.get("name"))
+					} else {
+						V::Null
+					},
+				);
 				ao.set("map", use_at.get("map"));
 				ao.set("x", use_at.get("x"));
 				ao.set("y", use_at.get("y"));
