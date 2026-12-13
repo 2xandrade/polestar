@@ -410,6 +410,9 @@ test('activePre: packs as A<id>, decodes in Codex.lua, blocks once completed, re
 	assert.ok(jq.some((r) => r.quest === 3375 && r.instance === 'uldaman' && r.exclude === true), '3375 excluded from uldaman');
 	assert.ok(jq.some((r) => r.quest === 96602 && r.instance === 'city-of-dalaran' && r.exclude === true), '96602 excluded from city-of-dalaran');
 
+	const qCorr = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'forever-db', 'corrections', 'quests.json'), 'utf8'));
+	assert.deepEqual(qCorr['2842']?.set?.activePre, [2841], 'quests.json sets activePre [2841] on 2842 (#6157)');
+
 	const out = runLua(`
 local w, C, D, Lk = stub.world, Polestar.Codex, Polestar.Dungeons, Polestar.Lookup
 w.level, w.race, w.raceName, w.faction = 25, "Orc", "Orc", "Horde"
