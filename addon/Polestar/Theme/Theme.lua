@@ -2122,10 +2122,12 @@ if ns.RegisterEvent then ns.RegisterEvent("LOADING_SCREEN_DISABLED", Fonts.loade
 -- Keep a widget's typography when the face already matches (e.g. a colour
 -- refresh or a reused map pin). A missing font may return false or raise.
 -- -> true when the string took a new font
-function Theme.SetFace(fs, path, size, flags)
+function Theme.SetFace(fs, path, size, flags, force)
 	Theme.OwnFont(fs)
-	local current, height, outline = fs:GetFont()
-	if current == path and height == size and (outline or "") == (flags or "") then return false end
+	if not force then
+		local current, height, outline = fs:GetFont()
+		if current == path and height == size and (outline or "") == (flags or "") then return false end
+	end
 	local fallback = gameFont()
 	if path ~= fallback then
 		local ok, loaded = pcall(fs.SetFont, fs, path, size, flags)
@@ -2263,7 +2265,7 @@ function Dot.undo(fs)
 	if type(text) == "string" and text:find(Dot.CHAR, 1, true) then fs:SetText((text:gsub(Dot.CHAR, "-"))) end
 end
 
-local function paintFont(fs, role)
+local function paintFont(fs, role, force)
 	local scope = Fonts.scopeOf(fs)
 	local path, size, flags
 	if scope then path, size, flags = Theme.FontSpec(role, Theme.TextScale(scope)) else path, size, flags = fontSpec(role) end
@@ -2277,7 +2279,7 @@ local function paintFont(fs, role)
 	-- EllesmereUI's brings its OUTLINE, and black round dark glyphs on a
 	-- bright accent smears them (#521). MONOCHROME and the like stay.
 	if flat[fs] and flags then flags = flags:gsub("THICKOUTLINE", ""):gsub("OUTLINE", ""):gsub("^,+", ""):gsub(",+$", ""):gsub(",,+", ",") end
-	local changed = Theme.SetFace(fs, path, size, flags)
+	local changed = Theme.SetFace(fs, path, size, flags, force)
 	paintShadow(fs)
 	Dot.less[fs] = (not (fs.GetObjectType and fs:GetObjectType() == "EditBox") and not Theme.HasDot(path)) or nil
 	-- Its text again only after a new font (the string it drew stays as it was otherwise).
@@ -2297,12 +2299,13 @@ end
 function Theme.Font(fs, role)
 	if type(fs) ~= "table" or not fs.SetFont then return fs end
 	role = ROLES[role] and role or "body"
-	if fonted[fs] == nil and hooksecurefunc and fs.GetText then
+	local fresh = fonted[fs] == nil
+	if fresh and hooksecurefunc and fs.GetText then
 		hooksecurefunc(fs, "SetText", ns.Hook("hook SetText Theme", retext))
 		if fs.SetFormattedText then hooksecurefunc(fs, "SetFormattedText", ns.Hook("hook SetFormattedText Theme", retext)) end
 	end
 	fonted[fs] = role
-	paintFont(fs, role)
+	paintFont(fs, role, fresh)
 	return fs
 end
 
@@ -3320,135 +3323,164 @@ local liveChanged -- the palette names the live repaint running changed
 -- one hidden by a frame above it (another page of the settings, a closed
 -- window), shown itself or not, is painted when that frame next shows (its
 -- OnShow), as Widgets' full pass waits with its colours and painters. One
--- hidden itself under frames that show is painted at once: its paint may be
--- what a later Show relies on.
+-- hidden itself under frames that show (and its own bands and font strings)
+-- is painted at once: its paint may be what a later Show relies on.
 local repaintAll
 do
-	local paintWhenShown, bandWhenShown, fontWhenShown, showStale
 	local weak = { __mode = "k" }
-	local stale = setmetatable({}, weak) -- hiding frame -> { [skinned frame] = true }
-	local staleBand = setmetatable({}, weak) -- hiding frame -> { [band sky] = true }
-	local staleFont = setmetatable({}, weak) -- hiding frame -> { [font string] = true }
-	local hooked = setmetatable({}, weak)
-	local walkMemo = {}
-	local walked -- while a refresh or showStale runs: frame -> its hider (false: none)
-	local function hider(o)
+	-- Grouped in one table to stay well below Lua 5.1's 190 main-chunk local cap.
+	local D = {
+		stale = setmetatable({}, weak), -- hiding frame -> { [skinned frame] = true }
+		staleBand = setmetatable({}, weak), -- hiding frame -> { [band sky] = true }
+		staleFont = setmetatable({}, weak), -- hiding frame -> { [font string] = true }
+		hooked = setmetatable({}, weak),
+		walkMemo = {},
+		fontWalkMemo = {},
+		-- What a waiting object waits on, and its watched parent then (skipped by
+		-- the next refresh while that frame is still hidden and the parent the same).
+		waitOn = setmetatable({}, weak),
+		waitParent = setmetatable({}, weak),
+		waitBand = setmetatable({}, weak),
+		waitBandParent = setmetatable({}, weak),
+		waitFont = setmetatable({}, weak),
+		waitFontParent = setmetatable({}, weak),
+	}
+	local fontWhenShown, paintShownAll
+	function D.hider(o)
 		local up = o.GetParent
 		local p = up and up(o)
 		if not p then return false end
+		local walked = D.walked
 		local r = walked and walked[p]
 		if r == nil then
 			local shown = p.IsShown
 			if shown and not shown(p) then
 				r = p.HookScript and p or true
 			else
-				r = hider(p)
+				r = D.hider(p)
 			end
 			if walked then walked[p] = r end
 		end
 		return r
 	end
-	-- What a waiting object waits on, and its parent then (skipped by the next
-	-- refresh while that frame is still hidden and the parent the same).
-	local waitOn, waitParent = setmetatable({}, weak), setmetatable({}, weak)
-	local waitBand, waitBandParent = setmetatable({}, weak), setmetatable({}, weak)
-	local waitFont, waitFontParent = setmetatable({}, weak), setmetatable({}, weak)
+	-- FontStrings only defer on hidden tab/page containers or closed top-level
+	-- windows: a hidden sub-widget inside an open window (ClassCard, GuideFrame
+	-- parts) still repaints its fonts at once so GetFont/GetStringHeight stay
+	-- current before Show.
+	function D.fontHider(o)
+		local up = o.GetParent
+		local p = up and up(o)
+		if not p then return false end
+		local walked = D.fontWalked
+		local r = walked and walked[p]
+		if r == nil then
+			local shown = p.IsShown
+			local gp = p.GetParent and p:GetParent()
+			local isContainer = p.psTab ~= nil or p.psIsHost ~= nil or p.psDefer == true
+				or gp == nil or gp == UIParent or gp == _G.PolestarUIParent or gp == WorldMapFrame
+			if isContainer and shown and not shown(p) then
+				r = p.HookScript and p or true
+			else
+				r = D.fontHider(p)
+			end
+			if walked then walked[p] = r end
+		end
+		return r
+	end
 	function Fonts.clearStale(fs)
-		local h = waitFont[fs]
+		local h = D.waitFont[fs]
 		if h then
-			waitFont[fs], waitFontParent[fs] = nil, nil
-			local set = staleFont[h]
+			D.waitFont[fs], D.waitFontParent[fs] = nil, nil
+			local set = D.staleFont[h]
 			if set then set[fs] = nil end
 		end
 	end
-	local function hookHider(h)
-		if not hooked[h] then
-			hooked[h] = true
-			h:HookScript("OnShow", showStale)
-		end
-	end
-	local function queue(bucket, wOn, wPar, h, obj)
+	function D.queue(bucket, wOn, wPar, h, obj, par)
 		local set = bucket[h]
 		if not set then
 			set = setmetatable({}, weak)
 			bucket[h] = set
-			hookHider(h)
+			if not D.hooked[h] then
+				D.hooked[h] = true
+				h:HookScript("OnShow", D.showStale)
+			end
 		end
 		set[obj] = true
-		wOn[obj], wPar[obj] = h, obj:GetParent()
+		wOn[obj], wPar[obj] = h, par
 	end
-	local function showStaleBody(h)
-		local set = stale[h]
+	function D.showStaleBody(h)
+		local set = D.stale[h]
 		if set then
-			stale[h] = nil
+			D.stale[h] = nil
 			for frame in pairs(set) do
-				waitOn[frame] = nil
+				D.waitOn[frame] = nil
 				local kind = skinned[frame]
-				if kind then paintWhenShown(frame, kind) end
+				if kind then D.paintWhenShown(frame, kind) end
 			end
 		end
-		local bset = staleBand[h]
+		local bset = D.staleBand[h]
 		if bset then
-			staleBand[h] = nil
+			D.staleBand[h] = nil
 			for sky in pairs(bset) do
-				waitBand[sky] = nil
-				if bands[sky] then bandWhenShown(sky) end
+				D.waitBand[sky] = nil
+				if bands[sky] then D.bandWhenShown(sky) end
 			end
 		end
-		local fset = staleFont[h]
+		local fset = D.staleFont[h]
 		if fset then
-			staleFont[h] = nil
+			D.staleFont[h] = nil
 			for fs in pairs(fset) do
-				waitFont[fs] = nil
+				D.waitFont[fs] = nil
 				local role = fonted[fs]
 				if role then fontWhenShown(fs, role) end
 			end
 		end
 	end
-	function showStale(h)
-		if not (stale[h] or staleBand[h] or staleFont[h]) then return end
-		local ownWalk = not walked
-		if ownWalk then walked = walkMemo end
-		local ok, err = pcall(showStaleBody, h)
+	function D.showStale(h)
+		if not (D.stale[h] or D.staleBand[h] or D.staleFont[h]) then return end
+		local ownWalk = not D.walked
+		if ownWalk then D.walked, D.fontWalked = D.walkMemo, D.fontWalkMemo end
+		local ok, err = pcall(D.showStaleBody, h)
 		if ownWalk then
-			walked = nil
-			for k in pairs(walkMemo) do walkMemo[k] = nil end
+			D.walked, D.fontWalked = nil, nil
+			for k in pairs(D.walkMemo) do D.walkMemo[k] = nil end
+			for k in pairs(D.fontWalkMemo) do D.fontWalkMemo[k] = nil end
 		end
 		if not ok then error(err, 0) end
 	end
-	function paintWhenShown(frame, kind)
+	function D.paintWhenShown(frame, kind)
 		if not frame.IsShown then return paint(frame, kind) end
-		local h = hider(frame)
+		local h = D.hider(frame)
 		if not h or h == true then return paint(frame, kind) end
-		queue(stale, waitOn, waitParent, h, frame)
+		D.queue(D.stale, D.waitOn, D.waitParent, h, frame, frame:GetParent())
 	end
-	function bandWhenShown(sky)
+	function D.bandWhenShown(sky)
 		if not sky.IsShown then return paintBand(sky) end
-		local h = hider(sky)
+		local h = D.fontHider(sky)
 		if not h or h == true then return paintBand(sky) end
-		queue(staleBand, waitBand, waitBandParent, h, sky)
+		D.queue(D.staleBand, D.waitBand, D.waitBandParent, h, sky, sky:GetParent())
 	end
 	function fontWhenShown(fs, role)
 		if not fs.IsShown or (fs.GetObjectType and fs:GetObjectType() == "EditBox") then return paintFont(fs, role) end
-		local h = hider(fs)
+		local h = D.fontHider(fs)
 		if not h or h == true then return paintFont(fs, role) end
-		queue(staleFont, waitFont, waitFontParent, h, fs)
+		D.queue(D.staleFont, D.waitFont, D.waitFontParent, h, fs, fs:GetParent())
 	end
-	local function paintShownAll(fontsMoved)
+	function paintShownAll(fontsMoved)
 		for sky in pairs(bands) do
-			local h = waitBand[sky]
-			if not (h and not h:IsShown() and waitBandParent[sky] == sky:GetParent()) then bandWhenShown(sky) end
+			local h = D.waitBand[sky]
+			if not (h and not h:IsShown() and D.waitBandParent[sky] == sky:GetParent()) then D.bandWhenShown(sky) end
 		end
 		for frame, kind in pairs(skinned) do
-			local h = waitOn[frame]
-			if not (h and not h:IsShown() and waitParent[frame] == frame:GetParent()) then paintWhenShown(frame, kind) end
+			local h = D.waitOn[frame]
+			if not (h and not h:IsShown() and D.waitParent[frame] == frame:GetParent()) then D.paintWhenShown(frame, kind) end
 		end
 		if fontsMoved then
 			Fonts.pass = false
 			local ok2, err2 = pcall(function()
 				for fs, role in pairs(fonted) do
-					local h = waitFont[fs]
-					if not (h and not h:IsShown() and waitFontParent[fs] == fs:GetParent()) then fontWhenShown(fs, role) end
+					local h = D.waitFont[fs]
+					if not (h and not h:IsShown() and D.waitFontParent[fs] == fs:GetParent()) then fontWhenShown(fs, role) end
 				end
 			end)
 			Fonts.pass = nil
@@ -3459,10 +3491,11 @@ do
 		switchSkin()
 		local fontsMoved = Fonts.moved()
 		if ns.ThemeInternal then ns.ThemeInternal.fontsMoved = fontsMoved end
-		walked = walkMemo
+		D.walked, D.fontWalked = D.walkMemo, D.fontWalkMemo
 		local ok, err = pcall(paintShownAll, fontsMoved)
-		walked = nil
-		for k in pairs(walkMemo) do walkMemo[k] = nil end
+		D.walked, D.fontWalked = nil, nil
+		for k in pairs(D.walkMemo) do D.walkMemo[k] = nil end
+		for k in pairs(D.fontWalkMemo) do D.fontWalkMemo[k] = nil end
 		if not ok then error(err, 0) end
 	end
 end

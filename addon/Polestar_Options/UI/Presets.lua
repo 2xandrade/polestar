@@ -379,11 +379,33 @@ local function presetsOf(opts)
 end
 O.PresetsOf = presetsOf
 
+local function prefixesFor(set, opts)
+	local seen, list = {}, {}
+	local function add(pre)
+		if type(pre) == "string" and pre ~= "" and not seen[pre] then
+			seen[pre], list[#list + 1] = true, pre
+		end
+	end
+	for k in pairs(set) do
+		local dot = type(k) == "string" and k:find(".", 1, true)
+		if dot then add(k:sub(1, dot)) end
+	end
+	if opts.layouts then
+		add("ui.")
+		add("guideWindow.")
+	end
+	if opts.watch then
+		for i = 1, #opts.watch do add(opts.watch[i]) end
+	end
+	return #list > 0 and list or nil
+end
+
 function O.PresetCards(opts)
 	local list = opts.presets
 	local set = unionOf(list)
 	-- The row shows the layout in use and what a layout's preset writes.
 	if opts.layouts then set["ui.layout"], set["ui.skin"] = true, true end
+	local prefixes = prefixesFor(set, opts)
 	return {
 		kind = "cards", label = opts.label or L["Presets"], wide = true, presets = list, watch = set,
 		-- Its layout cards switch a layout on or off ("turn off atlas": Standard), as a toggle would.
@@ -397,7 +419,6 @@ function O.PresetCards(opts)
 		set = function(v) O.ApplyPreset(presetsOf(opts), v) end,
 		choices = function()
 			local all = presetsOf(opts)
-			local prefixes = opts.layouts and { "ui.", "guideWindow." } or nil
 			local out = {}
 			for i, p in ipairs(all) do
 				local draw
