@@ -1444,7 +1444,7 @@ test('a mid-section catch-up material goal keeps its full count until its own cr
 	const out = run(`
 w.items = {}
 local skill = 165
-C.GetSkillRank = function(line) if line == 165 or line == "Leatherworking" then return skill, 225 end end
+C.GetSkillRank = function(line) if line == 165 or line == "Leatherworking" then return skill, 225 end return nil end
 C.GetSkillLineName = function(line) return line == 165 and "Leatherworking" or nil end
 local itemName = C.GetItemName
 C.GetItemName = function(id)
