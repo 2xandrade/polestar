@@ -1461,3 +1461,7 @@ test('Lord Banehollow (7623) explains the Shadowy Potion from Gorzeeki Wildeyes 
 	assert.match(step.fact, /Shadowy Potion/);
 	assert.match(step.fact, /Gorzeeki Wildeyes/);
 });
+
+test('Chunk of Boar Meat (769) includes Mature Paletusk (255851) (#6241)', () => {
+	assert.ok(corrections.items[769].addDrops.npc.includes(255851));
+});
