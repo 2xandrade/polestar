@@ -643,9 +643,6 @@ local function syncGuideWindow(parts)
 	end
 	if parts.strip and parts.strip.Rule and floating then parts.strip.Rule:Hide() end
 	if parts.band then parts.band:SetAlpha(floating and 0 or 1) end
-	if parts.tabEdge and parts.tabEdge.Add and parts.tabEdge.Add.Edges then
-		for _, t in ipairs(parts.tabEdge.Add.Edges) do t:SetAlpha(0); t:Hide() end
-	end
 	if parts.nav then local nown = kit.store(parts.nav); if nown.navBar then nown.navBar:SetShown(not trans and not isAtlas()) end end
 	if parts.person then
 		local pown = kit.store(parts.person)
