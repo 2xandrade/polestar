@@ -263,3 +263,10 @@ test('the Dungeon Set 2 rewards are the class\'s set: Deliana\'s and Mokvar\'s p
 		assert.deepEqual(slots.map((s) => [...s][0]), [1, 3, 5, 9, 10, 6, 7, 8], `${g.rel}: helm, shoulders, chest, bracers, gloves, belt, legs, boots`);
 	}
 });
+
+test('Druid Cat Form reminds players to click the entrance statue for stealth before entering the Barrow Dens (#6223)', () => {
+	const cat = byRel('forever/class/druid/cat-form.guide');
+	assert.ok(cat);
+	const statueSteps = cat.ast.steps.filter((s) => s.goals.some((g) => g.verb === 'task' && /statue/i.test(g.text || '') && g.optional));
+	assert.equal(statueSteps.length, 2, 'Alliance and Horde Barrow Dens steps both carry the optional entrance statue task');
+});
