@@ -6112,12 +6112,12 @@ fn death_release_waits_a_tick_for_corpse_before_printing_spirit_healer_distance_
 		Polestar.Print = origPrint
 		emit({ tick1 = tick1, tick2 = tick2, far1 = far1, far2 = far2 })
 	"#);
-	assert_eq!(out["tick1"], 0, "no premature Spirit Healer print while corpse is unsettled");
-	assert_eq!(out["tick2"]["n"], 1);
-	assert!(is_match(text(&out["tick2"]["first"]), r"^Run back to your corpse: 376 yd"));
-	assert_eq!(out["far1"], 0);
-	assert_eq!(out["far2"]["n"], 1);
-	assert!(is_match(text(&out["far2"]["first"]), r"^Resurrect at the Spirit Healer \(0 yd\)"));
+	assert_eq!(out[0]["tick1"], 0, "no premature Spirit Healer print while corpse is unsettled");
+	assert_eq!(out[0]["tick2"]["n"], 1);
+	assert!(is_match(text(&out[0]["tick2"]["first"]), r"^Run back to your corpse: 376 yd"));
+	assert_eq!(out[0]["far1"], 0);
+	assert_eq!(out[0]["far2"]["n"], 1);
+	assert!(is_match(text(&out[0]["far2"]["first"]), r"^Resurrect at the Spirit Healer \(0 yd\)"));
 }
 
 // ---------------------------------------------------------------------------
