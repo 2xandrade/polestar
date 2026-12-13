@@ -24463,6 +24463,98 @@
 				{ "kind": "in-game-check", "ref": "#3917, and a player on Discord (2026-12-10): 100+ Scourge kills on Sorrow Hill without the Commission worn, no Scourgestone" }
 			],
 			"issue": 3917
+		},
+		{
+			"id": "use-row-95986-1-01b-riverglades",
+			"faction": "Alliance",
+			"at": {
+				"quest": 95986,
+				"goal": "objective",
+				"objective": 1,
+				"guide": "forever/alliance/40-50/01b-riverglades"
+			},
+			"rows": {
+				"before": [
+					"use 271779 quest 95986.1 @59.6,53.6"
+				]
+			},
+			"note": "#6298: Ombassa (263315) is called by using Tallstrider Call (271779) at the clearing (59.6, 53.6); the step had only the hide collect row, so the step and quest item button never offered the item.",
+			"source": [
+				{
+					"kind": "client",
+					"ref": "forever-db/data/item.jsonl: Tallstrider Call (271779, quest_item) beside Intact Tallstrider Beak (271778) from prerequisite Song of the Strider (95984)"
+				},
+				{
+					"kind": "in-game-check",
+					"ref": "#6298"
+				}
+			],
+			"issue": 6298
+		},
+		{
+			"id": "6298-ombassa-summon-tip-alliance",
+			"faction": "Alliance",
+			"at": {
+				"quest": 95986,
+				"goal": "objective",
+				"objective": 1,
+				"guide": "forever/alliance/40-50/01b-riverglades"
+			},
+			"tip": "Ombassa only appears when called with the Tallstrider Call at the clearing.",
+			"note": "#6298: explains why the Tallstrider Call row precedes Ombassa's Hide.",
+			"source": [
+				{
+					"kind": "in-game-check",
+					"ref": "#6298"
+				}
+			],
+			"issue": 6298
+		},
+		{
+			"id": "use-row-96105-1-01b-riverglades",
+			"faction": "Horde",
+			"at": {
+				"quest": 96105,
+				"goal": "objective",
+				"objective": 1,
+				"guide": "forever/horde/40-50/01b-riverglades"
+			},
+			"rows": {
+				"before": [
+					"use 271779 quest 96105.1 @59.6,53.6"
+				]
+			},
+			"note": "#6298: Horde counterpart of King of the Wild Plains (96105); Ombassa (263315) is called with Tallstrider Call (271779) at 59.6, 53.6.",
+			"source": [
+				{
+					"kind": "client",
+					"ref": "forever-db/data/item.jsonl: Tallstrider Call (271779, quest_item) beside Intact Tallstrider Beak (271778) from prerequisite Song of the Strider (96104)"
+				},
+				{
+					"kind": "in-game-check",
+					"ref": "#6298"
+				}
+			],
+			"issue": 6298
+		},
+		{
+			"id": "6298-ombassa-summon-tip-horde",
+			"faction": "Horde",
+			"at": {
+				"quest": 96105,
+				"goal": "objective",
+				"objective": 1,
+				"guide": "forever/horde/40-50/01b-riverglades"
+			},
+			"tip": "Ombassa only appears when called with the Tallstrider Call at the clearing.",
+			"note": "#6298: explains why the Tallstrider Call row precedes Ombassa's Hide for the Horde guide.",
+			"source": [
+				{
+					"kind": "in-game-check",
+					"ref": "#6298"
+				}
+			],
+			"issue": 6298
 		}
 	]
 }

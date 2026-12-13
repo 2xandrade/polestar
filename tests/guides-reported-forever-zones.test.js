@@ -1497,3 +1497,20 @@ describe('shared-zones: Mount Hyjal and Shen\'dralas', () => {
 		assert.ok((list[a93568].step.when || []).some((p) => p.k === 'has' && !p.neg && p.item === 259461), 'Liranne shows only while carrying the collar');
 	});
 });
+
+
+// #6298 (Geekmandem, 4.5.2 Beta): Ombassa (King of the Wild Plains, 95986 Alliance / 96105 Horde) must be
+// summoned with Tallstrider Call (271779) at the clearing before Ombassa's Hide can drop.
+test('forever/riverglades: Ombassa adds use 271779 and tip records in data/guide-fixes.json (#6298)', () => {
+	const fixes = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'guide-fixes.json'), 'utf8')).fixes;
+	for (const [quest, guide] of [
+		[95986, 'forever/alliance/40-50/01b-riverglades'],
+		[96105, 'forever/horde/40-50/01b-riverglades'],
+	]) {
+		const row = fixes.find((f) => f.at && f.at.quest === quest && f.at.goal === 'objective' && f.at.objective === 1 && f.at.guide === guide && f.rows);
+		assert.ok(row, `${quest}: rows record exists in data/guide-fixes.json`);
+		assert.deepEqual(row.rows.before, [`use 271779 quest ${quest}.1 @59.6,53.6`]);
+		const tip = fixes.find((f) => f.at && f.at.quest === quest && f.at.goal === 'objective' && f.at.objective === 1 && f.at.guide === guide && f.tip);
+		assert.ok(tip && /Tallstrider Call/.test(tip.tip), `${quest}: tip record explains Tallstrider Call`);
+	}
+});
