@@ -933,15 +933,14 @@ function UI.StepMarkGlyph(state)
 end
 
 -- A dungeon's way in (the goal view's `entrance`: a dungeon guide's "Enter
--- <dungeon>" step, a leveling guide's `when dungeon` run) or a goal placed
--- inside a dungeon/raid (`party`): where to find a group, with the player's
--- key for the client's group finder (TOGGLEGROUPFINDER, named as the client
--- names it: "I"), else without a key. Nil once done or skipped, inside an
--- instance, or in a full party.
+-- <dungeon>" step, a leveling guide's `when dungeon` run) or a Lookup goal
+-- placed at a dungeon/raid entrance (`party.finder`): where to find a group,
+-- with the player's key for the client's group finder (TOGGLEGROUPFINDER,
+-- named as the client names it: "I"), else without a key. Nil once done or
+-- skipped, inside an instance, or in a full party.
 function UI.FinderLine(goal)
 	local p = type(goal.party) == "table" and goal.party
-	local inRun = p and (p.kind == "dungeon" or p.kind == "raid")
-	if not (goal.entrance == true or inRun) or goal.status == "done" or goal.status == "skipped" then return nil end
+	if not (goal.entrance == true or (p and p.finder == true)) or goal.status == "done" or goal.status == "skipped" then return nil end
 	if IsInInstance and IsInInstance() then return nil end
 	if (GetNumSubgroupMembers and GetNumSubgroupMembers() or 0) >= 4 then return nil end
 	local key = GetBindingKey and GetBindingKey("TOGGLEGROUPFINDER")

@@ -755,7 +755,7 @@ local function questStep(q, from, isTarget, opts)
 	end
 	local function insideGroup(p)
 		if not (p and p.name) then return nil end
-		local g = { kind = p.kind or "dungeon", name = p.name }
+		local g = { kind = p.kind or "dungeon", name = p.name, finder = true }
 		if type(p.instanceMap) == "number" then g.map = p.instanceMap end
 		return g
 	end
