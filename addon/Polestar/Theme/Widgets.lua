@@ -1253,33 +1253,17 @@ local function refreshList(list)
 	for i = 1, #list do list[i]:Refresh() end
 end
 
--- A row hidden when every row refreshes waits for its next showing (its
--- page, tab or window opened again) and refreshes then.
-local function refreshStale(control)
-	if control.psStale then
-		control.psStale = nil
-		control:Refresh()
+-- A row hidden when every row refreshes waits on its hiding ancestor
+-- (W.RefreshShownBatch), sharing one parent-visibility walk instead of
+-- hooking OnShow on every hidden control individually.
+local function refreshAllBody()
+	for _, list in pairs(bound) do
+		for i = 1, #list do W.RefreshShown(list[i]) end
 	end
 end
 
 function W.RefreshAll()
-	for _, list in pairs(bound) do
-		for i = 1, #list do
-			local control = list[i]
-			if control.HookScript and control.IsVisible and not control:IsVisible() then
-				if not control.psStale then
-					control.psStale = true
-					if not control.psStaleHooked then
-						control.psStaleHooked = true
-						control:HookScript("OnShow", refreshStale)
-					end
-				end
-			else
-				control.psStale = nil
-				control:Refresh()
-			end
-		end
-	end
+	W.RefreshShownBatch(refreshAllBody)
 end
 
 do
@@ -1340,7 +1324,7 @@ do
 			W.RefreshShownBatch(flushBatchBody)
 		end)
 	end
-	ns.On("SETTING_CHANGED", function(path)
+	ns.On("SETTING_CHANGED", function(path, _, reason)
 		path = path or ""
 		if Theme.IsBatching and Theme.IsBatching() then
 			if path ~= "" and path:find(".", 1, true) and ns.SettingLive and ns.SettingLive() then return end
@@ -1349,6 +1333,12 @@ do
 			return
 		end
 		if path == "" or not path:find(".", 1, true) then
+			if path == "" and reason == "mode" then
+				-- Mode switch already updated ui.mode's own bound controls; only
+				-- conditional controls need to re-check disabled/visibility.
+				W.RefreshShownAll(conditional)
+				return
+			end
 			-- A section (or everything) was reset: the rows that show now, the
 			-- rest as they show, sharing one parent-visibility walk with zero
 			-- per-call table or closure allocations.
@@ -1359,7 +1349,10 @@ do
 		-- and those it may grey out wait for that (the dragged slider paints
 		-- its own thumb and value as it moves).
 		if ns.SettingLive and ns.SettingLive() then return end
-		refreshList(bound[path])
+		-- Theme.Refresh (which registered before us) already ran W.RefreshAll()
+		-- for look settings, covering every bound control; only dependents and
+		-- conditional controls still need refreshing here.
+		if not (Theme.IsLook and Theme.IsLook(path)) then refreshList(bound[path]) end
 		refreshList(dependents[path])
 		-- Those greyed out by a rule: what shows now, the rest as it shows.
 		W.RefreshShownAll(conditional)

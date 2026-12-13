@@ -2283,6 +2283,7 @@ local function paintFont(fs, role)
 	-- Its text again only after a new font (the string it drew stays as it was otherwise).
 	if changed then textAgain(fs) end
 	Dot.undo(fs)
+	if Fonts.clearStale then Fonts.clearStale(fs) end
 end
 
 -- New text in another script than the font drawn (a name in Chinese, #353):
@@ -3314,18 +3315,22 @@ end
 local livePending, liveFrame, liveRun = false, nil, nil
 local liveChanged -- the palette names the live repaint running changed
 
--- A full refresh paints the skinned frames that show; one hidden by a frame
--- above it (another page of the settings, a closed window), shown itself or
--- not, is painted when that frame next shows (its OnShow), as Widgets' full
--- pass waits with its colours and painters. One hidden itself under frames
--- that show is painted at once: its paint may be what a later Show relies on.
+-- A full refresh paints the skinned frames, bands and font strings that show;
+-- one hidden by a frame above it (another page of the settings, a closed
+-- window), shown itself or not, is painted when that frame next shows (its
+-- OnShow), as Widgets' full pass waits with its colours and painters. One
+-- hidden itself under frames that show is painted at once: its paint may be
+-- what a later Show relies on.
 local repaintAll
 do
-	local paintWhenShown
+	local paintWhenShown, bandWhenShown, fontWhenShown, showStale
 	local weak = { __mode = "k" }
 	local stale = setmetatable({}, weak) -- hiding frame -> { [skinned frame] = true }
+	local staleBand = setmetatable({}, weak) -- hiding frame -> { [band sky] = true }
+	local staleFont = setmetatable({}, weak) -- hiding frame -> { [font string] = true }
 	local hooked = setmetatable({}, weak)
-	local walked -- while a refresh runs: frame -> its hider (false: none)
+	local walkMemo = {}
+	local walked -- while a refresh or showStale runs: frame -> its hider (false: none)
 	local function hider(o)
 		local up = o.GetParent
 		local p = up and up(o)
@@ -3342,54 +3347,122 @@ do
 		end
 		return r
 	end
-	-- What a waiting frame waits on, and its parent then (skipped by the next
+	-- What a waiting object waits on, and its parent then (skipped by the next
 	-- refresh while that frame is still hidden and the parent the same).
 	local waitOn, waitParent = setmetatable({}, weak), setmetatable({}, weak)
-	local function showStale(h)
-		local set = stale[h]
-		if not set then return end
-		stale[h] = nil
-		for frame in pairs(set) do
-			waitOn[frame] = nil
-			local kind = skinned[frame]
-			if kind then paintWhenShown(frame, kind) end
+	local waitBand, waitBandParent = setmetatable({}, weak), setmetatable({}, weak)
+	local waitFont, waitFontParent = setmetatable({}, weak), setmetatable({}, weak)
+	function Fonts.clearStale(fs)
+		local h = waitFont[fs]
+		if h then
+			waitFont[fs], waitFontParent[fs] = nil, nil
+			local set = staleFont[h]
+			if set then set[fs] = nil end
 		end
+	end
+	local function hookHider(h)
+		if not hooked[h] then
+			hooked[h] = true
+			h:HookScript("OnShow", showStale)
+		end
+	end
+	local function queue(bucket, wOn, wPar, h, obj)
+		local set = bucket[h]
+		if not set then
+			set = setmetatable({}, weak)
+			bucket[h] = set
+			hookHider(h)
+		end
+		set[obj] = true
+		wOn[obj], wPar[obj] = h, obj:GetParent()
+	end
+	local function showStaleBody(h)
+		local set = stale[h]
+		if set then
+			stale[h] = nil
+			for frame in pairs(set) do
+				waitOn[frame] = nil
+				local kind = skinned[frame]
+				if kind then paintWhenShown(frame, kind) end
+			end
+		end
+		local bset = staleBand[h]
+		if bset then
+			staleBand[h] = nil
+			for sky in pairs(bset) do
+				waitBand[sky] = nil
+				if bands[sky] then bandWhenShown(sky) end
+			end
+		end
+		local fset = staleFont[h]
+		if fset then
+			staleFont[h] = nil
+			for fs in pairs(fset) do
+				waitFont[fs] = nil
+				local role = fonted[fs]
+				if role then fontWhenShown(fs, role) end
+			end
+		end
+	end
+	function showStale(h)
+		if not (stale[h] or staleBand[h] or staleFont[h]) then return end
+		local ownWalk = not walked
+		if ownWalk then walked = walkMemo end
+		local ok, err = pcall(showStaleBody, h)
+		if ownWalk then
+			walked = nil
+			for k in pairs(walkMemo) do walkMemo[k] = nil end
+		end
+		if not ok then error(err, 0) end
 	end
 	function paintWhenShown(frame, kind)
 		if not frame.IsShown then return paint(frame, kind) end
 		local h = hider(frame)
 		if not h or h == true then return paint(frame, kind) end
-		local set = stale[h]
-		if not set then
-			set = setmetatable({}, weak)
-			stale[h] = set
-			if not hooked[h] then
-				hooked[h] = true
-				h:HookScript("OnShow", showStale)
-			end
-		end
-		set[frame] = true
-		waitOn[frame], waitParent[frame] = h, frame:GetParent()
+		queue(stale, waitOn, waitParent, h, frame)
 	end
-	local function paintSkinned()
+	function bandWhenShown(sky)
+		if not sky.IsShown then return paintBand(sky) end
+		local h = hider(sky)
+		if not h or h == true then return paintBand(sky) end
+		queue(staleBand, waitBand, waitBandParent, h, sky)
+	end
+	function fontWhenShown(fs, role)
+		if not fs.IsShown or (fs.GetObjectType and fs:GetObjectType() == "EditBox") then return paintFont(fs, role) end
+		local h = hider(fs)
+		if not h or h == true then return paintFont(fs, role) end
+		queue(staleFont, waitFont, waitFontParent, h, fs)
+	end
+	local function paintShownAll(fontsMoved)
+		for sky in pairs(bands) do
+			local h = waitBand[sky]
+			if not (h and not h:IsShown() and waitBandParent[sky] == sky:GetParent()) then bandWhenShown(sky) end
+		end
 		for frame, kind in pairs(skinned) do
 			local h = waitOn[frame]
 			if not (h and not h:IsShown() and waitParent[frame] == frame:GetParent()) then paintWhenShown(frame, kind) end
 		end
-	end
-	function repaintAll()
-		switchSkin()
-		for sky in pairs(bands) do paintBand(sky) end
-		walked = {}
-		local ok, err = pcall(paintSkinned)
-		walked = nil
-		if not ok then error(err, 0) end
-		if Fonts.moved() then
+		if fontsMoved then
 			Fonts.pass = false
-			local ok2, err2 = pcall(function() for fs, role in pairs(fonted) do paintFont(fs, role) end end)
+			local ok2, err2 = pcall(function()
+				for fs, role in pairs(fonted) do
+					local h = waitFont[fs]
+					if not (h and not h:IsShown() and waitFontParent[fs] == fs:GetParent()) then fontWhenShown(fs, role) end
+				end
+			end)
 			Fonts.pass = nil
 			if not ok2 then error(err2, 0) end
 		end
+	end
+	function repaintAll()
+		switchSkin()
+		local fontsMoved = Fonts.moved()
+		if ns.ThemeInternal then ns.ThemeInternal.fontsMoved = fontsMoved end
+		walked = walkMemo
+		local ok, err = pcall(paintShownAll, fontsMoved)
+		walked = nil
+		for k in pairs(walkMemo) do walkMemo[k] = nil end
+		if not ok then error(err, 0) end
 	end
 end
 
@@ -3404,12 +3477,14 @@ function Theme.Refresh()
 	refreshing = false
 	if not ok then
 		memo, skinMemo = nil, nil
+		if ns.ThemeInternal then ns.ThemeInternal.skinOnly, ns.ThemeInternal.fontsMoved = false, nil end
 		error(err, 0)
 	end
 	-- A registered skin failed while painting: everything again in the house style.
 	if refreshAgain then
 		refreshAgain = false
 		memo, skinMemo = nil, nil
+		if ns.ThemeInternal then ns.ThemeInternal.skinOnly, ns.ThemeInternal.fontsMoved = false, nil end
 		return Theme.Refresh()
 	end
 	-- EllesmereUI's font is handed over at login, in the frame the window is
@@ -3419,11 +3494,14 @@ function Theme.Refresh()
 		retextQueued = true
 		ns.After(0, function()
 			retextQueued = false
-			for fs in pairs(fonted) do textAgain(fs) end
+			for fs in pairs(fonted) do
+				if not fs.IsVisible or fs:IsVisible() then textAgain(fs) end
+			end
 		end)
 	end
 	tell(false)
 	memo, skinMemo = nil, nil
+	if ns.ThemeInternal then ns.ThemeInternal.skinOnly, ns.ThemeInternal.fontsMoved = false, nil end
 end
 
 -- Whether two palette entries hold the same colour (or value).
@@ -3630,7 +3708,10 @@ local RIVALS = {
 -- the palette is repainted once at its end, not once per setting.
 local Batch = { active = false, refresh = false, ends = {} }
 if ns.On then
-	ns.On("SETTING_CHANGED", function(path, value)
+	ns.On("SETTING_CHANGED", function(path, value, reason)
+		-- Switching Full <-> Lite mode broadcasts SETTING_CHANGED("", nil, "mode")
+		-- so modules re-check LiteMode(); it never changes skin, palette or fonts.
+		if path == "" and reason == "mode" then return end
 		local rivals = RIVALS[path]
 		if rivals and (COLOURS[path] and isColor(value) or not COLOURS[path] and value) then
 			local changed = false
@@ -3653,6 +3734,7 @@ if ns.On then
 					pcall(internal.ensureSaved)
 					Batch.active, Batch.refresh = false, false
 				end
+				if internal then internal.skinOnly = (path == "ui.skin") end
 				Theme.Refresh()
 			end
 		end
