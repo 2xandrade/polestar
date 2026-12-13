@@ -6377,7 +6377,7 @@ function Own.goalDoneLive(s, g, goal)
 				if inStretch then
 					if goalDone(s, j, later) then
 						stretchDone = true
-					elseif not later.optional and not unavailableFor(later) and not Own.goalSkipped(s, j) then
+					elseif not later.optional and not Own.goalSkipped(s, j) then
 						stretchOpen = true
 					end
 				end
@@ -8960,21 +8960,29 @@ function Own.areaLabelNow(goal, s, c, subject)
 	return L["%s in %s"]:format(what, place)
 end
 
-local function samePlaceHeader(gotoGoal, other)
+function Own.samePlaceHeader(gotoGoal, other)
 	if gotoGoal.r and gotoGoal.r >= 50 then return true end
 	local m1, x1, y1, f1 = posOf(gotoGoal)
 	local m2, x2, y2, f2 = posOf(other)
 	if not (m1 and x1 and y1 and m2 and x2 and y2) then return true end
 	local C = Compat()
 	local c1, wx1, wy1 = C.MapToWorld(m1, x1, y1, f1)
-	local c2, wx2, wy2 = C.MapToWorld(m2, x2, y2, f2)
-	if not (c1 and c2) then
-		if m1 ~= m2 then return false end
-		return ((x1 - x2) ^ 2 + (y1 - y2) ^ 2) <= 1.5 ^ 2
-	end
-	if c1 ~= c2 then return false end
 	local limit = math.max(gotoGoal.r or 0, 30)
-	return ((wx1 - wx2) ^ 2 + (wy1 - wy2) ^ 2) <= limit * limit
+	local function within(mx, px, py, fx)
+		local c2, wx2, wy2 = C.MapToWorld(mx, px, py, fx)
+		if not (c1 and c2) then
+			if m1 ~= mx then return false end
+			return ((x1 - px) ^ 2 + (y1 - py) ^ 2) <= 1.5 ^ 2
+		end
+		if c1 ~= c2 then return false end
+		return ((wx1 - wx2) ^ 2 + (wy1 - wy2) ^ 2) <= limit * limit
+	end
+	if m1 == m2 and other.spots then
+		for _, sp in ipairs(other.spots) do
+			if sp.x and sp.y and within(m2, sp.x, sp.y, f2) then return true end
+		end
+	end
+	return within(m2, x2, y2, f2)
 end
 
 -- A "Go to" naming its step (the window's header) in a field group that holds
@@ -8988,7 +8996,7 @@ function Own.isHeader(step, goal, grp)
 		local other = step.goals[j]
 		if other ~= goal and other.t ~= "note" and goalApplies(other) then
 			sawOther = true
-			if other.t ~= "goto" and not samePlaceHeader(goal, other) then return false end
+			if other.t ~= "goto" and not Own.samePlaceHeader(goal, other) then return false end
 		end
 	end
 	return sawOther
