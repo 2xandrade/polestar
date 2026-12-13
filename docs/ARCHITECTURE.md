@@ -2323,8 +2323,15 @@ Polestar.Engine.StepHiddenFor(step, who?) -> bool  -- no step of its own for who
   `ResetProgress` forgets them; a pack update moves them with the steps
   (`Own.remap`). The live state they read already re-evaluates the guide
   (quest log, `BAG_UPDATE_DELAYED`, zone changes, `PLAYER_LEVEL_UP`,
-  `PLAYER_XP_UPDATE`, `HEARTHSTONE_BOUND`, `PLAYER_MONEY`, `GEAR_UPDATED`), and `Engine.ChooseDungeon`
-  asks for an update itself. A bag change re-evaluates only when an item
+  `HEARTHSTONE_BOUND`, `GEAR_UPDATED`), and `Engine.ChooseDungeon`
+  asks for an update itself. Money, reputation, exploration, achievement and
+  XP events (`PLAYER_MONEY`, `UPDATE_FACTION`, `MAP_EXPLORATION_UPDATED`,
+  `CRITERIA_UPDATE`, `PLAYER_XP_UPDATE`, ...) re-evaluate only once something has read
+  that kind of fact (`Compat.reads`, set by `Compat.GetMoney`,
+  `GetFactionStanding`, `IsAreaExploredAt`, `GetAchievement` and the Engine's
+  `Own.readsXP`; `Own.readEvents`). `PLAYER_XP_UPDATE` also re-evaluates when
+  the client's level differs from the last evaluation's, and otherwise keeps
+  that evaluation's XP current in place. A bag change re-evaluates only when an item
   count or worn state Polestar has read (`Compat.GetItemCount`,
   `Compat.IsItemEquipped`) reads differently now (`Compat.ItemsChanged`,
   `Own.bagsChanged`), or once a guide has asked for a `when upgrade` verdict

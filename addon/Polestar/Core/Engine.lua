@@ -1171,12 +1171,20 @@ function Own.samePlace(text, p)
 	return same(text, area) or same(text, p.name)
 end
 
+-- The guide stands on the character's XP (the PLAYER_XP_UPDATE handler near
+-- the end of the file weighs it again from now on).
+function Own.readsXP()
+	local reads = Compat().reads
+	if reads then reads.xp = true end
+end
+
 -- Whether the character has reached `level`, and with `frac` (0-1) that
 -- share of its XP: a `level 12.5` goal is done at level 12 with half the
 -- level's XP, or at any later level.
 function Own.levelReached(level, frac)
 	local lvl = player.level or 1
 	if lvl ~= level or not frac then return lvl >= level end
+	Own.readsXP()
 	local max = player.xpMax or 0
 	return max > 0 and (player.xp or 0) / max >= frac
 end
@@ -1186,6 +1194,7 @@ end
 -- the one the character is at) and its share of that level. nil once it is
 -- reached, or while the client tells no XP.
 function Own.xpLeft(goal)
+	Own.readsXP()
 	local lvl, xp, max = player.level or 1, player.xp or 0, player.xpMax or 0
 	if max <= 0 or Own.levelReached(goal.level, goal.frac) then return nil end
 	-- The share of a level as XP; the epsilon keeps 0.4 x 1400 at 560.
@@ -1549,6 +1558,7 @@ function Own.predicateHolds(p)
 		local level, n, op = player.level or 1, p.n, p.op
 		if p.frac then
 			-- A point inside a level: the level plus the share of it done.
+			Own.readsXP()
 			local max = player.xpMax or 0
 			if max > 0 then level = level + (player.xp or 0) / max end
 			n = n + p.frac
@@ -9802,7 +9812,10 @@ end
 -- objective's, the bags'), for a level goal the XP. A dwell starts again when
 -- it changes (Own.dwelt).
 function Own.workSign(s, g, goal)
-	if goal.t == "level" then return (UnitLevel and UnitLevel("player") or 0) * 1e7 + (UnitXP and UnitXP("player") or 0) end
+	if goal.t == "level" then
+		Own.readsXP()
+		return (UnitLevel and UnitLevel("player") or 0) * 1e7 + (UnitXP and UnitXP("player") or 0)
+	end
 	local done, cur = goalDone(s, g, goal)
 	if done then return -1 end
 	return tonumber(cur) or 0
@@ -13098,6 +13111,7 @@ function Own.waitText(s, a)
 	local lvl = tonumber(a.minLevel) or 0
 	local back = false
 	if not guide.steps[s].feeder then
+		Own.readsXP() -- the run starts from the character's XP
 		local run = ns.Levels and ns.Levels.ForGuide and ns.Levels.ForGuide(guide.id, nil, s + 1)
 		if run and run.to then back = run.to.level >= lvl else back = Own.lastWork(s) ~= nil end
 	end
@@ -14235,6 +14249,7 @@ local function evaluate(now, fromFlush)
 	Own.nonTickDirty, Own.logTicked, Own.xpTicked, Own.bagTicked = false, false, false, false
 	Own.evalMutated = false
 	refreshPlayer()
+	Own.evalLevel = player.level -- what this evaluation saw (the XP events compare the client's level with it)
 	if not Compat().InCombat() then
 		for i = 1, #tabs do
 			local t = tabs[i]
@@ -22953,17 +22968,11 @@ end
 -- skips any a client build does not know.
 for _, event in ipairs({
 	"QUEST_ACCEPTED", "QUEST_REMOVED",
-	"PLAYER_ENTERING_WORLD", "PLAYER_MONEY", -- the bags: Own.bagsChanged
+	"PLAYER_ENTERING_WORLD", -- the bags: Own.bagsChanged
 	-- skill / craft
 	"SKILL_LINES_CHANGED", "CHAT_MSG_SKILL", "TRADE_SKILL_SHOW", "TRADE_SKILL_LIST_UPDATE",
 	-- learn
 	"LEARNED_SPELL_IN_SKILL_LINE", "SPELLS_CHANGED", "NEW_RECIPE_LEARNED",
-	-- rep
-	"UPDATE_FACTION", "CHAT_MSG_COMBAT_FACTION_CHANGE",
-	-- explore
-	"MAP_EXPLORATION_UPDATED",
-	-- achieve (and Legacy Challenges)
-	"ACHIEVEMENT_EARNED", "CRITERIA_UPDATE", "CRITERIA_EARNED",
 }) do
 	ns.RegisterEvent(event, onUpdateEvent)
 end
@@ -22971,10 +22980,49 @@ ns.RegisterEvent("QUEST_WATCH_UPDATE", function()
 	Own.logTicked = true
 	Own.requestTickUpdate()
 end)
--- level (a point inside a level: `level 12.5`)
+-- Events that bring one kind of fact only some steps read: money (a `money`
+-- goal, `when money`), reputation, exploration, achievements (and Legacy
+-- Challenges), and the XP inside a level (`level 12.5`, the XP a level goal
+-- still takes). An update only once something has read a fact of that kind
+-- (Compat.reads): a loot, a kill or a rep tick no step looks at costs no
+-- evaluation. The first read finds the fact as it is, so nothing waits on an
+-- event passed over before it. (Skills and spells stay as they were: the
+-- spellbook and skill ranks are read by the first evaluation of nearly every
+-- guide, and by the other modules too.)
+function Own.readEvents(kinds, ...)
+	local function update()
+		local reads = Compat().reads
+		if reads then
+			for i = 1, #kinds do
+				if reads[kinds[i]] then return requestUpdate() end
+			end
+			return
+		end
+		requestUpdate()
+	end
+	for _, event in ipairs({ ... }) do ns.RegisterEvent(event, update) end
+end
+Own.readEvents({ "money" }, "PLAYER_MONEY")
+Own.readEvents({ "faction" }, "UPDATE_FACTION", "CHAT_MSG_COMBAT_FACTION_CHANGE")
+Own.readEvents({ "explored" }, "MAP_EXPLORATION_UPDATED")
+Own.readEvents({ "achievement" }, "ACHIEVEMENT_EARNED", "CRITERIA_UPDATE", "CRITERIA_EARNED")
+-- Also when the client's level is not the one the last evaluation saw
+-- (PLAYER_LEVEL_UP can come before UnitLevel catches up): the level of the last
+-- evaluation (Own.evalLevel), not `player`'s, which other readers refresh
+-- without evaluating (Engine.SkipWarning). One passed over still keeps the
+-- last evaluation's XP current, as Compat.GetPlayerInfo reads it (none readable
+-- is none), for a first read outside an evaluation (a step view's "XP to
+-- go"). The others are an XP tick
+-- (Own.xpTicked: a level point, `level 12.5`, is what it asks about).
 ns.RegisterEvent("PLAYER_XP_UPDATE", function()
-	Own.xpTicked = true
-	Own.requestTickUpdate()
+	local reads = Compat().reads
+	if not reads or reads.xp or not player or Compat().GetPlayerLevel() ~= Own.evalLevel then
+		Own.xpTicked = true
+		return Own.requestTickUpdate()
+	end
+	local C = Compat()
+	player.xp = C.Readable(UnitXP and UnitXP("player")) or 0
+	player.xpMax = C.Readable(UnitXPMax and UnitXPMax("player")) or 0
 end)
 -- Events only a few guides ask about: an update only while a tab's guide does.
 local function askedUpdate(kind)
