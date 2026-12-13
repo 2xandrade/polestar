@@ -314,9 +314,11 @@ end)
 -- The profession guides' materials and those of the guides in the tabs (their steps are in), worked out again when
 -- either changes.
 local tracked
+local tabSet, tabN, unsettled = {}, -1, false -- the guides open in the tabs when `tracked` was made; a tab's guide had no steps yet
 function Materials.Tracked()
 	if tracked then return tracked end
 	tracked = {}
+	unsettled = false
 	local G, E = ns.Guides, ns.Engine
 	local tabs = E and E.TabIds and E.TabIds() or {}
 	for _, h in ipairs(G and G.List and G.List() or {}) do
@@ -324,12 +326,33 @@ function Materials.Tracked()
 		local steps = def and rawget(def, "steps")
 		if steps then
 			for item in pairs(itemsOf(steps)) do tracked[item] = true end
+		elseif def and tabs[h.id] then
+			unsettled = true
 		end
 	end
 	return tracked
 end
 ns.On("GUIDES_REGISTERED", function() tracked = nil end)
-ns.On("TABS_CHANGED", function() tracked = nil end)
+-- TABS_CHANGED comes after every goal tick too (each kill): only a change in which guides are open (their order
+-- does not matter) changes what is tracked (walking every registered guide for it cost ~12 ms a call). A tab
+-- guide whose steps were not there yet is looked at again at the next one. A guide replaced in place (new steps:
+-- Guides.Replace, GUIDE_REPLACED) is worked out again whether it is open or not.
+ns.On("TABS_CHANGED", function(list)
+	local n = type(list) == "table" and #list or 0
+	local same = not unsettled and n == tabN
+	if same then
+		for i = 1, n do
+			if not tabSet[list[i].guideId] then same = false break end
+		end
+	end
+	if same then return end
+	tracked, tabN = nil, n
+	for id in pairs(tabSet) do tabSet[id] = nil end
+	for i = 1, n do tabSet[list[i].guideId] = true end
+end)
+ns.On("GUIDE_REPLACED", function() tracked = nil end)
+-- An imported guide saved again under its id (Import.Save): new steps, the same tabs.
+ns.On("PACKS_CHANGED", function() tracked = nil end)
 
 local bankOpen = false
 
