@@ -257,15 +257,21 @@ ns.UI.GuideFrame.Part(function(GF)
 	end
 
 	-- No part of a copy takes a click, the wheel or the pointer; its frame keeps
-	-- the hover alone (the window's look under the cursor). After every draw:
-	-- rows, tabs and lines are made as they are first needed.
+	-- the hover alone (the window's look under the cursor), unless GF.noMouse is
+	-- set (a miniature inside a clickable card), in which case F itself stays
+	-- mouse-off too. After every draw: rows, tabs and lines are made as they are
+	-- first needed.
 	function GF.MouseOff()
 		local function off(f)
 			f:EnableMouse(false)
 			f:EnableMouseWheel(false)
 			for _, c in ipairs({ f:GetChildren() }) do off(c) end
 		end
-		for _, c in ipairs({ F:GetChildren() }) do off(c) end
+		if GF.noMouse then
+			off(F)
+		else
+			for _, c in ipairs({ F:GetChildren() }) do off(c) end
+		end
 	end
 
 	---------------------------------------------------------------------------
