@@ -56,17 +56,30 @@ end
 function Render.GetPaths() return paths end
 local function newOwner(frame)
 	frame.stars, frame.halos, frame.used = {}, {}, 0
+	frame.ribbonBed, frame.ribbonFlow, frame.ribbonChev = {}, {}, {}
+	frame.ribbonUsed, frame.chevUsed = 0, 0
 	return frame
+end
+
+local rib = {
+	lx = {}, ly = {}, lz = {},
+	rx = {}, ry = {}, rz = {},
+	a = {}, f = {},
+}
+function rib.unsnap(tex)
+	if tex.SetSnapToPixelGrid then tex:SetSnapToPixelGrid(false) end
+	if tex.SetTexelSnappingBias then tex:SetTexelSnappingBias(0) end
+	return tex
 end
 
 local function sprite(owner, i)
 	local star = owner.stars[i]
 	if not star then
-		local halo = owner:CreateTexture(nil, "ARTWORK")
-		halo:SetTexture(MEDIA .. "glow")
+		local halo = rib.unsnap(owner:CreateTexture(nil, "ARTWORK"))
+		halo:SetTexture(MEDIA .. "glow", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE", "TRILINEAR")
 		halo:SetBlendMode("ADD")
-		star = owner:CreateTexture(nil, "OVERLAY")
-		star:SetTexture(MEDIA .. "sparkle")
+		star = rib.unsnap(owner:CreateTexture(nil, "OVERLAY"))
+		star:SetTexture(MEDIA .. "trail-mote", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE", "TRILINEAR")
 		star:SetBlendMode("ADD")
 		owner.stars[i], owner.halos[i] = star, halo
 	end
@@ -82,17 +95,17 @@ local function place(owner, i, point, x, y, size, alpha, rotation, haloAspect, c
 	local r, g, b = rgb[1], rgb[2], rgb[3]
 	if hueShift and hueShift ~= 0 then
 		-- Subtle warm/cool shimmer across dust particles (e.g. champagne <-> amber gold).
-		r = r + hueShift * 0.06
-		g = g + hueShift * 0.03
-		b = b - hueShift * 0.05
+		r = r + hueShift * 0.05
+		g = g + hueShift * 0.025
+		b = b - hueShift * 0.04
 		if r < 0 then r = 0 elseif r > 1 then r = 1 end
 		if g < 0 then g = 0 elseif g > 1 then g = 1 end
 		if b < 0 then b = 0 elseif b > 1 then b = 1 end
 	end
 	local sr, sg, sb = r, g, b
 	if crest and crest > 0 then
-		-- Bright sparkle crests shift slightly toward white-hot starlight.
-		local c = crest * 0.35
+		-- Bright sparkle crests shift softly toward warm starlight.
+		local c = crest * 0.28
 		sr = r + (1 - r) * c
 		sg = g + (1 - g) * c
 		sb = b + (1 - b) * c
@@ -102,21 +115,22 @@ local function place(owner, i, point, x, y, size, alpha, rotation, haloAspect, c
 	local starSize = mote and (size * 0.78) or size
 	star:SetSize(starSize, starSize)
 	star:SetVertexColor(sr, sg, sb)
-	star:SetAlpha(mote and (alpha * 0.72) or alpha)
+	star:SetAlpha(mote and (alpha * 0.68) or alpha)
 	if rotates and star.SetRotation then
 		if not pcall(star.SetRotation, star, rotation) then rotates = false end
 	end
 	star:Show()
 	local h = style.halo * alpha / (style.alpha > 0 and style.alpha or 1)
-	if mote then h = math.max(h, alpha * (1 - (NS.db and NS.db.subtlety or 0.35)) * 0.65) end
+	if mote then h = math.max(h, alpha * (1 - (NS.db and NS.db.subtlety or 0.35)) * 0.52) end
 	if h > 0.01 then
 		halo:ClearAllPoints()
 		halo:SetPoint("CENTER", owner, point, x, y)
-		local hw = size * (mote and 2.1 or 2.3)
+		local hw = size * (mote and 2.0 or 2.2)
 		local aspect = type(haloAspect) == "number" and haloAspect or (haloAspect and 0.48 or 0.85)
 		local hh = hw * aspect
 		halo:SetSize(hw, hh)
 		halo:SetVertexColor(r, g, b)
+		if NS.db and NS.db.groundWidth > 0.05 then h = h * 0.50 end
 		halo:SetAlpha(h > 1 and 1 or h)
 		halo:Show()
 	else
@@ -124,12 +138,23 @@ local function place(owner, i, point, x, y, size, alpha, rotation, haloAspect, c
 	end
 end
 
-local function finish(owner, used)
+local function finish(owner, used, ribUsed, chevUsed)
 	for i = used + 1, owner.used do
 		owner.stars[i]:Hide()
 		owner.halos[i]:Hide()
 	end
 	owner.used = used
+	ribUsed = ribUsed or 0
+	for i = ribUsed + 1, owner.ribbonUsed or 0 do
+		owner.ribbonBed[i]:Hide()
+		owner.ribbonFlow[i]:Hide()
+	end
+	owner.ribbonUsed = ribUsed
+	chevUsed = chevUsed or 0
+	for i = chevUsed + 1, owner.chevUsed or 0 do
+		owner.ribbonChev[i]:Hide()
+	end
+	owner.chevUsed = chevUsed
 end
 
 local GROUND_START = 2.5 -- yards ahead of the feet the trail begins
@@ -283,7 +308,7 @@ local PIN_AGREE = 0.1   -- of the screen's width that marker may then show from 
 local SETTLING = "the waypoint has just moved and its marker has yet to follow"
 local REVEAL = 0.25     -- seconds the trail fades in over when it can be drawn again
 local LOOK_DOWN = 1.53  -- radians the game lets the view tilt, down and up
-local SEGMENT = 160     -- cursor units of one-way mouse travel a stroke must span to be measured
+local SEGMENT = 56      -- cursor units of one-way mouse travel a stroke must span to be measured
 local JUMP_SPEED = 7.9555 -- yards a second a jump leaves the ground at
 local GRAVITY = 19.2911   -- yards a second it loses each second
 local JUMP_KEY = 0.3    -- seconds before leaving the ground that a jump key still makes it a jump
@@ -396,7 +421,14 @@ local function trackMouse(elapsed)
 	local worldLeft = left and mouse.leftWorld ~= false
 	if looking or worldLeft then
 		mouse.dragged = true
-		if readable and (looking or mouse.leftWorld == true) then mouse.dy = mouse.dy + dy else mouse.blind = true end
+		if readable and (looking or mouse.leftWorld == true) then
+			mouse.dy = mouse.dy + dy
+			if worldLeft and mouse.leftWorld == true then mouse.leftDx = (mouse.leftDx or 0) + dx end
+		else
+			mouse.blind = true
+		end
+	else
+		mouse.leftDx = 0
 	end
 	local facing = looking and readable and ownFacing() or nil
 	if facing and mouse.facing then
@@ -710,8 +742,12 @@ end
 local function cameraMoving(zoom)
 	local moving = dragging()
 	if camState.zoom ~= zoom then
+		local prev = camState.zoom
 		camState.zoom = zoom
-		moving = true
+		local dyn = cvar("test_cameraDynamicPitch")
+		if dyn == "1" or dyn == "2" or dyn == 1 or dyn == 2 or prev == 0 or zoom == 0 then
+			moving = true
+		end
 	end
 	return moving and true or false
 end
@@ -731,10 +767,19 @@ end
 -- the one table `solved` (and solveHeld's `pitchHeld`), filled again each paint:
 -- a solve runs on every paint the marker is in view. `scratch`: a trial camera.
 local solved, pitchHeld, scratch = {}, {}, {}
-local function solveWithHeight(rx, ry, d3, ax, ay, zoom, focal, width, height, yaw0, dz)
+local function solveWithHeight(rx, ry, d3, ax, ay, zoom, focal, width, height, yaw0, dz, hadLock, moving)
 	local d2 = math.sqrt(rx * rx + ry * ry)
 	local found = false
-	local h = d3 and d3 > d2 + 1 and math.sqrt(d3 * d3 - d2 * d2) or 0
+	-- Require d3 to exceed flat distance by at least max(1 yd, 1.2% of d2) so tiny map/client
+	-- rounding noise cannot trigger the sqrt(d3^2 - d2^2) cliff (e.g. jumping 0 -> 18 yd).
+	local minDelta = math.max(1, d2 * 0.012)
+	local h = d3 and d3 > d2 + minDelta and math.sqrt(d3 * d3 - d2 * d2) or 0
+	-- While locked and untouched, if our already-learnt height `dz` agrees with noisy `h`
+	-- within client distance-rounding uncertainty, keep `dz` to avoid walk-to-stand pitch snaps.
+	if h > 0 and hadLock and not moving and dz and math.abs(dz) > 0.5 then
+		local hTol = math.max(2.5, (d3 / math.max(h, 1)) * 0.75)
+		if math.abs(math.abs(dz) - h) <= hTol then h = 0 end
+	end
 	-- Above or below is not chosen afresh where this place has been found to lie on one side (`dz`, the height
 	-- it is expected at): chosen by the steadier tilt each time, a drag that tilts the view by about as much as
 	-- the two readings lie apart would swap the place to the other side and leave the tilt as it was.
@@ -793,9 +838,9 @@ end
 
 -- The ground at the waypoint above the feet, when the baked leg ends there.
 local function pinRise(path, gx, gy, baseZ)
-	if not (baseZ and path.strip and path.coverage >= path.total - 1) then return 0 end
+	if not (baseZ and path and path.strip and path.coverage >= path.total - 1) then return 0 end
 	local ex, ey = path.xs[path.n] - gx, path.ys[path.n] - gy
-	if ex * ex + ey * ey > PIN_AT_END * PIN_AT_END then return 0 end
+	if ex * ex + ey * ey > 100 then return 0 end
 	local z = Trail.BakedHeight(path, path.coverage)
 	return z and z - baseZ or 0
 end
@@ -905,7 +950,8 @@ local function fromMarker(c, px, py, path, ax, ay, d3, zoom, focal, width, heigh
 		-- far), or with one that was only a guess. The walking maps say, where they hold the place: the ground
 		-- there lies near the one height or the other. A guess is held against them twice a second until they do.
 		local adrift = camState.stale
-		if d3 and d3 > d2 + 1 and not air.since
+		local minDelta = math.max(1, d2 * 0.012)
+		if d3 and d3 > d2 + minDelta and not air.since
 			and (math.abs(expect) <= 1 or (camState.guess and clock - (camState.guessAt or -math.huge) >= 0.5)) then
 			camState.guessAt = clock
 			local h = math.sqrt(d3 * d3 - d2 * d2)
@@ -922,7 +968,7 @@ local function fromMarker(c, px, py, path, ax, ay, d3, zoom, focal, width, heigh
 			end
 		end
 		local measured, apart
-		sol, measured, apart = solveWithHeight(rx, ry, d3, ax, ay, zoom, focal, width, height, yaw0, expect)
+		sol, measured, apart = solveWithHeight(rx, ry, d3, ax, ay, zoom, focal, width, height, yaw0, expect, hadLock, moving)
 		if not sol then return nil, "the camera can't be worked out from the marker" end
 		-- A pin whose side is only a guess reads no view flatter than pinned.flat: where the guess is out,
 		-- the marker reads a view turned up at the sky. A pin whose height is known is gone by whatever it
@@ -1089,7 +1135,16 @@ local function trackCamera()
 	elseif leftWorld then
 		leftSince = leftSince or now
 		camState.moving = 0
-		if now - leftSince >= LEFT_HOLD then camState.turned, camState.behind = true, false end
+		local ldx = mouse.leftDx or 0
+		mouse.leftDx = 0
+		if mouse.turn and mouse.leftWorld == true and not mouse.blind then
+			if ldx ~= 0 then
+				camState.offset = ((camState.offset or 0) + ldx * mouse.turn + math.pi) % (2 * math.pi) - math.pi
+				camState.behind = false
+			end
+		elseif now - leftSince >= LEFT_HOLD then
+			camState.turned, camState.behind = true, false
+		end
 	elseif pad.looking or pad.dragged then
 		leftSince = nil
 		camState.moving = 0
@@ -1130,7 +1185,10 @@ local function trackCamera()
 				and (tonumber(cvar("GamePadFaceMovementMaxAngle")) or 0) > 15
 			local padFollow = pad.active and (cvar("GamepadCameraFollowOnStick") == "1" or cvar("GamepadCameraFollowOnStick") == true)
 			if not padStrafe and ((following and (speed > 0 or fnum == 2)) or (padFollow and pad.mlen > 0.1)) and dt > 0 then
-				camState.offset = camState.offset * math.exp(-dt / 0.45)
+				local yawSmooth = tonumber(cvar("cameraYawSmoothSpeed"))
+				local tau = yawSmooth and yawSmooth > 0 and (81 / yawSmooth) or 0.45
+				if tau < 0.22 then tau = 0.22 elseif tau > 0.85 then tau = 0.85 end
+				camState.offset = camState.offset * math.exp(-dt / tau)
 				if math.abs(camState.offset) < 0.01 then camState.offset = 0 end
 			end
 		end
@@ -1143,7 +1201,7 @@ local function pauseCameraTracking()
 	-- A drag that went by unpainted is not reckoned later; what the mouse was
 	-- found to do per unit stays.
 	if mouse.dragged or mouse.pad.dragged then camState.stale, camState.exact, camState.adrift = true, false, true end
-	mouse.dy, mouse.dragged, mouse.blind, mouse.facing, mouse.pitch, mouse.leftWorld = 0, nil, nil, nil, nil, nil
+	mouse.dy, mouse.leftDx, mouse.dragged, mouse.blind, mouse.facing, mouse.pitch, mouse.leftWorld = 0, 0, nil, nil, nil, nil, nil
 	local pad = mouse.pad
 	pad.dx, pad.dy, pad.dragged, pad.stepDx, pad.stepDy, pad.stepDragged, pad.looking, pad.facing = 0, 0, nil, 0, 0, nil, false, nil
 	local s = mouse.turns
@@ -1700,6 +1758,284 @@ local function fading()
 	return #fades > 0 or (shown ~= nil and shown.n > 0 and lastDraw ~= nil and shown.seen == lastDraw)
 end
 
+-- Calm, flicker-free sparkle modulation for the world trail: replaces harsh 1 Hz cubic strobing
+-- with a slow organic breathing glow while honoring any custom Trail.Sparkle override (e.g. tests).
+function rib.sparkle(id, t, st, fade)
+	if Trail.Sparkle ~= ns.RouteSparkle.Twinkle then
+		return Trail.Sparkle(id, t, st, fade)
+	end
+	local h1, h2, h3, h4 = Trail.Hash(id, 1), Trail.Hash(id, 2), Trail.Hash(id, 3), Trail.Hash(id, 4)
+	local rate = (0.45 + 0.35 * h2) * (0.65 + 0.35 * (st.rate or 2))
+	local wave = 0.5 + 0.5 * math.sin(t * rate + h1 * 6.2831853)
+	local depth = (st.twinkle or 0.5) * 0.42
+	local alpha = st.alpha * (1 - depth * (1 - wave)) * (fade or 1)
+	local scale = 0.88 + 0.24 * wave
+	local rotation = h3 * 1.5707963 + t * (st.spin or 0.3) * 0.22 * (h2 < 0.5 and -1 or 1)
+	return alpha, scale, rotation, h4 * 2 - 1
+end
+
+-- Softly dissolves motes near viewport borders and near minimum size so nothing pops in or out.
+function rib.edgeSizeFade(sx, sy, width, height, s)
+	local edge = sx
+	if width - sx < edge then edge = width - sx end
+	if sy < edge then edge = sy end
+	if height - sy < edge then edge = height - sy end
+	local f = edge < 24 and (edge > 0 and edge / 24 or 0) or 1
+	if s < 4.5 then
+		local sf = (s - 2.5) * 0.5
+		if sf < 0 then sf = 0 end
+		f = f * sf
+	end
+	return f
+end
+
+function rib.pair(owner, i)
+	local bed = owner.ribbonBed[i]
+	if not bed then
+		bed = rib.unsnap(owner:CreateTexture(nil, "BACKGROUND", nil, 0))
+		bed:SetTexture(MEDIA .. "trail-ribbon", "CLAMPTOBLACKADDITIVE", "CLAMP", "TRILINEAR")
+		bed:SetBlendMode("ADD")
+		local flow = rib.unsnap(owner:CreateTexture(nil, "BACKGROUND", nil, 1))
+		flow:SetTexture(MEDIA .. "trail-flow", "CLAMPTOBLACKADDITIVE", "REPEAT", "TRILINEAR")
+		flow:SetBlendMode("ADD")
+		owner.ribbonBed[i], owner.ribbonFlow[i] = bed, flow
+	end
+	return bed, owner.ribbonFlow[i]
+end
+
+function rib.chev(owner, i)
+	local c = owner.ribbonChev[i]
+	if not c then
+		c = rib.unsnap(owner:CreateTexture(nil, "BACKGROUND", nil, 1))
+		c:SetTexture(MEDIA .. "trail-chevron", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE", "TRILINEAR")
+		c:SetBlendMode("ADD")
+		owner.ribbonChev[i] = c
+	end
+	return c
+end
+
+function rib.placeQuad(tex, owner, ulx, uly, llx, lly, urx, ury, lrx, lry, r, g, b, alpha, vTop, vBot)
+	if not tex.SetVertexOffset then return false end
+	local minX = ulx
+	if llx < minX then minX = llx end
+	if urx < minX then minX = urx end
+	if lrx < minX then minX = lrx end
+	local maxX = ulx
+	if llx > maxX then maxX = llx end
+	if urx > maxX then maxX = urx end
+	if lrx > maxX then maxX = lrx end
+	local minY = uly
+	if lly < minY then minY = lly end
+	if ury < minY then minY = ury end
+	if lry < minY then minY = lry end
+	local maxY = uly
+	if lly > maxY then maxY = lly end
+	if ury > maxY then maxY = ury end
+	if lry > maxY then maxY = lry end
+	local bw, bh = maxX - minX, maxY - minY
+	if bw < 0.5 or bh < 0.5 then return false end
+	tex:ClearAllPoints()
+	tex:SetPoint("BOTTOMLEFT", owner, "BOTTOMLEFT", minX, minY)
+	tex:SetSize(bw, bh)
+	tex:SetVertexOffset(1, ulx - minX, uly - (minY + bh))
+	tex:SetVertexOffset(2, llx - minX, lly - minY)
+	tex:SetVertexOffset(3, urx - (minX + bw), ury - (minY + bh))
+	tex:SetVertexOffset(4, lrx - (minX + bw), lry - minY)
+	if vTop then tex:SetTexCoord(0, 1, vTop, vBot) end
+	tex:SetVertexColor(r, g, b)
+	tex:SetAlpha(alpha > 1 and 1 or alpha)
+	tex:Show()
+	return true
+end
+
+-- True 3D perspective-projected ground trail: a continuous terrain-hugging ribbon with scrolling
+-- directional light waves for ribbon/dust looks, or perspective-projected ground stepping chevrons
+-- for zero-width Breadcrumbs. Allocates zero tables per paint.
+function rib.draw(owner, cam, path, along, start, stop, length, loose, offX, offY, baseZ, px, py, d2, slope, up, lift, zoom, reveal, db)
+	local baseAlpha = (style and style.alpha or 0) * reveal
+	if baseAlpha <= 0.01 or stop <= start or length <= 0 then return 0, 0 end
+	local r, g, b = rgb[1], rgb[2], rgb[3]
+	local fr, fg, fb = r + (1 - r) * 0.22, g + (1 - g) * 0.22, b + (1 - b) * 0.22
+	local cross = Terrain and Terrain.CrossHeight
+	local span = stop - start
+	local farDissolve = math.max(4, length * 0.22)
+	local subt = db.subtlety or 0.35
+
+	-- Zero-width look (Breadcrumbs): perspective-projected ground chevrons anchored on the road.
+	if db.groundWidth <= 0.05 then
+		local step = math.max(2.2, db.groundGap)
+		local origin = path.origin or 0
+		local worldStart = start + origin
+		local k0 = math.ceil(worldStart / step)
+		local szScale = (db.size or 16) / 16
+		local hl, hw = 0.88 * szScale, 0.72 * szScale
+		local chevUsed = 0
+		for n = 0, 27 do
+			local a = (k0 + n) * step - origin
+			if a > stop then break end
+			local pz = baseZ and profileAt(a)
+			if heights.path and not pz then break end
+			local wx, wy, nx, ny = Trail.SmoothPointAt(path, a, 1.2)
+			local m = 1 - (a - along) / MERGE
+			if m > 0 then
+				m = m * m * (3 - 2 * m)
+				wx, wy = wx + offX * m, wy + offY * m
+			end
+			local fade = 1
+			local head = (a - start) / FADE_IN
+			if head < fade then fade = head end
+			local tail = (stop - a) / farDissolve
+			if tail < fade then fade = tail end
+			fade = fade * Trail.DistanceFade(a - along, length, db.groundFade)
+			if loose > 0.001 then
+				local far = 2 * (stop - a) / length
+				if far < 1 then fade = fade * (1 - loose + loose * (far > 0 and far or 0)) end
+			end
+			if fade > 0.02 then
+				local tx, ty = ny, -nx
+				local bX, bY = wx - tx * hl, wy - ty * hl
+				local fX, fY = wx + tx * hl, wy + ty * hl
+				local nlxW, nlyW = bX + nx * hw, bY + ny * hw
+				local nrxW, nryW = bX - nx * hw, bY - ny * hw
+				local flxW, flyW = fX + nx * hw, fY + ny * hw
+				local frxW, fryW = fX - nx * hw, fY - ny * hw
+				local nlz, nrz, flz, frz
+				if pz then
+					local pzB = profileAt(math.max(0, a - hl)) or pz
+					local pzF = profileAt(math.min(path.coverage or path.total, a + hl)) or pz
+					local maxD = hw * 0.75
+					nlz = (cross and cross(nlxW, nlyW, pzB, maxD) or pzB) - baseZ + lift
+					nrz = (cross and cross(nrxW, nryW, pzB, maxD) or pzB) - baseZ + lift
+					flz = (cross and cross(flxW, flyW, pzF, maxD) or pzF) - baseZ + lift
+					frz = (cross and cross(frxW, fryW, pzF, maxD) or pzF) - baseZ + lift
+				else
+					local ox, oy = wx - px, wy - py
+					local way = math.sqrt(ox * ox + oy * oy) / d2
+					local hz = slope * (way < 1 and way or 1) - up + lift
+					nlz, nrz, flz, frz = hz, hz, hz, hz
+				end
+				local ulx, uly, llx, lly, urx, ury, lrx, lry, midD = Trail.ProjectQuad(
+					cam,
+					nlxW - px, nlyW - py, nlz,
+					nrxW - px, nryW - py, nrz,
+					flxW - px, flyW - py, flz,
+					frxW - px, fryW - py, frz
+				)
+				if ulx then
+					local dim = (NEAR_DEPTH / midD) * (zoom > 2 and zoom + 3 or 5) / NEAR_DEPTH
+					if dim > 1 then dim = 1 end
+					local pulse = camState.animated and (0.82 + 0.18 * math.sin((a + origin) * 0.35 - groundPhase * 2.2)) or 1
+					local alpha = baseAlpha * 0.92 * fade * pulse * (0.55 + 0.45 * dim)
+					if alpha > 0.01 then
+						local tex = rib.chev(owner, chevUsed + 1)
+						if rib.placeQuad(tex, owner, ulx, uly, llx, lly, urx, ury, lrx, lry, fr, fg, fb, alpha) then
+							chevUsed = chevUsed + 1
+						end
+					end
+				end
+			end
+		end
+		return 0, chevUsed
+	end
+
+	-- Continuous 3D ground ribbon: non-uniform stations (denser near feet for silky curves)
+	-- up to 36 segments, with cross-slope banking and world-locked UV flow scrolling.
+	local segs = math.floor(span / 1.15 + 0.5)
+	if segs < 8 then segs = 8 elseif segs > 36 then segs = 36 end
+	local widthBase = 0.36 + 0.28 * math.min(3, db.groundWidth)
+	local lx, ly, lz, rx, ry, rz, aa, ff = rib.lx, rib.ly, rib.lz, rib.rx, rib.ry, rib.rz, rib.a, rib.f
+	local count = 0
+	for i = 0, segs do
+		local frac = i / segs
+		local a = start + span * (frac ^ 1.35)
+		local pz = baseZ and profileAt(a)
+		if heights.path and not pz then break end
+		local wx, wy, nx, ny = Trail.SmoothPointAt(path, a, 1.5)
+		local m = 1 - (a - along) / MERGE
+		if m > 0 then
+			m = m * m * (3 - 2 * m)
+			wx, wy = wx + offX * m, wy + offY * m
+		end
+		local u = (a - along) / length
+		if u < 0 then u = 0 elseif u > 1 then u = 1 end
+		local hw = widthBase * (0.46 + 0.54 * ((1 - u) ^ 1.25))
+		local fade = 1
+		local head = (a - start) / FADE_IN
+		if head < fade then fade = head end
+		local tail = (stop - a) / farDissolve
+		if tail < fade then fade = tail end
+		fade = fade * Trail.DistanceFade(a - along, length, db.groundFade)
+		if loose > 0.001 then
+			local far = 2 * (stop - a) / length
+			if far < 1 then fade = fade * (1 - loose + loose * (far > 0 and far or 0)) end
+		end
+		local lxW, lyW = wx + nx * hw, wy + ny * hw
+		local rxW, ryW = wx - nx * hw, wy - ny * hw
+		local zL, zR
+		if pz then
+			local maxD = hw * 0.75
+			zL = (cross and cross(lxW, lyW, pz, maxD) or pz) - baseZ + lift
+			zR = (cross and cross(rxW, ryW, pz, maxD) or pz) - baseZ + lift
+		else
+			local ox, oy = wx - px, wy - py
+			local way = math.sqrt(ox * ox + oy * oy) / d2
+			local hz = slope * (way < 1 and way or 1) - up + lift
+			zL, zR = hz, hz
+		end
+		count = count + 1
+		lx[count], ly[count], lz[count] = lxW - px, lyW - py, zL
+		rx[count], ry[count], rz[count] = rxW - px, ryW - py, zR
+		aa[count], ff[count] = a, fade
+	end
+	if count < 2 then return 0, 0 end
+
+	local origin = path.origin or 0
+	local tileYd = 5.5
+	local flowScroll = camState.animated and ((groundPhase * 0.50) % 1) or 0
+	local bedScale = baseAlpha * 0.64
+	local flowScale = baseAlpha * (0.58 + 0.24 * (1 - subt))
+	local fr2, fg2, fb2 = r + (1 - r) * 0.30, g + (1 - g) * 0.30, b + (1 - b) * 0.30
+	local ribUsed = 0
+	for i = 1, count - 1 do
+		local segFade = (ff[i] + ff[i + 1]) * 0.5
+		if segFade > 0.015 then
+			local ulx, uly, llx, lly, urx, ury, lrx, lry, midD, vNear = Trail.ProjectQuad(
+				cam,
+				lx[i], ly[i], lz[i],
+				rx[i], ry[i], rz[i],
+				lx[i + 1], ly[i + 1], lz[i + 1],
+				rx[i + 1], ry[i + 1], rz[i + 1]
+			)
+			if ulx then
+				-- Horizon grazing attenuation: preserves full richness at normal camera pitches while
+				-- preventing additive blowout where flat crests stack nearly edge-on.
+				local segPx = math.sqrt(((ulx + urx - llx - lrx) * 0.5) ^ 2 + ((uly + ury - lly - lry) * 0.5) ^ 2)
+				local wPx = math.sqrt(((urx - ulx + lrx - llx) * 0.5) ^ 2 + ((ury - uly + lry - lly) * 0.5) ^ 2)
+				local grazing = segPx / math.max(wPx * 0.16, 1)
+				if grazing > 1 then grazing = 1 elseif grazing < 0.45 then grazing = 0.45 end
+				local dim = (NEAR_DEPTH / midD) * (zoom > 2 and zoom + 3 or 5) / NEAR_DEPTH
+				if dim > 1 then dim = 1 end
+				local atten = segFade * grazing * (0.55 + 0.45 * dim)
+				local bedA, flowA = bedScale * atten, flowScale * atten
+				if bedA > 0.008 or flowA > 0.008 then
+					local bed, flow = rib.pair(owner, ribUsed + 1)
+					local a0 = aa[i] + (aa[i + 1] - aa[i]) * vNear + origin
+					local a1 = aa[i + 1] + origin
+					local rawTop = -(a1 / tileYd) + flowScroll
+					local vTop = rawTop - math.floor(rawTop)
+					local vBot = vTop + (a1 - a0) / tileYd
+					local placed = rib.placeQuad(bed, owner, ulx, uly, llx, lly, urx, ury, lrx, lry, r, g, b, bedA)
+					if placed then
+						rib.placeQuad(flow, owner, ulx, uly, llx, lly, urx, ury, lrx, lry, fr2, fg2, fb2, flowA, vTop, vBot)
+						ribUsed = ribUsed + 1
+					end
+				end
+			end
+		end
+	end
+	return ribUsed, 0
+end
+
 -- The trails on their way out, after the one now drawn: each sparkle where it
 -- lay and at the height it had (a known height against the feet now, or
 -- against the ground they last stood on; a reckoned one as it was reckoned).
@@ -1718,7 +2054,7 @@ local function drawFades(cam, px, py, feet, up, lift, width, height, zoom, used)
 			local hz
 			if q.z then hz = base and q.z - base else hz = q.rel - up end
 			if hz then
-				local alpha, scale, rotation = Trail.Sparkle(q.id, clock, style, q.fade * out)
+				local alpha, scale, rotation = rib.sparkle(q.id, clock, style, q.fade * out)
 				if alpha > 0.01 then
 					local sx, sy, depth = Trail.Project(cam, q.x - px, q.y - py, hz + lift + (q.floatZ or 0))
 					if sx and sx >= 0 and sy >= 0 and sx <= width and sy <= height then
@@ -1728,7 +2064,8 @@ local function drawFades(cam, px, py, feet, up, lift, width, height, zoom, used)
 						if s >= 2.5 then
 							used, budget = used + 1, budget - 1
 							local dim = ds * (zoom > 2 and zoom + 3 or 5) / near
-							place(gr, used, "BOTTOMLEFT", sx, sy, s, alpha * (0.45 + 0.55 * (dim < 1 and dim or 1)), rotation, q.aspect or fadeAspect, q.crest, q.hue, q.mote)
+							local esf = rib.edgeSizeFade(sx, sy, width, height, s)
+							place(gr, used, "BOTTOMLEFT", sx, sy, s, alpha * (0.45 + 0.55 * (dim < 1 and dim or 1)) * esf, rotation, q.aspect or fadeAspect, q.crest, q.hue, q.mote)
 						end
 					end
 				end
@@ -1761,6 +2098,7 @@ local function emitOne(wx, wy, k, nx, ny, fade)
 	local cam, lift, width, height, near, size, limit = e.cam, e.lift, e.width, e.height, e.near, e.size, e.limit
 	local rec, reveal, zoom, db, used, kept = e.rec, e.reveal, e.zoom, e.db, e.used, e.kept
 	local a = (k + phase) * spacing
+	if e.stride > 1 and (k % e.stride) ~= 0 then return end
 	local head = (a - start) / FADE_IN
 	if head < fade then fade = head end
 	local m = 1 - (a - along) / MERGE
@@ -1787,16 +2125,19 @@ local function emitOne(wx, wy, k, nx, ny, fade)
 	if u < 0 then u = 0 elseif u > 1 then u = 1 end
 	local taper = 1 - u
 	local width2 = db.groundWidth * (0.18 + 0.82 * taper * taper)
-	-- Fractional slot count so outermost motes dissolve smoothly instead of popping out.
-	local extraFloat = db.groundWidth * 2.8 * (1 - u * 0.85)
-	local extra = math.ceil(extraFloat)
+	-- Fractional slot count budgeted to e.extraCap / e.extraSpan so widening Width never starves Length (#5820).
+	local extraFloat = 0
+	if e.extraCap > 0 and e.extraSpan > 0 and u < e.extraSpan then
+		extraFloat = math.min(db.groundWidth * 2.4, e.extraCap) * (1 - u / e.extraSpan)
+	end
+	local extra = extraFloat > 0.04 and math.ceil(extraFloat) or 0
 	local tx, ty = ny, -nx
 	local buoyancy, maxFloat, animated, playful, haloAspect = camState.buoyancy, camState.maxFloat, camState.animated, camState.playful or 0, camState.haloAspect or 0.48
 	for j = 0, extra do
 		local slotFade = j == 0 and 1 or math.min(1, extraFloat - (j - 1))
 		if slotFade > 0.02 then
 			local id = j == 0 and k or k * 16 + j + 100000
-			local alpha, scale, rotation, side = Trail.Sparkle(id, clock, style, fade * slotFade)
+			local alpha, scale, rotation, side = rib.sparkle(id, clock, style, fade * slotFade)
 			if alpha > 0.01 then
 				local h5 = Trail.Hash(id, 5)
 				local h6 = Trail.Hash(id, 6)
@@ -1808,9 +2149,15 @@ local function emitOne(wx, wy, k, nx, ny, fade)
 				if j == 0 then
 					-- Ground-anchored core starlight glint: keeps the chosen look's exact tint
 					-- and locks 3D depth to the path while gentle wave sway breathes life into
-					-- the ribbon; Height offset raises both core and floating dust together.
+					-- the ribbon; when the continuous 3D ground ribbon or ground chevrons carry
+					-- the main path, soften core dots so the ribbon/chevrons stay sleek and clean.
+					if Trail.Sparkle == ns.RouteSparkle.Twinkle then
+						alpha = alpha * (db.groundWidth > 0.05 and 0.56 or 0.42)
+						mul = db.groundWidth > 0.05 and 0.78 or 0.70
+						scale = scale * mul
+					end
 					if buoyancy > 0.01 and animated then
-						local sway = math.sin(clock * 1.1 + k * 0.65) * 0.14 * taper
+						local sway = math.sin(clock * 0.85 + k * 0.65) * 0.12 * taper
 						lat = lat + sway * buoyancy
 					end
 				else
@@ -1820,15 +2167,15 @@ local function emitOne(wx, wy, k, nx, ny, fade)
 					hue = h8 * 2 - 1
 					crest = scale > 0.95 and (scale - 0.95) / 0.25 or 0
 					if crest > 1 then crest = 1 end
-					mote = h9 < 0.55
-					local life = animated and ((clock * (0.32 + 0.38 * h7) + h5) % 1) or h5
-					local lifeFade = animated and (0.28 + 0.72 * math.sin(life * math.pi)) or 1
+					mote = h9 < 0.62
+					local life = animated and ((clock * (0.18 + 0.22 * h7) + h5) % 1) or h5
+					local lifeFade = animated and (0.62 + 0.38 * math.sin(life * math.pi)) or 1
 					alpha = alpha * lifeFade
-					local swirl = animated and math.sin(clock * (0.85 + 0.6 * h8) + h6 * 6.2832) * 0.22 or 0
+					local swirl = animated and math.sin(clock * (0.65 + 0.45 * h8) + h6 * 6.2832) * 0.20 or 0
 					local spread = (h5 * 2 - 1) * width2 + swirl * buoyancy
-					lat = spread * (1 + 0.15 * life * buoyancy)
-					fwd = (h6 - 0.5) * spacing + (animated and (life - 0.5) * 0.25 * buoyancy or 0)
-					mul = mote and (0.38 + 0.30 * h7) or (0.52 + 0.34 * h7)
+					lat = spread * (1 + 0.12 * life * buoyancy)
+					fwd = (h6 - 0.5) * spacing + (animated and (life - 0.5) * 0.20 * buoyancy or 0)
+					mul = mote and (0.38 + 0.28 * h7) or (0.50 + 0.32 * h7)
 					scale = scale * mul
 					if buoyancy > 0.01 then
 						local arc = animated and math.sin(life * math.pi) or (0.35 + 0.65 * h5)
@@ -1856,7 +2203,8 @@ local function emitOne(wx, wy, k, nx, ny, fade)
 							local dim = ds * (zoom > 2 and zoom + 3 or 5) / near -- the far end dims, whatever the zoom
 							-- Soft dissolve near the sprite ceiling instead of hard mid-air clipping.
 							local capFade = (limit > 16 and used > limit - 12) and ((limit - used + 1) / 12) or 1
-							local finalAlpha = alpha * (0.45 + 0.55 * (dim < 1 and dim or 1)) * reveal * capFade
+							local esf = rib.edgeSizeFade(sx, sy, width, height, s)
+							local finalAlpha = alpha * (0.45 + 0.55 * (dim < 1 and dim or 1)) * reveal * capFade * esf
 							-- Pitch-foreshortened ground oval; gently rounder only for taller playful crests.
 							local aspect = haloAspect
 							if floatZ > 0.24 then
@@ -1974,16 +2322,35 @@ local function drawCamera(width, height, ax, ay, d3, used, markerWhy)
 	elseif heights.path then
 		local rawFloor = call(walk and walk.Floor, c, px, py)
 		if type(rawFloor) ~= "number" or rawFloor ~= rawFloor or math.abs(rawFloor) == math.huge then rawFloor = nil end
+		local stripZ = profileAt(along)
 		heights.floorSource = rawFloor and "observed-walk-floor" or "baked-strip estimate"
-		baseZ = rawFloor or profileAt(along)
-		heights.floor = baseZ -- observation/estimate retained for LOS and diagnostics
-		if rawFloor and Terrain and Terrain.HeightBilinear then
-			local bz, cz = Terrain.HeightBilinear(px, py, rawFloor, nil, true)
-			if bz and cz and math.abs(rawFloor - cz) <= 4.05 then baseZ = rawFloor + (bz - cz) end
+		heights.floor = rawFloor or stripZ -- observation/estimate retained for LOS and diagnostics
+		if stripZ then
+			local targetOff = 0
+			if rawFloor then
+				local bilZ = rawFloor
+				if Terrain and Terrain.HeightBilinear then
+					local bz, cz = Terrain.HeightBilinear(px, py, rawFloor, nil, true)
+					if bz and cz and math.abs(rawFloor - cz) <= 4.05 then bilZ = rawFloor + (bz - cz) end
+				end
+				local diff = bilZ - stripZ
+				local ad = math.abs(diff)
+				-- walk.Floor is 2 yd quantized (up to +-1.35 yd error on slopes): on-corridor, trust
+				-- the 0.25 yd baked strip with zero slope lag; only blend in genuine multi-surface
+				-- offsets (bridges, upper floors) or off-route terrain height.
+				local w = ad > 1.35 and math.min(1, (ad - 1.35) / 1.15) or 0
+				if dist and dist > 4 then
+					local ow = math.min(1, (dist - 4) / 6)
+					if ow > w then w = ow end
+				end
+				targetOff = diff * w
+			end
+			shownFloor = shownOf == path and shownFloor
+				and shownFloor + (targetOff - shownFloor) * (1 - math.exp(-dt / HEIGHT_EASE)) or targetOff
+			shownOf, baseZ = path, stripZ + shownFloor
+		else
+			shownOf, shownFloor, baseZ = nil, nil, rawFloor
 		end
-		shownFloor = shownOf == path and shownFloor
-			and shownFloor + (baseZ - shownFloor) * (1 - math.exp(-dt / HEIGHT_EASE)) or baseZ
-		shownOf, baseZ = path, shownFloor
 	else
 		shownOf, shownFloor = nil, nil
 	end
@@ -1993,11 +2360,12 @@ local function drawCamera(width, height, ax, ay, d3, used, markerWhy)
 	-- it is not, only a jump's rise over level ground is reckoned.
 	local up = 0
 	local rise = flight()
+	local groundFloor = baseZ or heights.floor
 	if rise and baseZ then
 		air.from = air.from or air.ground or baseZ
 		local feet = air.from + rise
-		if feet <= heights.floor then
-			feet = heights.floor
+		if feet <= groundFloor then
+			feet = groundFloor
 			touchDown(feet, true)
 		end
 		up, air.feet = feet - baseZ, feet
@@ -2007,13 +2375,26 @@ local function drawCamera(width, height, ax, ay, d3, used, markerWhy)
 		touchDown(nil, false)
 	elseif baseZ then
 		-- Down: the feet are on the ground under them, whatever the drawn floor had eased to.
-		if air.feet then shownFloor, baseZ, air.feet = heights.floor, heights.floor, nil end
+		if air.feet then
+			if heights.source == "baked-strip" and heights.floor and profileAt(along) then
+				local sZ = profileAt(along)
+				local diff = heights.floor - sZ
+				local w = math.abs(diff) > 1.35 and math.min(1, (math.abs(diff) - 1.35) / 1.15) or 0
+				shownFloor, baseZ = diff * w, sZ + diff * w
+			else
+				shownFloor, baseZ = heights.floor, heights.floor
+			end
+			air.feet = nil
+		end
 		air.ground = baseZ
 	else
 		air.ground, air.feet = nil, nil
 	end
 	local smartPivot = cvar("cameraPivot")
 	Trail.pivotInPlace = smartPivot == "1" or smartPivot == 1 or smartPivot == true
+	local shoulder = tonumber(cvar("test_cameraOverShoulder"))
+	Trail.shoulderOffset = (shoulder and shoulder == shoulder and math.abs(shoulder) <= 10) and shoulder or 0
+	Trail.boomFloor = nil
 	-- Whether the walking maps may be read this paint (the sight test's gate, and the one a marker's place is looked up by).
 	camState.reads = Terrain and heights.path and baseZ and readsAllowed(path, dist, along) or false
 	local yaw, pitch, dz, d2, miss = fromMarker(c, px, py, path, ax, ay, d3, zoom, focal, width, height, baseZ, up, dt)
@@ -2078,6 +2459,14 @@ local function drawCamera(width, height, ax, ay, d3, used, markerWhy)
 	camState.loose = loose
 	-- (The tilt goes flat as the trail shortens, and is the one read again the moment something reads it.)
 	if camState.adrift and pitch > camState.flatView then pitch = pitch + (camState.flatView - pitch) * loose end
+	-- Check cached ground height behind the character so the virtual camera boom lifts over slopes behind us.
+	if pitch < 0.08 and zoom > 1 and baseZ and Terrain and Terrain.CrossHeight then
+		local back = zoom * math.cos(pitch)
+		local bz = Terrain.CrossHeight(px - back * math.cos(yaw), py - back * math.sin(yaw), baseZ - up, 3.0)
+		Trail.boomFloor = (bz and bz > baseZ - up) and (bz - (baseZ - up)) or nil
+	else
+		Trail.boomFloor = nil
+	end
 	-- One camera table, filled again each paint (until then it is the last paint's: fromMarker reads it).
 	local cam = Trail.Camera(yaw, pitch, zoom, focal, width, height, Trail.PivotHeight(), camState.cam)
 	camState.cam = cam
@@ -2158,19 +2547,34 @@ local function drawCamera(width, height, ax, ay, d3, used, markerWhy)
 		camState.animated = (style.flow or 0) > 0 and not (P and P.Get and call(P.Get, "ui.reduceMotion") == true)
 		camState.playful = math.max(0, (0.35 - (db.subtlety or 0.35)) / 0.35)
 	end
+	-- Paint the continuous 3D ground-hugging ribbon (or perspective ground chevrons for Breadcrumbs)
+	-- beneath the floating atmospheric wisp motes.
+	local ribUsed, chevUsed = rib.draw(gr, cam, path, along, start, stop, length, loose, offX, offY, baseZ, px, py, d2, slope, up, lift, zoom, reveal, db)
 	-- A sparkle is numbered by its yards along the route. A sampled strip begins part-way along it (its
 	-- origin) and begins somewhere else each time it is sampled again: counted from there, every sparkle
 	-- would take another number and another place, and the whole trail would be laid afresh.
 	local phase = groundPhase - (path.origin or 0) / spacing
+	local span = stop - start
+	local rows = span > 0 and math.max(1, math.ceil(span / spacing)) or 1
+	local stride = (rows > limit * 1.5 and limit >= 30) and math.floor(rows / limit) or 1
+	local effRows = rows / stride
+	local spare = limit / effRows - 1
+	local extraCap, extraSpan = 0, 0
+	if spare >= 0.85 then
+		extraCap, extraSpan = (spare - 0.35) * 1.8, 0.90
+	elseif spare > 0.05 then
+		extraCap, extraSpan = 1, spare * 0.88
+	end
 	local e = emitting
 	e.phase, e.spacing, e.start, e.along, e.stop, e.length, e.loose = phase, spacing, start, along, stop, length, loose
 	e.offX, e.offY, e.baseZ, e.px, e.py, e.d2, e.slope, e.up = offX, offY, baseZ, px, py, d2, slope, up
 	e.cam, e.lift, e.width, e.height, e.near, e.size, e.limit = cam, lift, width, height, near, size, limit
 	e.rec, e.reveal, e.zoom, e.db, e.used, e.kept = rec, reveal, zoom, db, used, kept
+	e.extraCap, e.extraSpan, e.stride = extraCap, extraSpan, stride
 	Trail.Emit(path, start, spacing, phase, SCAN_LIMIT, emitOne)
 	used, kept = e.used, e.kept
 	rec.n, rec.seen, rec.level, rec.ground = kept, clock, reveal, baseZ and baseZ - up or nil
-	return drawFades(cam, px, py, baseZ, up, lift, width, height, zoom, used)
+	return drawFades(cam, px, py, baseZ, up, lift, width, height, zoom, used), ribUsed, chevUsed
 end
 
 function Render.GroundFrame() return gr end
@@ -2432,16 +2836,16 @@ drawGround = function()
 	why=nil
 	if onTaxi then why="on a flight" elseif width>0 and height>0 then ax,ay,d=marker(width,height) end
 	if not db.groundIndoors and IsIndoors and IsIndoors() then why="indoors"; pauseCameraTracking(); dropFades(); finish(gr,0); return end
-	local used=0
+	local used, ribUsed, chevUsed = 0, 0, 0
 	if not onTaxi and width>0 and height>0 then
 		local markerWhy=why; why=nil
-		used=drawCamera(width,height,ax,ay,d,0,markerWhy)
+		used, ribUsed, chevUsed = drawCamera(width,height,ax,ay,d,0,markerWhy)
 	else
 		pauseCameraTracking()
 		dropFades()
 	end
-	if used==0 and not why then why="nothing of the route in view" end
-	finish(gr,used)
+	if used==0 and (ribUsed or 0)==0 and (chevUsed or 0)==0 and not why then why="nothing of the route in view" end
+	finish(gr, used, ribUsed, chevUsed)
 	-- The route went and its trail has faded out: nothing is left to paint.
 	if #paths==0 and not fading() then Render.Show() end
 end
@@ -2465,7 +2869,10 @@ local function tick(_, elapsed)
 	drawElapsed = drawElapsed + elapsed
 	local zoom = GetCameraZoom and GetCameraZoom()
 	local zoomMoved = zoom ~= nil and camState.zoom ~= nil and zoom ~= camState.zoom
-	local activeMotion = dragging() or travelling() or zoomMoved or #fades > 0 or inAt ~= nil or (mouse.pad.mlen or 0) > 0.05
+	local facing = ownFacing()
+	local facingMoved = facing ~= nil and camState.tickFacing ~= nil and math.abs(facing - camState.tickFacing) > 1e-4
+	camState.tickFacing = facing
+	local activeMotion = dragging() or travelling() or zoomMoved or facingMoved or #fades > 0 or inAt ~= nil or (mouse.pad.mlen or 0) > 0.05
 	if not activeMotion and drawElapsed < FRAME_INTERVAL then return end
 	drawElapsed = activeMotion and 0 or (drawElapsed % FRAME_INTERVAL)
 	drawGround()
