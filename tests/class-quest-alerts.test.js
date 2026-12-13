@@ -45,7 +45,7 @@ const PINNED = {
 	},
 	ROGUE: {
 		prompted: ['poisons-alliance', 'poisons-horde', 'ravenholdt'],
-		optional: ['blade-of-cunning-alliance', 'blade-of-cunning-horde', 'certificate-of-thievery', 'dungeon-set-2', 'plundering-the-plunderers', 'the-azure-key', 'the-eye-of-bhossca', 'the-horn-of-xelthos'],
+		optional: ['blade-of-cunning-alliance', 'blade-of-cunning-horde', 'certificate-of-thievery', 'dungeon-set-2', 'plundering-the-plunderers', 'the-azure-key', 'the-eye-of-bhossca', 'the-horn-of-xelthos', 'the-talisman-of-kazdor'],
 	},
 	SHAMAN: {
 		prompted: ['call-of-air-alliance', 'call-of-air-horde', 'call-of-earth-alliance', 'call-of-earth-horde', 'call-of-fire-alliance', 'call-of-fire-horde', 'call-of-water-alliance', 'call-of-water-horde'],
