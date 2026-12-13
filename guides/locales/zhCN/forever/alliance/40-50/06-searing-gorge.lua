@@ -109,7 +109,7 @@ return {
 	-- plural, as words: Searing Lava Spiders = {npc:5858} Searing Lava Spider
 	["Searing Lava Spiders"] = "巨型熔岩蜘蛛",
 	-- plural, as words: Searing Lava Spiders = {npc:5858} Searing Lava Spider
-	["Ride south-west onto the lava plateaus for the Searing Lava Spiders (47-49). Pull them one at a time, staying along this western stretch away from the Anvilrage elites to the east and Smoldar (rare, 50) to the north-east."] = "向西南前往熔岩高地，击杀灼热熔岩蜘蛛（47-49级）。只在西边这一带打，一次引一只，避开东边的铁怒精英怪和东北边的斯莫达尔（50级稀有）。",
+	["Ride south-west onto the lava plateaus for the Searing Lava Spiders (47-49). Pull them one at a time, staying along this western stretch away from the Anvilrage elites to the east and Smoldar (rare, 50) to the north-east."] = "向西南前往熔岩高地，击杀灼热熔岩蜘蛛（47-49级，指南中也称巨型熔岩蜘蛛）。只在西边这一带打，一次引一只，避开东边的铁怒精英怪和东北边的斯莫达尔（50级稀有）。",
 
 	-- Step 27: Weathered Etching
 	-- {object:441061} Weathered Etching (no name in this language: may be words) · {npc:7506} Bloodmage Lynnore · {area:1438} Nethergarde Keep · {npc:8282} Highlord Mastrogonde · {area:1442} Firewatch Ridge

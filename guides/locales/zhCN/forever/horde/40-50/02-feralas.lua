@@ -119,18 +119,18 @@ return {
 
 	-- Step 25: Caravaneer Ruzzgot
 	-- {npc:3945} Caravaneer Ruzzgot · {quest:95295} I Know a Guy · {zone:2548} Riverglades
-	["{npc:3945}: {quest:95295}, from Friz in {zone:2548}"] = "",
+	["{npc:3945}: {quest:95295}, from Friz in {zone:2548}"] = "将你在{zone:2548}从弗里兹那里接到的“{quest:95295}”交给{npc:3945}",
 
 	-- Step 26: Caravaneer Ruzzgot: Get the Goods
 	-- {quest:95322} Get the Goods · {area:35} Booty Bay
-	["{quest:95322}: Bloodsail Trunk just outside {area:35}"] = "",
+	["{quest:95322}: Bloodsail Trunk just outside {area:35}"] = "{quest:95322}：血帆提箱就在{area:35}外",
 
 	-- Step 27: Drizzlik
 	-- {npc:2495} Drizzlik · {item:4105} Elder Crocolisk Skin
 	["{npc:2495}, inside: {item:4105}"] = "",
 
 	-- Step 30: Bloodsail Trunk
-	["Bloodsail Trunk"] = "",
+	["Bloodsail Trunk"] = "血帆提箱",
 	-- {area:35} Booty Bay · {npc:3945} Caravaneer Ruzzgot
 	["Just outside {area:35}'s tunnel along the cliff path, check the Bloodsail Trunk and return to {npc:3945}."] = "",
 
@@ -490,7 +490,7 @@ return {
 
 	-- Step 108: Steamwheedle Port: Tazzik's Dues
 	-- {npc:260857} Tazzik · {zone:2548} Riverglades
-	["{npc:260857}'s follow-up goes back to the {zone:2548}: skip it."] = "",
+	["{npc:260857}'s follow-up goes back to the {zone:2548}: skip it."] = "{npc:260857}的后续任务要回{zone:2548}，跳过。",
 
 	-- Step 109: Fly to Freewind Post
 	-- {area:976} Gadgetzan
