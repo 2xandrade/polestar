@@ -201,13 +201,13 @@ return {
 	-- Step 39: Image of Archmage Modera
 	-- {area:16544} City of Dalaran · {npc:269127} Image of Archmage Modera · {quest:92458} Heart of Disruption · {item:277507} Dalaran Sewer Key
 	-- was: ["For your City of Dalaran run, next: the {npc:269127} wants the arcane remnants in the city thinned out and a mote from the heart of the disruption. {quest:92458} brings the {item:277507}, which opens the grate."] = "为接下来的达拉然城之行做准备：{npc:269127}要你削减城中的奥术残余，并从扰动核心取得一颗微粒。{quest:92458}会给你{item:277507}，用来打开栅栏。"
-	["For your {area:16544} run, next: the {npc:269127} wants the arcane remnants in the city thinned out and a mote from the heart of the disruption. {quest:92458} brings the {item:277507}, which opens the grate."] = "",
+	["For your {area:16544} run, next: the {npc:269127} wants the arcane remnants in the city thinned out and a mote from the heart of the disruption. {quest:92458} brings the {item:277507}, which opens the grate."] = "下一站是{area:16544}。{npc:269127}要你消灭一部分城里的奥术残渣，并从引发动乱的源头取回一颗微粒。接取“{quest:92458}”可获得{item:277507}，用它就能打开下水道格栅。",
 
 	-- Step 40: City of Dalaran
 	-- {area:16544} City of Dalaran · {quest:92457} Starving Arcane · {item:251961} Arcane Mote · {quest:92458} Heart of Disruption
 	-- plural, as words: Seeking Remnants = {npc:247003} Seeking Remnant · Saturated Remnants = {npc:247001} Saturated Remnant
 	-- was: ["The City of Dalaran is a dungeon for a group of five at about level 28 to 33: at your level it goes quickly. Its way in is the sewer grate in the city's western wall, by the lake, 30 yards from Modera's camp.\nInside: the Seeking Remnants, Saturated Remnants and Mana Echoes are Modera's {quest:92457}; the {item:251961} for {quest:92458} drops inside too."] = "达拉然城是适合28-33级左右五人小队的地下城：以你的等级会打得很快。入口是城市西墙的下水道栅栏，在湖边，离茉德拉的营地30码。\n副本内：搜寻残余、饱和残余和法力回响是茉德拉的{quest:92457}的目标；{quest:92458}要的{item:251961}也在副本内掉落。"
-	["The {area:16544} is a dungeon for a group of five at about level 28 to 33: at your level it goes quickly. Its way in is the sewer grate in the city's western wall, by the lake, 30 yards from Modera's camp.\nInside: the Seeking Remnants, Saturated Remnants and Mana Echoes are Modera's {quest:92457}; the {item:251961} for {quest:92458} drops inside too."] = "",
+	["The {area:16544} is a dungeon for a group of five at about level 28 to 33: at your level it goes quickly. Its way in is the sewer grate in the city's western wall, by the lake, 30 yards from Modera's camp.\nInside: the Seeking Remnants, Saturated Remnants and Mana Echoes are Modera's {quest:92457}; the {item:251961} for {quest:92458} drops inside too."] = "{area:16544}是适合约28-33级玩家的五人副本，以你现在的等级很快就能打完。入口在城西靠湖的城墙上，离茉德拉的营地30码，打开下水道格栅就能进去。\n进本后，击杀探求残渣、饱和残渣和法力回响，完成茉德拉的“{quest:92457}”。“{quest:92458}”所需的{item:251961}也在副本里掉落。",
 	-- {quest:92457} Starving Arcane
 	["{quest:92457}: the remnants and echoes, inside"] = "{quest:92457}：残余和回响，在副本内",
 	-- {quest:92458} Heart of Disruption · {item:251961} Arcane Mote

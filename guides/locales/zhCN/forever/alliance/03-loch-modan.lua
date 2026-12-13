@@ -358,14 +358,14 @@ return {
 
 	-- Step 62: Gryan Stoutmantle
 	-- {npc:234} Gryan Stoutmantle
-	["Back north to {npc:234}."] = "",
+	["Back north to {npc:234}."] = "向北回去找{npc:234}。",
 
 	-- Step 63: The Deadmines quests
 	-- {area:1581} The Deadmines
-	["{area:1581} quests"] = "",
+	["{area:1581} quests"] = "{area:1581}的任务",
 	-- {area:1581} The Deadmines · {npc:234} Gryan Stoutmantle · {npc:639} Edwin VanCleef · {npc:820} Scout Riell · {quest:214} Red Silk Bandanas
 	-- was: ["Back north to {npc:234}. For your {area:1581} run he then sends you after {npc:639}, and {npc:820}, beside him at the top of the tower, wants {quest:214}. Look for a group now if you have none yet."] = "向北返回{npc:234}处。为{area:1581}之行，他随后会派你去对付{npc:639}；他身边塔顶上的{npc:820}需要{quest:214}。如果还没有队伍，现在就开始找。"
-	["For your {area:1581} run, {npc:234} sends you after {npc:639}, and {npc:820}, beside him at the top of the tower, wants {quest:214}. Look for a group now if you have none yet."] = "",
+	["For your {area:1581} run, {npc:234} sends you after {npc:639}, and {npc:820}, beside him at the top of the tower, wants {quest:214}. Look for a group now if you have none yet."] = "去{area:1581}前，先到塔顶接任务。{npc:234}让你去击杀{npc:639}，他身旁的{npc:820}则要你收集{quest:214}。还没组队的话，现在就开始找队伍。",
 	-- {npc:820} Scout Riell
 	["{npc:820}, at the top of the tower"] = "{npc:820}，在塔顶",
 
