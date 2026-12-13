@@ -2388,6 +2388,7 @@ L["Only visible while dead: die nearby and talk to them as a ghost."] = "Visible
 -- L["Offered only after a letter: once you have the level and the earlier quests, visit a capital city and the letter arrives in its mailbox."] = ""
 -- L["Chain: this part finished, %d skipped"] = ""
 -- L["Chain: this part finished"] = ""
+-- L["Use the Imp in a Jar at the alchemy lab inside Scholomance. Wait for J'eevee to make the parchment before returning to Gorzeeki Wildeyes."] = ""
 
 -- Lookup/Spotter.lua
 L["From"] = "Provenance"
