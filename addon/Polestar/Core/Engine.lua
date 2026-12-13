@@ -22126,6 +22126,21 @@ function Engine.SkippedOut()
 	if found or reward then return { step = found, title = found and steps[found].title, reward = reward } end
 end
 
+-- After skipping a guide's choice, a player can run out of shared steps
+-- with both ways still ahead (Cooking after Clamlette Surprise). Let Next
+-- show the choice again without undoing the skip or picking a way.
+function Own.unansweredWay(from)
+	if from >= #guide.steps or Own.wayPick() then return end
+	for i = from + 1, #guide.steps do
+		if Own.wayGated(guide.steps[i]) then
+			for j = from - 1, 1, -1 do
+				if Own.wayOpen(guide.steps[j].goals) and Own.lookable(j) then return j end
+			end
+			return
+		end
+	end
+end
+
 -- One applicable step forward, done, skipped or open alike: a look at it
 -- that changes nothing (the counterpart of Prev); reaching the live step
 -- hands back to it.
@@ -22135,6 +22150,7 @@ function Engine.Next()
 	placing = nil
 	local s = nextApplicable(current)
 	while s and not Own.lookable(s) do s = nextApplicable(s) end
+	if not s then s = Own.unansweredWay(current) end
 	if not s then return end
 	Own.view(s)
 	evaluate()
