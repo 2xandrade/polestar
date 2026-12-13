@@ -9048,7 +9048,9 @@ function Own.useCompanion(s, g)
 	local goal = step.goals[g]
 	if goal.t ~= "use" or not goal.quest or not goal.oi or Own.isSearch(goal) then return nil end
 	for j, other in ipairs(step.goals) do
-		if j ~= g and other.quest == goal.quest and other.oi == goal.oi and Own.FIELD[other.t] and Own.isField(other)
+		if j ~= g and other.quest == goal.quest
+			and ((other.oi == goal.oi and Own.FIELD[other.t] and Own.isField(other))
+				or (goal.escort and other.t == "complete"))
 			and goalApplies(other) and not unavailableFor(other) and not Own.goalSkipped(s, j) then
 			return j
 		end
@@ -9329,10 +9331,13 @@ function Own.escortUnderway()
 	local C, found = Compat(), nil
 	for _, e in ipairs(layoutOf(guide).escortWork) do
 		local goal = e.goal
-		if (not found or e.s == computed) and C.IsOnQuest(goal.quest) and goalApplies(goal) and not Own.failedQuest(goal.quest)
-			and not goalDone(e.s, e.g, goal) and (e.s == computed or Own.escortWalking(goal.quest)) then
+		local live = e.s == computed
+		local better = not found or (live and found.s ~= computed)
+			or ((live or found.s ~= computed) and found.goal.t == "use" and goal.t ~= "use")
+		if better and C.IsOnQuest(goal.quest) and goalApplies(goal) and not Own.failedQuest(goal.quest)
+			and not goalDone(e.s, e.g, goal) and (live or Own.escortWalking(goal.quest)) then
 			found = e
-			if e.s == computed then break end
+			if live and goal.t ~= "use" then break end
 		end
 	end
 	if not found then return nil end
