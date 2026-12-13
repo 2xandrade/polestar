@@ -30,7 +30,7 @@ return {
 	["{area:1762}: Deadwood furbolgs"] = "{area:1762}：死木熊怪",
 	-- {area:1762} Felpaw Village · {quest:8470} Deadwood Ritual Totem
 	-- plural, as words: Deadwood Gardeners = {npc:7154} Deadwood Gardener
-	["Work the Deadwood Gardeners, Warriors and Pathfinders along the western edge of {area:1762} (60.9,8.4 to 61.2,7.8), clear of denser packs. If a {quest:8470} drops, right-click it; don't stay to farm one."] = "沿{area:1762}西缘（从60.9,8.4到61.2,7.8）击杀死木守卫、死木复仇者和死木萨满祭司，避开怪群密集的地方。如果掉落{quest:8470}，就右键点击它，不必特意留下来刷。",
+	["Work the Deadwood Gardeners, Warriors and Pathfinders along the western edge of {area:1762} (60.9,8.4 to 61.2,7.8), clear of denser packs. If a {quest:8470} drops, right-click it; don't stay to farm one."] = "沿{area:1762}西缘（从60.9,8.4到61.2,7.8）击杀死木守卫、死木复仇者和死木萨满祭司，避开密集的怪群。南边的死木园丁不算。如果掉落{quest:8470}，就右键点击它，不必特意留下来刷。",
 	-- {quest:8470} Deadwood Ritual Totem
 	["{quest:8470}, a rare drop from the Deadwood furbolgs"] = "{quest:8470}，死木熊怪偶尔掉落",
 

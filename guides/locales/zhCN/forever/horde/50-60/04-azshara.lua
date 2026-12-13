@@ -180,7 +180,7 @@ return {
 	-- {area:1769} Timbermaw Hold · {area:2255} Everlook
 	["Step back into {area:1769} to hand Gorn One Eye Bloodmaw's head before riding east to {area:2255}."] = "回到{area:1769}，把血喉酋长的钉锤“血喉粉碎者”交给独眼高恩，再向东前往{area:2255}。",
 	-- {npc:11555} Gorn One Eye · {area:1769} Timbermaw Hold
-	["{npc:11555}, inside {area:1769}"] = "{npc:11555}，在{area:1769}内",
+	["{npc:11555}, inside {area:1769}"] = "",
 
 	-- Step 37: Fly to Valormok for Magus Rimtori
 	-- {area:1237} Valormok · {npc:8578} Magus Rimtori
@@ -394,7 +394,7 @@ return {
 	-- {zone:1419} Blasted Lands · {npc:7506} Bloodmage Lynnore
 	["Ride south through the canyon into the {zone:1419}: {npc:7506} stands by the road just inside."] = "向南穿过峡谷进入{zone:1419}，刚进去就能在路旁看到{npc:7506}。",
 	-- {quest:81917} Chains That Bind
-	["{quest:81917}: Shadowsworn cultists at the eastern camp"] = "{quest:81917}：东边营地的魔誓祭司",
+	["{quest:81917}: Shadowsworn cultists at the eastern camp"] = "",
 
 	-- Step 86: The bloodmages
 	["The bloodmages"] = "血法师",
@@ -417,7 +417,7 @@ return {
 	-- Step 89: Shadowsworn Cultists: Chains That Bind
 	-- {quest:81917} Chains That Bind
 	-- plural, as words: Shadowsworn Cultists = {npc:6004} Shadowsworn Cultist
-	["Shadowsworn Cultists: {quest:81917}"] = "魔誓祭司：{quest:81917}",
+	["Shadowsworn Cultists: {quest:81917}"] = "",
 	-- plural, as words: Shadowsworn Cultists = {npc:6004} Shadowsworn Cultist · Ashmane Boars = {npc:5992} Ashmane Boar
 	["The Shadowsworn Cultists, Thugs and Adepts (51-53) camp in the eastern hills south of the Ashmane Boars."] = "魔誓祭司、魔誓暴徒和魔誓专家（51-53级）在东部山丘上扎营，就在灰鬃野猪出没地的南边。",
 
@@ -437,7 +437,7 @@ return {
 
 	-- Step 93: Bloodmage Lynnore: Chains That Bind hand-in
 	-- {npc:7506} Bloodmage Lynnore · {quest:81917} Chains That Bind
-	["{npc:7506}: {quest:81917} hand-in"] = "向{npc:7506}交付{quest:81917}",
+	["{npc:7506}: {quest:81917} hand-in"] = "",
 
 	-- Step 94: Fly to Undercity
 	-- {area:1497} Undercity

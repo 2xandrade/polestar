@@ -160,9 +160,9 @@ return {
 	-- was: ["Careful: {npc:10411} goes invisible when out of combat and calls Rockwing Gargoyles once a fight starts. Only 3 exist and they respawn every 15 min."] = "小心：{npc:10411}脱离战斗时会隐形，战斗开始后会召唤岩翼石像鬼。它们只有3只，每15分钟刷新一次。"
 	["The skull sits in the {area:2622}, among Blighted Horrors and Plague Monstrosities.\nCareful: {npc:10411} goes invisible when out of combat and calls Rockwing Gargoyles once a fight starts. Only 3 exist and they respawn every 15 min."] = "头骨就在{area:2622}里，周围有荒芜水元素和瘟疫水元素。\n小心，{npc:10411}脱战时会隐形，一开战就会召唤石翼石像鬼。纳克萨玛斯之眼只有3只，每15分钟刷新一次。",
 	["Underwater"] = "在水下",
-	["Scourgestones drop only while you wear it"] = "只有佩戴徽章才会掉落天灾石",
+	["Scourgestones drop only while you wear it"] = "",
 	-- {item:12840} Minion's Scourgestone · {object:92525} Argent Dawn
-	["{item:12840} (optional {object:92525} rep while wearing the Commission)"] = "{item:12840}（可选，佩戴银色黎明委任徽章收集，用来提升{object:92525}声望）",
+	["{item:12840} (optional {object:92525} rep while wearing the Commission)"] = "",
 
 	-- Step 35: Nathanos Blightcaller
 	-- {npc:15193} The Banshee Queen · {area:2260} Marris Stead · {area:2261} Undercroft
@@ -364,7 +364,7 @@ return {
 	-- plural, as words: Corrupted Soul Shards = {item:11515} Corrupted Soul Shard
 	["Ride west out of {zone:1447} into {zone:1448} and north to {area:1763}'s {area:1770}. {npc:9861}, {npc:9860} and {npc:9517} (57) wait at the back of {area:1770}, the cave in {area:1763}'s north. Clear the tunnel as you go. Careful: the three bosses fight as a group: kill the nearby mobs first so you don't pull extra enemies. The {area:1770} cultists also occasionally drop the {item:13140} (about once in thirty kills, optional) for {npc:11018}'s rescue on the way out: do not farm for it if it does not drop. The cultists drop Corrupted Soul Shards only while you carry a {item:11511}, which {npc:9529} hands out on request once Cleansing Felwood is done: without one, the shards are not there to get."] = "向西离开{zone:1447}进入{zone:1448}，再向北前往{area:1763}的{area:1770}。{area:1770}是{area:1763}北边的洞穴，{npc:9861}、{npc:9860}和{npc:9517}（57级）都在洞穴深处。沿途清掉通道里的怪。小心，三名首领会一起参战，先清掉附近的小怪，以免多引。{area:1770}的教徒还有小概率掉落{item:13140}（约每击杀30名教徒掉1把，可选），出洞时可用它解救{npc:11018}。没掉就走，不必专门刷。只有随身带着{item:11511}，教徒才会掉落被污染的灵魂碎片。完成“净化费伍德”后可找{npc:9529}领取，没带就打不到碎片。",
 	-- {item:13140} Blood Red Key · {area:1770} Shadow Hold
-	["{item:13140}, if one drops while clearing {area:1770}"] = "清理{area:1770}时若掉落{item:13140}，就捡起来",
+	["{item:13140}, if one drops while clearing {area:1770}"] = "",
 	-- {npc:9529} Maybess Riverbreeze
 	-- plural, as words: Corrupted Soul Shards = {item:11515} Corrupted Soul Shard
 	["Corrupted Soul Shards from the cultists, for {npc:9529}' Salve via Hunting"] = "从教徒身上收集被污染的灵魂碎片，用于{npc:9529}的《狩猎换药膏》",
