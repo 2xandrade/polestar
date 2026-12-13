@@ -53,9 +53,12 @@ local function checkCard(card, tag, out)
 		out[#out + 1] = tag .. ":card-not-mouse-enabled"
 	end
 	collectLeaks(card.Art, tag .. ".Art", out)
-	if card.Check then collectLeaks(card.Check, tag .. ".Check", out) end
-	if card.Tag then collectLeaks(card.Tag, tag .. ".Tag", out) end
-	if card.psRemove and card.Remove and not card.Remove:IsMouseEnabled() then
+	local check = rawget(card, "Check")
+	if check then collectLeaks(check, tag .. ".Check", out) end
+	local cardTag = rawget(card, "Tag")
+	if cardTag then collectLeaks(cardTag, tag .. ".Tag", out) end
+	local rem = rawget(card, "Remove")
+	if card.psRemove and (not rem or not rem:IsMouseEnabled()) then
 		out[#out + 1] = tag .. ".Remove-not-mouse-enabled"
 	end
 end
@@ -90,7 +93,8 @@ test('Guide window Layout, Mode, and Saved setups cards pass mouse through previ
 						checkedCards = checkedCards + 1
 						if val == "layout:atlas" then hasAtlasCard = true end
 						checkCard(card, tostring(c.label or c.key) .. "[" .. tostring(val) .. "]", initialLeaks)
-						if card.psRemove and card.Remove and card.Remove:IsMouseEnabled() then
+						local rem = rawget(card, "Remove")
+						if card.psRemove and rem and rem:IsMouseEnabled() then
 							savedRemoveOk = true
 						end
 					end
