@@ -1109,6 +1109,10 @@ local function checkbox(f, kit)
 	box:ClearAllPoints()
 	box:SetPoint("CENTER", f, "CENTER", 0, 0)
 	if d.check then
+		if d.check:GetParent() ~= f then d.check:SetParent(f) end
+		d.check:SetDrawLayer("OVERLAY", 7)
+		d.check:ClearAllPoints()
+		d.check:SetPoint("CENTER", f, "CENTER", 0, 0)
 		draw(d.check, kit, kit.checkOn)
 		Theme.TintArt(d.check)
 		if f.GetChecked then d.check:SetShown(f:GetChecked() and true or false) end
