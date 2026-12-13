@@ -753,16 +753,24 @@ local function questStep(q, from, isTarget, opts)
 		end
 		list[#list + 1] = name
 	end
+	local function insideGroup(p)
+		if not (p and p.name) then return nil end
+		local g = { kind = p.kind or "dungeon", name = p.name }
+		if type(p.instanceMap) == "number" then g.map = p.instanceMap end
+		return g
+	end
 	local giver = Lookup.QuestEnd(q.start, from, nil, direct)
+	local giverInside
 	if not giver then
 		giver = insideEnd(q.start, inside)
-		if giver then mark(giver.spawn, giver.name) end
+		if giver then giverInside = true; mark(giver.spawn, giver.name) end
 	end
 	local startItem = q.start and q.start.item and q.start.item[1]
 	local finish = Lookup.QuestEnd(q["end"], giver and giver.spawn or from, nil, direct)
+	local finishInside
 	if not finish then
 		finish = insideEnd(q["end"], inside)
-		if finish then mark(finish.spawn, finish.name) end
+		if finish then finishInside = true; mark(finish.spawn, finish.name) end
 	end
 	if inside and not (opts and opts.entrances) then
 		giver = giver or (not startItem and bareEnd(q.start)) or nil
@@ -776,6 +784,7 @@ local function questStep(q, from, isTarget, opts)
 	local accept
 	if giver then
 		accept = endGoal("accept", q, giver, opts and opts.needed)
+		if giverInside then accept.group = accept.group or insideGroup(giver.spawn) end
 		if giver.npc then accept.candidates = Lookup.GiverCandidates(q.start, from, direct) end
 	else
 		accept = { t = "accept", quest = q.id, title = q.title, item = startItem, itemName = itemName(startItem) }
@@ -827,9 +836,10 @@ local function questStep(q, from, isTarget, opts)
 			-- No placed NPC (a kill credit, Riverglades' "[DNT] Kill Credit"): the
 			-- objective's own place, where players' recordings show it ticking.
 			local s = (npc and Lookup.Nearest(npc.spawns, here, direct)) or ((o.map and o.x and o.y) and o or nil)
+			local sInside = false
 			if not s and inside then
 				s = inside("npc", o.id)
-				mark(s, target)
+				if s then sInside = true; mark(s, target) end
 			end
 			-- `summonItem`: the item that calls the target up (Codex, from a
 			-- summon-by-item mechanic, #2326): its use first, then the target,
@@ -856,13 +866,14 @@ local function questStep(q, from, isTarget, opts)
 			local friendly = summon and npc and type(npc.faction) == "string" and npc.faction ~= ""
 				and Lookup.SideOK(npc.faction, Lookup.PlayerInfo())
 			if friendly then
-				goals[#goals + 1] = at({ t = "talk", npc = o.id, npcName = target, quest = q.id, oi = oi, title = q.title }, s)
+				goals[#goals + 1] = at({ t = "talk", npc = o.id, npcName = target, quest = q.id, oi = oi, title = q.title, group = sInside and insideGroup(s) or nil }, s)
 				talks[#talks + 1] = target
 			else
 				-- `useItem`: the item this kill is really a use of (Codex, from a
 				-- use-item-on-mob mechanic). The engine then says Use. A tame
 				-- (Taming the Beast) stays a kill the engine words as Tame.
-				local goal = { target = target, npc = not credit and o.id or nil, logLine = credit or nil, quest = q.id, oi = oi, count = count, title = q.title, group = eliteGroup(npc) }
+				local goal = { target = target, npc = not credit and o.id or nil, logLine = credit or nil, quest = q.id, oi = oi, count = count, title = q.title,
+					group = eliteGroup(npc) or (sInside and insideGroup(s)) or nil }
 				if not credit then goal.npcFaction = Lookup.NpcSide(npc) end
 				if not summon and type(o.useItem) == "number" and o.useItem > 0 and not o.tame then
 					goal.t = "use"
@@ -906,7 +917,8 @@ local function questStep(q, from, isTarget, opts)
 					made[#made + 1] = madeLine(o.id, name)
 				end
 				goals[#goals + 1] = spawnSpots(at(itemFrom({ t = "collect", item = o.id, itemName = name,
-					quest = not handIn and q.id or nil, oi = not handIn and oi or nil, count = count, title = q.title, group = eliteGroup(dropper) or eliteMark(o) }, o.id), s), spawns)
+					quest = not handIn and q.id or nil, oi = not handIn and oi or nil, count = count, title = q.title,
+					group = eliteGroup(dropper) or eliteMark(o) or (source and insideGroup(s)) or nil }, o.id), s), spawns)
 			end
 		elseif o.type == "talk" and o.id then
 			-- Speak to an NPC (Hidden Enemies: Neeru Fireblade): the engine counts it by the
@@ -915,22 +927,24 @@ local function questStep(q, from, isTarget, opts)
 			local credit = placeholderTarget(npc, o)
 			local who = credit and objectiveWords(o, q) or (npc and npc.name) or o.text or npcName(o.id)
 			local s = (npc and Lookup.Nearest(npc.spawns, here, direct)) or ((o.map and o.x and o.y) and o or nil)
+			local sInside = false
 			if not s and inside then
 				s = inside("npc", o.id)
-				mark(s, who)
+				if s then sInside = true; mark(s, who) end
 			end
-			goals[#goals + 1] = at({ t = "talk", npc = not credit and o.id or nil, npcName = who, logLine = credit or nil, quest = q.id, oi = oi, title = q.title }, s)
+			goals[#goals + 1] = at({ t = "talk", npc = not credit and o.id or nil, npcName = who, logLine = credit or nil, quest = q.id, oi = oi, title = q.title, group = sInside and insideGroup(s) or nil }, s)
 			if not credit then talks[#talks + 1] = who end
 		elseif o.type == "object" and o.id then
 			local obj = C.Object(o.id)
 			local objName = (obj and obj.name) or o.text or (L["Object"] .. " " .. o.id)
 			local s = (obj and Lookup.Nearest(obj.spawns, here, direct)) or ((o.map and o.x and o.y) and o or nil)
+			local sInside = false
 			if not s and inside then
 				s = inside("object", o.id)
-				mark(s, objName)
+				if s then sInside = true; mark(s, objName) end
 			end
 			goals[#goals + 1] = spawnSpots(at({ t = "interact", object = o.id, objName = objName,
-				quest = q.id, oi = oi, count = count, title = q.title, group = eliteMark(o) }, s), obj and obj.spawns)
+				quest = q.id, oi = oi, count = count, title = q.title, group = eliteMark(o) or (sInside and insideGroup(s)) or nil }, s), obj and obj.spawns)
 		elseif placedEvents >= 2 and o.map and o.x and o.y then
 			-- `useItem`: the item the event is done with (Codex, from our public
 			-- mechanics), and `reagent`, what that use spends, gathered first
@@ -961,6 +975,7 @@ local function questStep(q, from, isTarget, opts)
 		table.insert(goals, eventAt, at({ t = "complete", quest = q.id, title = q.title, text = event.text }, event))
 	end
 	local turnin = endGoal("turnin", q, finish, opts and opts.needed)
+	if finishInside then turnin.group = turnin.group or insideGroup(finish.spawn) end
 	if handIn then
 		turnin.direct, turnin.minLevel = true, accept.minLevel
 		turnin.pre, turnin.preAll = accept.pre, accept.preAll
