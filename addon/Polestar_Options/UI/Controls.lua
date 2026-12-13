@@ -602,6 +602,8 @@ local function cardFor(row, ch)
 	card.Art:SetPoint("TOPLEFT", card, "TOPLEFT", 1, -1)
 	card.Art:SetPoint("TOPRIGHT", card, "TOPRIGHT", -1, -1)
 	card.Art:SetHeight(ca)
+	card.Art:EnableMouse(false)
+	card.Art:EnableMouseWheel(false)
 	if card.Art.SetClipsChildren then card.Art:SetClipsChildren(true) end
 	-- The name first on the line under the picture, the note (an addon's
 	-- name, "Not loaded") at its right in what the name leaves (cardsBelow).
@@ -618,6 +620,8 @@ local function cardFor(row, ch)
 	check:SetSize(18, 18)
 	check:SetPoint("TOPRIGHT", card, "TOPRIGHT", -6, -6)
 	check:SetFrameLevel(card.Art:GetFrameLevel() + 5)
+	check:EnableMouse(false)
+	check:EnableMouseWheel(false)
 	local disc = W.Tex(check, "ARTWORK", "circle", "accent")
 	disc:SetAllPoints(check)
 	local mark = W.Tex(check, "OVERLAY", "check", "onAccent")
@@ -628,6 +632,8 @@ local function cardFor(row, ch)
 	local tag = CreateFrame("Frame", nil, card)
 	tag:SetPoint("TOPLEFT", card, "TOPLEFT", 6, -6)
 	tag:SetFrameLevel(card.Art:GetFrameLevel() + 5)
+	tag:EnableMouse(false)
+	tag:EnableMouseWheel(false)
 	W.Fill(tag, "accent", "ARTWORK")
 	tag.Text = W.Text(tag, "small", "onAccent")
 	tag.Text:SetPoint("CENTER", tag, "CENTER", 0, 0)
@@ -644,6 +650,7 @@ local function cardFor(row, ch)
 		local ok, err = pcall(ch.draw, card.Art, ch.value)
 		if not ok and geterrorhandler then geterrorhandler()(err) end
 	end
+	if W.DisableMouseTree then W.DisableMouseTree(card.Art) end
 	row.psCardBy[ch.value] = card
 	return card
 end

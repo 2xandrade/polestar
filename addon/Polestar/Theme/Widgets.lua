@@ -118,6 +118,20 @@ function W.Painter(obj, fn, full)
 	return obj
 end
 
+-- Turn off mouse and mouse wheel on `frame` and every descendant so preview
+-- frames, buttons or bars inside a clickable card pass hover, click and scroll
+-- events through to the card itself.
+function W.DisableMouseTree(frame)
+	if not frame then return end
+	if frame.EnableMouse then frame:EnableMouse(false) end
+	if frame.EnableMouseWheel then frame:EnableMouseWheel(false) end
+	if frame.GetChildren then
+		for _, child in ipairs({ frame:GetChildren() }) do
+			W.DisableMouseTree(child)
+		end
+	end
+end
+
 -- (The repaint's machinery in a block of its own: this file is at Lua 5.1's
 -- 200 locals.)
 do
