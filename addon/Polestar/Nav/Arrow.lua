@@ -999,6 +999,9 @@ local etaArrive, etaAt -- the eased arrival and when it was eased (GetTime); nil
 local etaShown         -- the seconds shown, nil: none
 local etaTarget, etaLeg, etaRun, etaTotal = nil, nil, 0, nil -- the trip the time is for
 local still = { at = nil, interval = 0.1, etaEasing = false, etaLeft = nil }
+still.AFTER = 1    -- seconds of standing still after which the check runs at still.POLL
+still.POLL = 0.25  -- seconds between the stillness checks then; an event wakes it sooner (still.wake)
+still.row = nil    -- seconds since the first check of a row that found the player standing still, or nil
 
 -- Set the arrow's distance line with SetFormattedText (no per-yard Lua string)
 -- while matching ns.FormatDistance's unit and locale rules.
@@ -1783,14 +1786,34 @@ local function stillState()
 	return "blind"
 end
 
+-- The check back at SAMPLE_INTERVAL at the next frame: the client says the player starts to move, turn or look, a
+-- zone or the world changes (Nav.Refresh already clears still.at on those), a mount changes the run speed.
+function still.wake()
+	still.row = nil
+	if accum < SAMPLE_INTERVAL then accum = SAMPLE_INTERVAL end
+end
+
 frame:SetScript("OnUpdate", ns.Safe(function(_, elapsed)
 	-- The faint ring with no target is still: target changes, settings and
 	-- zone events bring the arrow back (Refresh).
 	if mode == "idle" then return end
 	accum = accum + elapsed
 	local sampledF = false
-	if accum >= SAMPLE_INTERVAL then
+	-- Standing still for still.AFTER seconds: the check (about ten client calls) runs every still.POLL seconds, the
+	-- facing it read then stands in between. What the events of still.wake do not catch (a teleport that fires none,
+	-- a spin) shows within one poll and a frame (about 0.27 s at 60 fps).
+	local slow = false
+	if still.row then
+		still.row = still.row + elapsed
+		slow = still.row >= still.AFTER and still.at ~= nil and still.hasRead
+	end
+	if accum >= (slow and still.POLL or SAMPLE_INTERVAL) then
 		local st = stillState()
+		if st == "still" then
+			still.row = still.row or 0
+		else
+			still.row = nil
+		end
 		if st == "still" then
 			accum = 0
 			if still.hasRead then sampledF = still.f end
@@ -1803,6 +1826,8 @@ frame:SetScript("OnUpdate", ns.Safe(function(_, elapsed)
 			if still.hasRead then sampledF = still.f end
 			if not sample(step, true) then return end
 		end
+	elseif slow then
+		sampledF = still.f
 	end
 	if (mode == "travel" or mode == "routing") and hasAngle then
 		local f
@@ -1839,8 +1864,17 @@ frame:SetScript("OnUpdate", ns.Safe(function(_, elapsed)
 	end
 end))
 
+for _, event in ipairs({
+	"PLAYER_STARTED_MOVING", "PLAYER_STARTED_TURNING", "PLAYER_STARTED_LOOKING", "PLAYER_MOUNT_DISPLAY_CHANGED",
+	"PLAYER_ENTERING_WORLD", "ZONE_CHANGED_NEW_AREA", "ZONE_CHANGED", "ZONE_CHANGED_INDOORS", "NEW_WMO_CHUNK",
+	"PLAYER_CONTROL_LOST", "PLAYER_CONTROL_GAINED",
+}) do
+	ns.RegisterEvent(event, still.wake) -- an event this client lacks is skipped
+end
+
 frame:SetScript("OnShow", function()
 	still.at, still.etaEasing, still.etaLeft = nil, false, nil
+	still.row = nil
 	accum, hasAngle, etaArrive = 0, false, nil -- shown again (after a flight, a loading screen): the time is taken afresh
 end)
 -- Another addon taking the arrow out of sight is told once (ns.WatchSight).
