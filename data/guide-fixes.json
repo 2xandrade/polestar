@@ -24463,6 +24463,28 @@
 				{ "kind": "in-game-check", "ref": "#3917, and a player on Discord (2026-12-10): 100+ Scourge kills on Sorrow Hill without the Commission worn, no Scourgestone" }
 			],
 			"issue": 3917
+		},
+		{
+			"id": "5824-gahzridian-mound-chain-horde",
+			"faction": "Horde",
+			"at": { "quest": 3161, "goal": "objective", "objective": 1, "guide": "forever/horde/40-50/04-tanaris" },
+			"tip": "Gahz'ridian mounds lie around the Broken Pillar and north of the Dunemaul Compound: when one mound is dug, the next appears nearby, with Quinn's Desert Debris along the desert floor to the west.",
+			"note": "#5824 (0.4.5 Beta): players digging Gahz'ridian Ornaments (8443) for Marvon Rivetseeker (3161) asked for the tip to note that digging one mound reveals the next nearby.",
+			"source": [
+				{ "kind": "in-game-check", "ref": "#5824 (Tanaris, Gahz'ridian 3161): digging one sand mound spawns the next mound nearby" }
+			],
+			"issue": 5824
+		},
+		{
+			"id": "5824-gahzridian-mound-chain-alliance",
+			"faction": "Alliance",
+			"at": { "quest": 3161, "goal": "objective", "objective": 1, "guide": "forever/alliance/40-50/04-tanaris" },
+			"tip": "The dig camp is at the Broken Pillar, to the south. Marvon's detector helm reveals the Gahz'ridian mounds around the camp and south-west toward the ogres: when one mound is dug, the next appears nearby.",
+			"note": "#5824: matching Horde 04-tanaris so Alliance players digging Gahz'ridian Ornaments (3161) also know that digging one mound spawns the next nearby.",
+			"source": [
+				{ "kind": "in-game-check", "ref": "#5824 (Tanaris, Gahz'ridian 3161): digging one sand mound spawns the next mound nearby" }
+			],
+			"issue": 5824
 		}
 	]
 }
