@@ -61,7 +61,7 @@ return {
 
 	-- Step 11: Mirage Raceway: Delivery to the Gnomes
 	-- {npc:4452} Kravel Koalbeard
-	["{npc:4452}: catch-up if 1112 was handed in before this guide"] = "如果在开始本篇指南前就交了任务1112，到{npc:4452}处补接",
+	["{npc:4452}: catch-up if 1112 was handed in before this guide"] = "",
 
 	-- Step 12: Fly to Camp Taurajo
 	-- {area:378} Camp Taurajo
