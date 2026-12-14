@@ -978,9 +978,9 @@ test('Nat Pagle sells nothing (#5141)', () => {
 	assert.deepEqual(corrections.npcs[12919].set.roles, []);
 });
 
-// #6267: While you're here offered "Sell at Chromie" in Andorhal, whom the merged data had as a vendor;
-// Chromie gives and turns in quests and has no merchant window on Forever.
-test('Chromie sells nothing (#6267)', () => {
+// #6267: While you're here offered "Sell at Chromie" in Andorhal, whom the merged data had as an unconditional vendor;
+// Chromie only opens a merchant window after completing her opening quests, so clearing her vendor role avoids broken sell stops.
+test('Chromie is not listed as an unconditional vendor (#6267)', () => {
 	assert.deepEqual(corrections.npcs[10667].set.roles, []);
 });
 

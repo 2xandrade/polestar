@@ -6016,8 +6016,8 @@
 	"10667": {
 		"set": { "roles": [] },
 		"source": [
-			{ "kind": "in-game-check", "ref": "#6267 (Ceaser, Horde Mage 57 in Western Plaguelands): While you're here offered 'Sell at Chromie · 1 yd', and Chromie has no merchant window on Forever" }
+			{ "kind": "in-game-check", "ref": "#6267 (Ceaser, Horde Mage 57 in Western Plaguelands): While you're here offered 'Sell at Chromie · 1 yd', and Chromie only opens a merchant window after completing her opening quests" }
 		],
-		"note": "Chromie (npc 10667) upstairs in Andorhal's ruined inn gives and completes quests and sells nothing; pfQuest and QuestieDB listed her as a vendor, so While you're here offered a stop to sell to her (#6267)."
+		"note": "Chromie (npc 10667) upstairs in Andorhal's ruined inn only trades after her opening quests are completed; pfQuest and QuestieDB listed her as an unconditional vendor, so While you're here offered sell stops to characters who cannot trade with her yet (#6267)."
 	}
 }
