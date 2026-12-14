@@ -3,9 +3,9 @@ Commands: !gear, !upgrades
 **Why are gear upgrades no longer showing?**
 In Polestar **0.5.0**, we removed Polestar's built-in stat weights and gear scoring so we can focus on guides and navigation, while keeping quest reward vendor sell prices built in.
 
-**How to get gear upgrade arrows, tooltips, and equip prompts back:**
-**1.** Install **ForeverLevelingBiS** (on CurseForge) or **Polesim**.
-**2.** Restart WoW. Polestar connects to **ForeverLevelingBiS** automatically with no extra setup needed.
-**3.** Open **Settings > Questing > Rewards & gear > Gear advice** to adjust upgrade tooltips, bag arrows, quest reward picks, and equip prompts.
+**Recommended gear upgrade addons on CurseForge:**
+- **Forever Leveling BiS** (connects automatically to Polestar's Gear advice): <https://www.curseforge.com/wow/addons/forever-leveling-bis>
+- **PoleSim Gear** (leveling stat weights, tooltips, quest picks, and equip prompts): <https://www.curseforge.com/wow/addons/polesim-gear>
+- **Pawn** (custom stat weights and bag arrows): <https://www.curseforge.com/wow/addons/pawn>
 
-Without ForeverLevelingBiS installed, Polestar still highlights and auto-picks the quest reward with the highest vendor sell price.
+After installing **Forever Leveling BiS**, restart WoW and check **Settings > Questing > Rewards & gear > Gear advice** to toggle upgrade tooltips, bag arrows, quest reward picks, and equip prompts. Without a gear addon installed, Polestar still highlights and auto-picks the quest reward with the highest vendor sell price.
