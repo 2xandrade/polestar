@@ -6070,6 +6070,56 @@ fn death_in_a_dungeon_is_the_run_back_in_never_the_spirit_healer_entrance_known_
 	assert_eq!(out[1]["pins"], 1, "the entrance alone, no Spirit Healer: {out:?}");
 }
 
+// #6253 (lordp): clicking Release Spirit fires PLAYER_ALIVE before the client moves the player to the graveyard
+// or answers GetCorpseMapPosition. Do not print a bogus "Resurrect at the Spirit Healer (373 yd)." on that first
+// unsettled tick; wait one beat so the printed note reflects the true Spirit Healer or corpse distance once at the
+// graveyard (0 yd next to the Spirit Healer if chosen, or the corpse run alone).
+#[test]
+fn death_release_waits_a_tick_for_corpse_before_printing_spirit_healer_distance_6253() {
+	let out = run(r#"
+		local hm, hx, hy = q.mapPoint(0, 373)
+		QoL.SetData({ spiritHealers = { { 0, 0, 373, hm, hx, hy } }, flightMasters = {} })
+		local printed = {}
+		local origPrint = Polestar.Print
+		Polestar.Print = function(msg) printed[#printed + 1] = msg end
+		q.level = 30
+		-- Frame 1: PLAYER_ALIVE fires while player is still at death spot (0,0) and corpse is still nil.
+		q.player = { c = 0, wx = 0, wy = 0 }
+		q.corpse = nil
+		q.ghost = true
+		stub.fire("PLAYER_ALIVE")
+		local tick1 = #printed
+		-- Frame 2: teleported to Spirit Healer (0 yd away) with corpse answered 376 yd back.
+		q.player = { c = 0, wx = 0, wy = 373 }
+		local _, cx, cy = q.mapPoint(0, -3)
+		q.corpse = { cx, cy }
+		stub.advance(1.1)
+		local tick2 = { n = #printed, first = printed[1] or false }
+		-- Reset and release when corpse is far (> 10m sickness) so the healer IS chosen at 0 yd.
+		q.ghost = false
+		stub.fire("PLAYER_UNGHOST")
+		printed = {}
+		q.player = { c = 0, wx = 0, wy = 0 }
+		q.corpse = nil
+		q.ghost = true
+		stub.fire("PLAYER_ALIVE")
+		local far1 = #printed
+		q.player = { c = 0, wx = 0, wy = 373 }
+		local _, fx, fy = q.mapPoint(0, -4700)
+		q.corpse = { fx, fy }
+		stub.advance(1.1)
+		local far2 = { n = #printed, first = printed[1] or false }
+		Polestar.Print = origPrint
+		emit({ tick1 = tick1, tick2 = tick2, far1 = far1, far2 = far2 })
+	"#);
+	assert_eq!(out[0]["tick1"], 0, "no premature Spirit Healer print while corpse is unsettled");
+	assert_eq!(out[0]["tick2"]["n"], 1);
+	assert!(is_match(text(&out[0]["tick2"]["first"]), r"^Run back to your corpse: 376 yd"));
+	assert_eq!(out[0]["far1"], 0);
+	assert_eq!(out[0]["far2"]["n"], 1);
+	assert!(is_match(text(&out[0]["far2"]["first"]), r"^Resurrect at the Spirit Healer \(0 yd\)"));
+}
+
 // ---------------------------------------------------------------------------
 // Questing toggles
 // ---------------------------------------------------------------------------

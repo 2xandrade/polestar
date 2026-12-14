@@ -233,6 +233,7 @@ local heldNpc          -- that NPC: its note is not said again for its next goal
 local heldX, heldY     -- the Spirit Healer it holds (world yards): a nearer one the advice names moves it (#3610)
 local ticker
 local noted = false
+local settled = false  -- true after one tick if corpse was still nil outside an instance (#6253)
 
 -- Pure decision, for tests and the tick: choice, corpseSeconds, healerSeconds, sickness.
 -- `seen` as for Death.Sickness.
@@ -429,6 +430,14 @@ function Death.Update()
 	local changed = npc ~= heldNpc or (not npc and choice ~= current)
 	point(advice)
 	pins(advice)
+	-- On PLAYER_ALIVE right after clicking Release Spirit, GetCorpseMapPosition can still
+	-- read nil while the player is still at their death spot (#6253). Wait one tick before
+	-- printing a Spirit-Healer-only distance measured from the corpse.
+	if not settled and not noted and not corpseYards and not via and not npc and not C.IsInInstance() then
+		settled = true
+		return advice
+	end
+	settled = true
 	if not noted or changed then
 		noted = true
 		ns.Print(advice.note)
@@ -450,7 +459,7 @@ local function release()
 	-- What the arrow guided to underneath (the guide's step, or a point picked
 	-- before dying on the same step) shows again.
 	if mine and Nav and Nav.Unhold then Nav.Unhold() end
-	mine, current, noted, heldX, heldY, heldGhost, heldNpc = nil, nil, false, nil, nil, nil, nil
+	mine, current, noted, settled, heldX, heldY, heldGhost, heldNpc = nil, nil, false, false, nil, nil, nil, nil
 	if ns.Pins and ns.Pins.ClearLayer then ns.Pins.ClearLayer(LAYER) end
 	pinned.choice, pinned.hx, pinned.cx = nil, nil, nil
 end
