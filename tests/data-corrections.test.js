@@ -60,6 +60,14 @@ test('Imp Delivery sends the jar to the alchemy lab in Scholomance (#6110)', () 
 	assert.match(step.fact, /alchemy lab inside Scholomance/);
 });
 
+test('Of Forgotten Memories says the dirt mound calls Mercutio up and that his adds come with him (#6226)', () => {
+	const { steps: [step] } = require('../data/mechanics-public.json').quests[5781];
+	assert.equal(step.action, 'interact');
+	assert.match(step.fact, /dirt mound/);
+	assert.match(step.fact, /Mercutio Filthgorger/);
+	assert.match(step.fact, /Four non-elite adds/);
+});
+
 test('A Reliquary of Purity opens at Rabine Saturna only after a Dire Maul visit (#3104, #3270)', () => {
 	const [step] = require('../data/mechanics-public.json').quests[5527].steps;
 	assert.deepEqual([step.action, step.target.type, step.target.id], ['accept', 'npc', 11801]);
