@@ -993,6 +993,17 @@ local function questStep(q, from, isTarget, opts)
 	if event then
 		table.insert(goals, eventAt, at({ t = "complete", quest = q.id, title = q.title, text = event.text }, event))
 	end
+	-- NPCs the player must speak to before handing the quest in (the Codex's `talkBefore`, from our public
+	-- mechanics: Stormwind Rendezvous's Squire Rowe, #5836): a talk goal each before the turn-in so the arrow
+	-- and target button go to them first.
+	for _, id in ipairs(type(q.talkBefore) == "table" and q.talkBefore or {}) do
+		if type(id) == "number" then
+			local npc = C.Npc(id)
+			local who = (npc and npc.name) or npcName(id)
+			local s = (npc and Lookup.Nearest(npc.spawns, here, direct)) or (inside and inside("npc", id)) or nil
+			goals[#goals + 1] = at({ t = "talk", npc = id, npcName = who, title = q.title, talkFor = q.id }, s)
+		end
+	end
 	local turnin = endGoal("turnin", q, finish, opts and opts.needed)
 	if handIn then
 		turnin.direct, turnin.minLevel = true, accept.minLevel
