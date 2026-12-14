@@ -1517,8 +1517,8 @@ test('Mount Hyjal (#5664, #6368): Shroud of the Winter Wilds prep and Winterspri
 	const buff = at(hyjal, 'buff 1310655 (Winterspring Shroud)', (g) => g.t === 'buff' && g.spell === 1310655);
 	const enter = at(hyjal, 'enter Mount Hyjal', (g) => g.t === 'enter' && g.location === 'Mount Hyjal');
 
-	assert.ok(a92859 < fur && fur < t92859 && feather < t92859 && t92859 < mouth && mouth < usePot && usePot < buff && buff < enter,
-		'order: accept 92859 -> fur/feathers -> turnin 92859 -> gorge mouth -> use/buff Winterspring Shroud -> enter Mount Hyjal');
+	assert.ok(a92859 < fur && fur < t92859 && feather < t92859 && t92859 < mouth && mouth < buff && buff < usePot && usePot < enter,
+		'order: accept 92859 -> fur/feathers -> turnin 92859 -> gorge mouth -> buff/use Winterspring Shroud -> enter Mount Hyjal');
 	assert.ok(hyjal[usePot].goal.optional, 'use 281234 is optional so buff 1310655 drives completion');
 	const acceptWhen = hyjal[a92859].step.when || [];
 	assert.ok(acceptWhen.some((p) => p.k === 'has' && p.neg && p.item === 281234), 'accept 92859 skips when already carrying a potion');

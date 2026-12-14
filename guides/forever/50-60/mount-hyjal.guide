@@ -107,8 +107,8 @@ step Winterspring Shroud
   when !buff 1310655
   zone Winterspring
   tip Best timed right here at the mouth of Darkwhisper Gorge: the shroud lasts 10 minutes in Winterspring and works while mounted, shrinking enemies' detection range rather than giving full invisibility. Dismiss your pet first (pets do not get the shroud and will pull the elites), and still steer clear of patrols.
-  use 281234 optional anywhere          -- Potion of Winterspring Shrouding
   buff 1310655 "Winterspring Shroud"
+  use 281234 optional anywhere          -- Potion of Winterspring Shrouding
 
 step Into Mount Hyjal
   when !zone "Mount Hyjal"

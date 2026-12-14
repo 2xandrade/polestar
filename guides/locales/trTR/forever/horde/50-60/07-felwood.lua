@@ -72,8 +72,7 @@ return {
 
 	-- Step 16: Witch Doctor Mau'ari
 	-- {area:2255} Everlook · {npc:11755} Harlo Wigglesworth · {npc:10307} Witch Doctor Mau'ari · {area:2249} Frostwhisper Gorge
-	-- was: ["Ride east along the road to {area:2255}: {npc:11755} sends you to {npc:10307}, who stands in the town, on the way to {area:2249}."] = "Yoldan doğuya, {area:2255}'a git: {npc:11755} seni, {area:2249}'a giden yol üzerinde kasabada duran {npc:10307}'ye gönderir."
-	["Ride east along the road to {area:2255}: {npc:11755} sends you to {npc:10307}, who stands in the town, on the way to {area:2249}."] = "",
+	["Ride east along the road to {area:2255}: {npc:11755} sends you to {npc:10307}, who stands in the town, on the way to {area:2249}."] = "Yoldan doğuya, {area:2255}'a git: {npc:11755} seni, {area:2249}'a giden yol üzerinde kasabada duran {npc:10307}'ye gönderir.",
 
 	-- Step 18: Darkwhisper Gorge
 	-- {area:2249} Frostwhisper Gorge · {area:2256} Darkwhisper Gorge
