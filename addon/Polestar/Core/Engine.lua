@@ -5429,7 +5429,7 @@ function Own.sectionPlan()
 	local steps = guide.steps
 	local plan = Own.sectionPlans[steps]
 	if plan then return plan end
-	plan = { crafts = {}, goals = {}, memo = {} }
+	plan = { crafts = {}, goals = {}, goalSteps = {}, memo = {} }
 	for s, step in ipairs(steps) do
 		local n = step.section
 		if n and guide.sections and guide.sections[n] then
@@ -5440,6 +5440,7 @@ function Own.sectionPlan()
 					list[#list + 1] = { s = s, goal = goal }
 				elseif (goal.t == "collect" or goal.t == "buy" or goal.t == "auction") and goal.item and not goal.quest and (goal.count or 1) > 1 then
 					plan.goals[goal] = n
+					plan.goalSteps[goal] = s
 				end
 			end
 		end
@@ -5465,15 +5466,18 @@ end
 -- Section n's materials (item -> count) its crafts for the character still
 -- use from skill k: the `until` crafts' reagents, and those of a counted
 -- craft whose item an `until` craft uses (a bolt of cloth), in the share of
--- that item still needed.
-function Own.sectionDemand(n, k, untilOnly)
+-- that item still needed. With `minStep`, counts only crafts from step
+-- `minStep` on (while still tracking `start` across earlier `until` crafts),
+-- so a later catch-up goal does not subtract earlier steps' materials.
+function Own.sectionDemand(n, k, untilOnly, minStep)
 	local plan = Own.sectionPlan()
+	minStep = minStep or 1
 	-- The memo lives for one evaluation pass (generation), recalculated when step outcomes change.
 	if plan.memoGen ~= generation then
 		plan.memo = {}
 		plan.memoGen = generation
 	end
-	local key = (untilOnly and "u" or "") .. n .. ":" .. k
+	local key = (untilOnly and "u" or "") .. n .. ":" .. k .. ":" .. minStep
 	local memo = plan.memo[key]
 	if memo then return memo end
 	local d, start = {}, guide.sections[n].from
@@ -5482,16 +5486,18 @@ function Own.sectionDemand(n, k, untilOnly)
 		local goal = c.goal
 		if stepApplies(guide.steps[c.s]) and goalApplies(goal) then
 			if goal.untilSkill then
-				local crafts = Own.craftsFrom(goal, start, k)
-				for _, r in ipairs(goal.reagents or {}) do d[r.item] = (d[r.item] or 0) + crafts * (r.count or 1) end
+				if c.s >= minStep then
+					local crafts = Own.craftsFrom(goal, start, k)
+					for _, r in ipairs(goal.reagents or {}) do d[r.item] = (d[r.item] or 0) + crafts * (r.count or 1) end
+				end
 				start = math.max(start, goal.untilSkill)
-			elseif goal.count and goal.item then
+			elseif c.s >= minStep and goal.count and goal.item then
 				counted[#counted + 1] = goal
 			end
 		end
 	end
 	if not untilOnly then
-		local now, full = Own.sectionDemand(n, k, true), Own.sectionDemand(n, guide.sections[n].from, true)
+		local now, full = Own.sectionDemand(n, k, true, minStep), Own.sectionDemand(n, guide.sections[n].from, true, minStep)
 		for _, goal in ipairs(counted) do
 			local share = 1
 			if (full[goal.item] or 0) > 0 then share = math.min(1, (now[goal.item] or 0) / full[goal.item]) end
@@ -5503,18 +5509,19 @@ function Own.sectionDemand(n, k, untilOnly)
 end
 
 -- How many of a bag-count goal's item to have: its count, less what the
--- crafts of its section already made would have used (the player's skill
--- past the section's start).
+-- crafts of its section from the goal's step onward already made would have
+-- used (the player's skill past the section's start).
 function Own.needOf(goal)
 	local count = goal.count or 1
 	if not guide or not guide.sections or (goal.t ~= "collect" and goal.t ~= "buy" and goal.t ~= "auction") then return count end
 	if not player then refreshPlayer() end
-	local n = Own.sectionPlan().goals[goal]
+	local plan = Own.sectionPlan()
+	local n, s = plan.goals[goal], plan.goalSteps[goal] or 1
 	local sec = n and guide.sections[n]
 	local rank = sec and skillRank(sec)
 	if not rank or rank <= sec.from then return count end
 	local k = math.min(rank, sec.to)
-	local used = (Own.sectionDemand(n, sec.from)[goal.item] or 0) - (Own.sectionDemand(n, k)[goal.item] or 0)
+	local used = (Own.sectionDemand(n, sec.from, nil, s)[goal.item] or 0) - (Own.sectionDemand(n, k, nil, s)[goal.item] or 0)
 	return math.max(0, count - math.ceil(used - 0.001))
 end
 
