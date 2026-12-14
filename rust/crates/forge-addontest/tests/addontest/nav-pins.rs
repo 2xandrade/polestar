@@ -15,16 +15,21 @@ local function at(wx, wy, extra)
 	return p
 end
 local function frames(layer) return #Pins.GetMinimapFrames(layer) end
+-- On the minimap: a frame on it or on its face (Pins.MinimapFace), which holds the pins, the trail and the areas.
+local function onMinimap(f)
+	local p = f.parent
+	return p ~= nil and (p == Minimap or p == Pins.FACE.frame)
+end
 -- Count SetPoint calls on minimap pin frames.
 local setPoints = 0
 local origSetPoint = stub.Methods.SetPoint
 stub.Methods.SetPoint = function(self, ...)
-	if self.parent == Minimap then setPoints = setPoints + 1 end
+	if onMinimap(self) then setPoints = setPoints + 1 end
 	return origSetPoint(self, ...)
 end
 local function minimapFrameCount()
 	local n = 0
-	for _, f in ipairs(stub.frames) do if f.parent == Minimap then n = n + 1 end end
+	for _, f in ipairs(stub.frames) do if onMinimap(f) then n = n + 1 end end
 	return n
 end
 "#;
@@ -152,7 +157,7 @@ fn a_500_pin_layer_costs_nothing_per_frame_while_the_player_stands_still() {
 		setPoints = 0
 		local updates = 0
 		for _, f in ipairs(stub.frames) do
-			if f.parent == Minimap and f.scripts.OnUpdate then updates = updates + 1 end
+			if onMinimap(f) and f.scripts.OnUpdate then updates = updates + 1 end
 		end
 		stub.advance(3)                                  -- stand still for 3 s
 		r.stillSetPoints = setPoints
@@ -751,6 +756,8 @@ fn map_marks_sit_in_the_icon_pack_s_medallion_with_their_ring_dashed_ring_badge_
 			return r
 		end
 		local r = {}
+		r.defaultBare = draw({ at(20, 20, { icon = "map:kill", size = 16 }) })[1]
+		Polestar.Set("nav.mapIcons", "skin")
 		r.plain = draw({ at(20, 20, { icon = "map:kill", size = 16, backdrop = true }) })[1]
 		r.kit = draw({ at(20, 20, { icon = "map:rare", size = 15, ring = { 1, 0.5, 0.3, 1 }, ring2 = { 1, 0.5, 0.3, 1 }, glow = true, badge = "?" }) })[1]
 		r.focus = draw({ at(20, 20, { icon = "map:quest-turnin", size = 12, state = "focus" }) })[1]
@@ -765,6 +772,7 @@ fn map_marks_sit_in_the_icon_pack_s_medallion_with_their_ring_dashed_ring_badge_
 		local f = Pins.GetMinimapFrames("marks")[1]
 		r.edge.pointer = f.edge:IsShown()
 		emit(r)"#);
+	assert_eq!(out["defaultBare"]["medal"], false, "default nav.mapIcons is bare: no medallion");
 	assert_eq!(
 		out["plain"],
 		json!({ "w": 16, "medal": "polestar", "medalW": 22, "glyph": "icon-kill", "glyphW": 18, "ring": false, "ring2": false, "glow": false, "badge": false, "a": 1, "back": false }),
