@@ -227,19 +227,19 @@ fn polestar_whatsnew_and_about_reopen_it_once_seen() {
 }
 
 #[test]
-fn open_the_guide_list_closes_it_and_opens_the_guide_list_on_its_home_view_with_suggested_for_you() {
+fn open_the_guide_list_keeps_whats_new_open_and_opens_the_guide_list_on_its_home_view_with_suggested_for_you() {
 	let out = run_with(
 		r#"
 		Polestar.UI.Picker.SetView("browse")
 		stub.advance(4)
 		local before = shown()
 		PolestarWhatsNew.GuideList:Click()
-		emit({ before = before, closed = not shown(), picker = PolestarPicker ~= nil and PolestarPicker:IsShown(),
+		emit({ before = before, stillOpen = shown(), picker = PolestarPicker ~= nil and PolestarPicker:IsShown(),
 			view = Polestar.UI.Picker.View() })"#,
 		updated(),
 		"",
 	);
-	assert_eq!(out, json!({ "before": true, "closed": true, "picker": true, "view": "home" }));
+	assert_eq!(out, json!({ "before": true, "stillOpen": true, "picker": true, "view": "home" }));
 }
 
 #[test]
@@ -290,8 +290,8 @@ fn it_says_what_changed_in_six_notes_in_order_and_keeps_the_window_within_one_sc
 }
 
 // A note about a setting leads to it: the whole note answers the pointer (a chevron on its heading's line, its text
-// clear of it) and a click closes What's new and opens the settings on that setting's row, lit. A note with no
-// setting stays text: no click, no chevron.
+// clear of it) and a click opens the settings on that setting's row, lit, while keeping What's new open behind it
+// (only Got it or the X closes What's new). A note with no setting stays text: no click, no chevron.
 #[test]
 fn a_note_about_a_setting_opens_the_settings_on_its_row_and_the_others_stay_text() {
 	let out = run_with(
@@ -311,7 +311,7 @@ fn a_note_about_a_setting_opens_the_settings_on_its_row_and_the_others_stay_text
 		local c = O.ControlByKey("ui.minimal")
 		local pill = rawget(O.view, "psPills") and O.view.psPills[c]
 		local w = O.view.cache[c] or (pill and pill:GetParent():GetParent()) or (O.view.extras[c] and O.view.extras[c]:GetParent())
-		emit({ linked = linked, plain = plainNotes, chevron = chevron, closed = not shown(), settings = PolestarOptions:IsShown(),
+		emit({ linked = linked, plain = plainNotes, chevron = chevron, stillOpen = shown(), settings = PolestarOptions:IsShown(),
 			lit = w ~= nil and rawget(w, "psFlash") ~= nil and w.psFlash:IsShown() })"#,
 		updated(),
 		"",
@@ -319,7 +319,7 @@ fn a_note_about_a_setting_opens_the_settings_on_its_row_and_the_others_stay_text
 	assert_eq!(out["linked"], json!(["Super compact window (alpha)", "Quality-of-life upgrades"]), "the notes linked to settings");
 	assert_eq!(out["plain"].as_array().unwrap().len(), 4, "the other four stay text");
 	assert_eq!(out["chevron"], json!([true, true]), "a chevron, the text clear of it");
-	assert_eq!(out["closed"], true, "What's new closes");
+	assert_eq!(out["stillOpen"], true, "What's new stays open until Got it or X");
 	assert_eq!(out["settings"], true, "the settings open");
 	assert_eq!(out["lit"], true, "on the setting's row, lit");
 }

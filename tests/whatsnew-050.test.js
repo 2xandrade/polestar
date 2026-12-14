@@ -6,7 +6,12 @@
 //   active highlight (and stays synced on external MODE_CHANGED).
 // - Clicking a skin card switches ui.skin live, updates the active card highlight,
 //   and card artwork has mouse disabled so clicking anywhere on the card works.
-// - Clicking "See all skins in Settings" closes What's New and opens Settings on ui.skin.
+// - Clicking "See all skins in Settings" opens Settings on ui.skin above What's New
+//   without closing What's New (only Got it or X closes What's New).
+// - With Polestar_Skins loaded, the 2x6 grid shows the 9 new Polestar looks,
+//   the player's own Class skin, 1 more featured Class skin (Druid, or Warlock
+//   for Druids), and a 12th "See more" card that opens Settings on ui.skin
+//   without closing What's New — never the older Game looks.
 // - Gamepad focus stops include mode cards, skin cards, the all-skins link, and footer.
 // - Reopening reuses pooled cards/frames and hidden What's New does not repaint on
 //   unrelated SETTING_CHANGED events; combat never calls LoadAddOn.
@@ -146,7 +151,56 @@ test('clicking a Skin card switches ui.skin live, highlights it, and keeps card 
 	assert.equal(out.keptScroll, true);
 });
 
-test('clicking See all skins in Settings closes What\'s New and opens Settings on ui.skin', () => {
+test('with Polestar_Skins, skin grid shows 9 new Polestar looks + player class + Druid/Warlock + See more card, never old Game looks', () => {
+	const [warrior] = run(`
+		UnitClass = function() return "Warrior", "WARRIOR", 1 end
+		Polestar.UI.WhatsNew.Show()
+		local F = PolestarWhatsNew
+		local skins = {}
+		for _, c in ipairs(F.Skins or {}) do
+			if c:IsShown() then skins[#skins + 1] = c.psLook end
+		end
+		assert(F.MoreSkins and F.MoreSkins:IsShown(), "See more card shown")
+		F.MoreSkins:Click()
+		local O = Polestar.UI.Options
+		local w = O and O.view and O.view.cache[O.ControlByKey("ui.skin")]
+		emit({
+			skins = skins,
+			moreLabel = F.MoreSkins.Name:GetText(),
+			stayedOpen = F:IsShown(),
+			optionsShown = PolestarOptions ~= nil and PolestarOptions:IsShown(),
+			lit = w ~= nil and rawget(w, "psFlash") ~= nil and w.psFlash:IsShown(),
+		})
+	`, { addons: [{ name: 'Polestar_Skins' }] });
+	assert.deepEqual(warrior.skins, [
+		'celestial', 'obsidian', 'folio', 'tactical', 'halo_craft',
+		'rose_pine', 'nord', 'ember', 'mocha',
+		'class_warrior', 'forest',
+	]);
+	assert.equal(warrior.moreLabel, 'See more');
+	assert.equal(warrior.stayedOpen, true);
+	assert.equal(warrior.optionsShown, true);
+	assert.equal(warrior.lit, true);
+
+	const [druid] = run(`
+		UnitClass = function() return "Druid", "DRUID", 11 end
+		Polestar.UI.WhatsNew.Show()
+		local F = PolestarWhatsNew
+		local skins = {}
+		for _, c in ipairs(F.Skins or {}) do
+			if c:IsShown() then skins[#skins + 1] = c.psLook end
+		end
+		emit({ skins = skins, hasMore = F.MoreSkins ~= nil and F.MoreSkins:IsShown() })
+	`, { addons: [{ name: 'Polestar_Skins' }] });
+	assert.deepEqual(druid.skins, [
+		'celestial', 'obsidian', 'folio', 'tactical', 'halo_craft',
+		'rose_pine', 'nord', 'ember', 'mocha',
+		'forest', 'class_warlock',
+	]);
+	assert.equal(druid.hasMore, true);
+});
+
+test('clicking See all skins in Settings keeps What\'s New open on HIGH strata and opens Settings on ui.skin', () => {
 	const [out] = run(`
 		Polestar.UI.WhatsNew.Show()
 		local F = PolestarWhatsNew
@@ -154,13 +208,28 @@ test('clicking See all skins in Settings closes What\'s New and opens Settings o
 		F.AllSkins:Click()
 		local O = Polestar.UI.Options
 		local w = O and O.view and O.view.cache[O.ControlByKey("ui.skin")]
+		local stayedOpen = F:IsShown()
+		local strata = F:GetFrameStrata()
+		local optStrata = PolestarOptions and PolestarOptions:GetFrameStrata()
+		F.Close:Click()
+		local closedByX = not F:IsShown()
 		emit({
-			closed = not F:IsShown(),
+			stayedOpen = stayedOpen,
+			strata = strata,
+			optStrata = optStrata,
 			optionsShown = PolestarOptions ~= nil and PolestarOptions:IsShown(),
 			lit = w ~= nil and rawget(w, "psFlash") ~= nil and w.psFlash:IsShown(),
+			closedByX = closedByX,
 		})
 	`);
-	assert.deepEqual(out, { closed: true, optionsShown: true, lit: true });
+	assert.deepEqual(out, {
+		stayedOpen: true,
+		strata: 'HIGH',
+		optStrata: 'HIGH',
+		optionsShown: true,
+		lit: true,
+		closedByX: true,
+	});
 });
 
 test('reopening reuses pooled cards, gamepad discovers interactive stops, and hidden window skips unrelated repaints', () => {

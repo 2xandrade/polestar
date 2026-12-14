@@ -284,6 +284,7 @@ local SKIN_COLS, SKIN_GAP, SKIN_THUMB_H, SKIN_NAME_H = 6, 8, 44, 20
 local SKIN_H = 4 + SKIN_THUMB_H + SKIN_NAME_H
 
 local F
+local openSetting -- forward
 local pending -- nil | "login" | "asked": waiting for the moment it may open
 local hookedRC
 local section -- the layout section is in this showing (UI/LayoutCard.lua)
@@ -308,8 +309,52 @@ local function lookInUse()
 	return Theme.SkinId and Theme.SkinId() or Theme.SkinKey()
 end
 
-local function isCuratedLook(ch)
-	return ch.group == "polestar" or ch.group == "game" or not ch.addon
+local CLASS_SKIN = {
+	DRUID = "forest",
+	WARRIOR = "class_warrior",
+	PALADIN = "class_paladin",
+	HUNTER = "class_hunter",
+	ROGUE = "class_rogue",
+	PRIEST = "class_priest",
+	SHAMAN = "class_shaman",
+	MAGE = "class_mage",
+	WARLOCK = "class_warlock",
+}
+local FEATURED_CLASSES = { "forest", "class_warlock", "class_mage", "class_paladin" }
+
+-- Showcase the 9 new Polestar looks + 2 new Class looks (the player's own
+-- class skin first, then Druid — or Warlock if the player is a Druid), leaving
+-- slot 12 of the 2x6 grid for the "See more" card. Falls back to built-in looks
+-- when Polestar_Skins is not loaded.
+local function showcaseLooks(choices)
+	local list, byId, hasPolestar = {}, {}, false
+	for _, ch in ipairs(choices) do
+		byId[ch.value] = ch
+		if ch.group == "polestar" then
+			hasPolestar = true
+			list[#list + 1] = ch
+		end
+	end
+	if not hasPolestar then
+		for _, ch in ipairs(choices) do
+			if not ch.addon then list[#list + 1] = ch end
+		end
+		return list
+	end
+	local picked, added = {}, 0
+	local function addClass(id)
+		if added >= 2 or not id or picked[id] or not byId[id] then return end
+		picked[id] = true
+		added = added + 1
+		list[#list + 1] = byId[id]
+	end
+	local classTag = UnitClass and select(2, UnitClass("player"))
+	if classTag then addClass(CLASS_SKIN[classTag]) end
+	for _, id in ipairs(FEATURED_CLASSES) do addClass(id) end
+	for _, ch in ipairs(choices) do
+		if ch.group == "class" then addClass(ch.value) end
+	end
+	return list
 end
 
 local function skinOutline(c)
@@ -419,6 +464,60 @@ local function buildSkinCard(parent, cardW)
 	return r
 end
 
+local function paintMoreSkinCard(r)
+	paintSkinOutline(r, Theme.Wash("border"))
+	local pr, pg, pb = Theme.Color("panelAlt")
+	r.ArtBg:SetVertexColor(pr, pg, pb, 0.72)
+	W.Color(r.Glyph, "accent")
+	W.Color(r.Name, "accent")
+	W.Color(r.Arrow, "accent")
+	local nameW = max(24, (r.psCardW or 80) - 22)
+	r.Name:SetWidth(nameW)
+	r.Name:SetText(L["See more"])
+	W.FitText(r.Name, nameW)
+end
+
+local function buildMoreSkinCard(parent, cardW)
+	local r = CreateFrame("Button", nil, parent)
+	r.psCardW = cardW
+	r:SetSize(cardW, SKIN_H)
+	W.Fill(r, "panel", "BACKGROUND", -6)
+	W.Hover(r)
+	skinOutline(r)
+	r.Art = CreateFrame("Frame", nil, r)
+	r.Art:SetPoint("TOPLEFT", r, "TOPLEFT", 4, -4)
+	r.Art:SetSize(cardW - 8, SKIN_THUMB_H)
+	r.Art:EnableMouse(false)
+	r.Art:EnableMouseWheel(false)
+	r.ArtBg = r.Art:CreateTexture(nil, "BACKGROUND", nil, -5)
+	r.ArtBg:SetTexture(Theme.Media("white"))
+	r.ArtBg:SetAllPoints(r.Art)
+	r.Glyph = W.Tex(r.Art, "ARTWORK", "palette", "accent")
+	r.Glyph:SetSize(20, 20)
+	r.Glyph:SetPoint("CENTER", r.Art, "CENTER", 0, 0)
+	r.Name = W.Text(r, "small", "accent")
+	r.Name:SetPoint("TOPLEFT", r.Art, "BOTTOMLEFT", 2, 0)
+	r.Name:SetHeight(SKIN_NAME_H)
+	r.Name:SetJustifyH("LEFT")
+	r.Name:SetWordWrap(false)
+	r.Arrow = W.Tex(r, "OVERLAY", "chevron-right", "accent")
+	r.Arrow:SetSize(9, 9)
+	r.Arrow:SetPoint("RIGHT", r, "BOTTOMRIGHT", -5, floor(SKIN_NAME_H / 2))
+	r:SetScript("OnClick", ns.Hook("click WhatsNew more skins", function()
+		openSetting("ui.skin")
+	end))
+	r:HookScript("OnEnter", function(self)
+		W.Tooltip(self, "ANCHOR_TOP", L["See all skins in Settings"], { L["Click to open this setting."] })
+	end)
+	r:HookScript("OnLeave", function(self)
+		W.HideTooltip(self)
+	end)
+	W.Painter(r, function(self)
+		if F and F:IsShown() then paintMoreSkinCard(self) end
+	end)
+	return r
+end
+
 -- Seen: the newest notes shown, and the 0.4.3 layout choice not due (LC.Due).
 local function seen()
 	local lc = LC()
@@ -449,17 +548,26 @@ local function keep()
 	close()
 end
 
+openSetting = function(key)
+	if not (key and UI.ShowSetting) then return end
+	UI.ShowSetting(key)
+	local opt = _G.PolestarOptions
+	if opt and opt.Raise then opt:Raise() end
+end
+
 -- The guide list on its home view: the open tabs, then "Suggested for you".
+-- What's new stays open behind it until Got it or the ✕ closes it.
 local function openGuideList()
-	keep()
 	UI.ShowPicker()
 	if UI.Picker and UI.Picker.SetView then UI.Picker.SetView("home") end
+	local picker = _G.PolestarPicker
+	if picker and picker.Raise then picker:Raise() end
 end
 
 local function build()
 	local K = UI.Welcome.Kit
 	F = CreateFrame("Frame", "PolestarWhatsNew", ns.UIParent)
-	F:SetFrameStrata("DIALOG")
+	F:SetFrameStrata("HIGH")
 	F:SetToplevel(true)
 	F:SetClampedToScreen(true)
 	F:EnableMouse(true)
@@ -517,8 +625,7 @@ local function build()
 	ss.Head = W.Text(ss, "heading", "text")
 	ss.Head:SetText(L["Try the new 0.5 skins"])
 	ss.AllSkins = W.Link(ss, L["See all skins in Settings"], function()
-		close()
-		if UI.ShowSetting then UI.ShowSetting("ui.skin") end
+		openSetting("ui.skin")
 	end)
 	ss.AllSkins.psTip = L["Click to open this setting."]
 	ss.Sub = K.para(ss, "note", "textMuted", K.CW, 3)
@@ -602,8 +709,9 @@ end
 
 -- A note about a setting leads to it: the whole note answers the pointer
 -- (the hover wash, a chevron on its heading's line) and a click opens the
--- settings on that setting's row (UI.ShowSetting), What's new closing. A
--- note with no setting stays text: no wash, no click.
+-- settings on that setting's row (UI.ShowSetting) while keeping What's new
+-- open behind it until Got it or the ✕ closes it. A note with no setting
+-- stays text: no wash, no click.
 local function linkNote(p, n, key)
 	n.psSetting = key
 	if not key then
@@ -616,9 +724,7 @@ local function linkNote(p, n, key)
 		local b = CreateFrame("Button", nil, p)
 		W.Hover(b)
 		b:SetScript("OnClick", ns.Hook("click WhatsNew b", function()
-			local k = n.psSetting
-			close()
-			if k and UI.ShowSetting then UI.ShowSetting(k) end
+			openSetting(n.psSetting)
 		end))
 		b:SetScript("OnEnter", function(self)
 			W.Color(n.Chevron, "text")
@@ -690,10 +796,7 @@ local function layoutSkinSection(K, y)
 	sy = sy + floor(ss.Sub:GetStringHeight() + 0.5) + 10
 
 	local choices = Theme.SkinChoices and Theme.SkinChoices() or {}
-	local list = {}
-	for _, ch in ipairs(choices) do
-		if isCuratedLook(ch) then list[#list + 1] = ch end
-	end
+	local list = showcaseLooks(choices)
 	local cardW = floor((K.CW - SKIN_GAP * (SKIN_COLS - 1)) / SKIN_COLS)
 	if #list > 0 then
 		for k, ch in ipairs(list) do
@@ -730,7 +833,29 @@ local function layoutSkinSection(K, y)
 			r:Show()
 			paintSkinCard(r)
 		end
-		sy = sy + math.ceil(#list / SKIN_COLS) * (SKIN_H + SKIN_GAP) - SKIN_GAP + 8
+		local total = #list
+		local showMore = #choices > #list
+		local m = rawget(ss, "psMoreCard")
+		if showMore then
+			if not m then
+				m = buildMoreSkinCard(ss, cardW)
+				ss.psMoreCard = m
+				F.MoreSkins = m
+			end
+			total = total + 1
+			m.psCardW = cardW
+			m:SetSize(cardW, SKIN_H)
+			m.Art:SetSize(cardW - 8, SKIN_THUMB_H)
+			local col, row = (total - 1) % SKIN_COLS, floor((total - 1) / SKIN_COLS)
+			K.place(m, col * (cardW + SKIN_GAP), sy + row * (SKIN_H + SKIN_GAP))
+			m:Show()
+			paintMoreSkinCard(m)
+		elseif m then
+			m:Hide()
+		end
+		sy = sy + math.ceil(total / SKIN_COLS) * (SKIN_H + SKIN_GAP) - SKIN_GAP + 8
+	elseif rawget(ss, "psMoreCard") then
+		ss.psMoreCard:Hide()
 	end
 	for k = #list + 1, #ss.Cards do ss.Cards[k]:Hide() end
 

@@ -5021,6 +5021,7 @@ L["Click to wear this look."] = "Нажмите, чтобы применить �
 L["Switch between Full Mode and Lite Mode anytime in Settings."] = "Переключайтесь между полным и облегчённым режимом в любое время в Настройках."
 L["Try the new 0.5 skins"] = "Новые темы 0.5"
 L["See all skins in Settings"] = "Все темы в Настройках"
+L["See more"] = "Ещё"
 L["18 new looks and matching 3D arrows. Click any card to wear it now, or browse all 21 (including 9 Class looks) in Settings."] = "18 новых тем и 3D-стрелок. Нажмите на карточку для примерки или откройте все 21 (включая 9 классовых) в Настройках."
 L["Existing Polestar, Halo, and Hearth setups upgrade smoothly to Celestial, Halo, and Folio."] = "Текущие настройки Polestar, Halo и Hearth плавно перейдут на Celestial, Halo и Folio."
 L["Also in 0.5.0"] = "Также в 0.5.0"
