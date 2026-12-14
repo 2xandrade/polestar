@@ -6364,28 +6364,20 @@ function Own.goalDoneLive(s, g, goal)
 		local goals = guide.steps[s].goals
 		local leads = true -- nothing but gotos after it: it leads into the next step
 		local gone = false -- quest work after it that is no longer this character's
-		local stretchDone, stretchOpen, inStretch = false, false, true
+		local blocked = false
 		for j = g + 1, #goals do
 			local later = goals[j]
 			if later.t == "goto" then
-				if goalApplies(later) then
-					if arrived[later] or checked(s, j) then return true end
-					inStretch = false
-				end
+				if (arrived[later] or checked(s, j)) and goalApplies(later) then return true end
 			elseif later.t ~= "note" and goalApplies(later) then
+				local d = goalDone(s, j, later)
+				if not blocked and d then return true end
+				if not d and not later.optional and not Own.goalSkipped(s, j) then blocked = true end
 				leads = false
-				if inStretch then
-					if goalDone(s, j, later) then
-						stretchDone = true
-					elseif not later.optional and not Own.goalSkipped(s, j) then
-						stretchOpen = true
-					end
-				end
 			elseif later.quest and not later.optional and Guides.Matches(later.only, player) and layoutOf(guide).accepts[later.quest] then
 				gone = true
 			end
 		end
-		if stretchDone and not stretchOpen then return true end
 		-- The way to quest work that left the route (a grey quest's objectives
 		-- left out with its accept, an escort the player chose to skip, a
 		-- profession quest without the profession) leads nowhere: done, so the
@@ -8967,12 +8959,12 @@ function Own.samePlaceHeader(gotoGoal, other)
 	if not (m1 and x1 and y1 and m2 and x2 and y2) then return true end
 	local C = Compat()
 	local c1, wx1, wy1 = C.MapToWorld(m1, x1, y1, f1)
-	local limit = math.max(gotoGoal.r or 0, 30)
+	local limit = math.max(gotoGoal.r or 0, 120)
 	local function within(mx, px, py, fx)
 		local c2, wx2, wy2 = C.MapToWorld(mx, px, py, fx)
 		if not (c1 and c2) then
 			if m1 ~= mx then return false end
-			return ((x1 - px) ^ 2 + (y1 - py) ^ 2) <= 1.5 ^ 2
+			return ((x1 - px) ^ 2 + (y1 - py) ^ 2) <= 4 ^ 2
 		end
 		if c1 ~= c2 then return false end
 		return ((wx1 - wx2) ^ 2 + (wy1 - wy2) ^ 2) <= limit * limit
