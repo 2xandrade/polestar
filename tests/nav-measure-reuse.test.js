@@ -127,6 +127,42 @@ test('FindMany does not search a target that comes with its price', () => {
 	assert.equal(answer.checked, true);
 });
 
+test('FindMany publishes a price a target came with as the batch starts, before the next target is searched', () => {
+	const parts = navParts(path.join(ADDONS, 'Polestar_Nav'));
+	const before = parts.map(n => `stub.packs[${JSON.stringify(n)}] = {${tocFiles(n).map(p => JSON.stringify(p)).join(',')}}`);
+	const first = (seed) => runAddon({
+		stubs: ['stub_world.lua', 'stub_encoding.lua', 'stub_packs.lua'],
+		before: ["stub.clientBuild = '70532'", ...before].join('\n'),
+		addons: [{ name: 'Polestar', files: ['Core/Init.lua', 'Core/Compat.lua', 'Nav/Nav.xml'] }, 'Polestar_Nav'],
+		script: `
+			local p, frames = Polestar_NavEngine, {}
+			p.after = function(f) frames[#frames + 1] = f end
+			-- Every slice is spent at once: the search of the second target takes many.
+			local now = 0
+			p.clock = function() now = now + 5 return now end
+			local corner = {x=-4843.75, y=-881.25, z=502}
+			local landing = {x=-4842.3, y=-861, z=502, first=true, ${seed}}
+			local master = {x=-4821.1, y=-1152.4, z=502.3}
+			local result, slices = { progress = 0 }, 0
+			p.FindMany(0, corner, {landing, master}, function(costs)
+				result.slices, result.done = slices, type(costs[2]) == "number"
+			end, {profile='Alliance', walkLevel=23}, true, function(costs)
+				result.progress = result.progress + 1
+				if not result.at and type(costs[1]) == "number" then
+					result.at, result.price, result.other = slices, costs[1], costs[2] ~= nil
+				end
+			end)
+			while #frames > 0 do slices = slices + 1 table.remove(frames, 1)() end
+			emit(result)`,
+	}).emitted[0];
+	const kept = first('known=12345.5, knownYards=12000');
+	assert.equal(kept.done, true, 'the batch finished');
+	assert.ok(kept.slices > 100, `the second target's search took many slices (${kept.slices})`);
+	assert.ok(kept.at <= 2, `the kept price is published as the batch starts (slice ${kept.at} of ${kept.slices})`);
+	assert.equal(kept.price, 12345.5);
+	assert.equal(kept.other, false, 'the other target is still unpriced then');
+});
+
 test('a walk kept from an earlier batch is carried only into a batch that may keep it', () => {
 	const out = run(`
 		local c, gx, gy = target(600, 0)

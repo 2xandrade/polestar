@@ -821,6 +821,7 @@ function Path.FindMany(map, from, targets, callback, opts, reverse, progress)
 		costs = costs,
 		yards = yards,
 		walkChecked = checked,
+		valid = checked, -- a price it came with is published as it starts (`progress`), not at the next search's end
 		radius = 0,
 		revision = 0,
 		progressRev = 0,
