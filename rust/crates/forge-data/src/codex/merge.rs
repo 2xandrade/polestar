@@ -643,13 +643,7 @@ fn public_bring(public: &V, quest_id: f64, objectives: &V) -> Vec<[f64; 2]> {
 /// Rendezvous's Squire Rowe 17804, who calls Reginald Windsor 12580 to the gates). Lookup's quest steps get a talk
 /// goal for each before the turn-in.
 fn public_talk(public: &V, quest_id: f64, q: &V) -> Vec<f64> {
-	let objective_npcs: Vec<f64> = q
-		.get("objectives")
-		.items()
-		.iter()
-		.filter(|o| matches!(o.get("type").as_str(), Some("talk" | "kill")))
-		.filter_map(|o| whole_id(&o.get("id")))
-		.collect();
+	let objective_npcs: Vec<f64> = q.get("objectives").items().iter().filter(|o| matches!(o.get("type").as_str(), Some("talk" | "kill"))).filter_map(|o| whole_id(&o.get("id"))).collect();
 	let end_npcs: Vec<f64> = q.get("end").get("npc").items().iter().filter_map(whole_id).collect();
 	let mut steps = mechanics_entry(public, quest_id).get("steps").items();
 	steps.sort_by(|a, b| ord(a.get("n").num() - b.get("n").num()));
