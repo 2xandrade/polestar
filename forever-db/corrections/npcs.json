@@ -610,6 +610,16 @@
 		},
 		"note": "Both factions turn in Flickering Flames in Kalimdor and Flickering Flames in the Eastern Kingdoms at their own celebrations."
 	},
+	"32631": {
+		"set": {
+			"faction": "A"
+		},
+		"source": {
+			"kind": "tdb",
+			"ref": "Alfred Copperworth, creature 32631, faction template 2007. Forever’s NPC data lists Alliance reaction."
+		},
+		"note": "Alfred Copperworth serves the Alliance in the Alterac Mountains. Keep him out of Horde cooking supplies and vendor stops."
+	},
 	"209797": {
 		"set": {
 			"rank": 1
