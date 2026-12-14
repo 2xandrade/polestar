@@ -84,13 +84,20 @@ local function lineText()
 end
 GF.LookAt(2); stub.advance(0.5); GF.Refill(); stub.advance(0.5)
 local initial = lineText()
+local refills = 0
+local origRefill = GF.Refill
+GF.Refill = function(...) refills = refills + 1; return origRefill(...) end
+stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.5)
+local unchangedRefills = refills
+GF.Refill = origRefill
 table.remove(off, 4)
 stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.5)
 local afterAbandon = lineText()
 table.remove(off, 3)
 stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.5)
 local belowNudge = lineText()
-emit({ initial = initial, afterAbandon = afterAbandon, belowNudge = belowNudge })` }).emitted;
+emit({ initial = initial, unchangedRefills = unchangedRefills, afterAbandon = afterAbandon, belowNudge = belowNudge })` }).emitted;
+	assert.equal(out.unchangedRefills, 0, 'routine QUEST_LOG_UPDATE without off-route change must not call GF.Refill');
 	assert.equal(out.initial, "4 quests aren't part of your route");
 	assert.equal(out.afterAbandon, "3 quests aren't part of your route");
 	assert.equal(out.belowNudge, undefined);

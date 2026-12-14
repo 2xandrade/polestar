@@ -3852,6 +3852,7 @@ GF.Part(function(GF)
 				model.offRoute = P and P.OffRoute and P.OffRoute() or false
 			end
 			local off = model.offRoute
+			model.offRouteSig = GF.OffRouteSig(off)
 			if GF.offRouteClosed and (not off or #off < GF.offRouteClosed) then
 				GF.offRouteClosed = (off and #off >= GF.OFF_ROUTE_NUDGE) and #off or nil
 			end
@@ -5038,13 +5039,24 @@ GF.Part(function(GF)
 		-- and a step's off-route line counts them via RoutePlan.OffRoute: one
 		-- taken, handed in or abandoned clears the cached list and paints it
 		-- afresh.
+		function GF.OffRouteSig(off)
+			if not off or #off == 0 then return "" end
+			local ids = {}
+			for i = 1, #off do ids[i] = tostring(off[i].quest or "") end
+			return table.concat(ids, ",")
+		end
 		ns.On("QUEST_LOG_REFRESH", function()
 			model.offRoute = nil
 			if not (F and F:IsShown() and ns.IsLoggedIn()) then return end
 			if state == "complete" then
 				GF.Render()
 			elseif state == "steps" and GF.live and GF.On("leftOut") and GF.On("questLogNotices") then
-				GF.Refill()
+				local P = ns.RoutePlan
+				local cur = P and P.OffRoute and P.OffRoute() or false
+				model.offRoute = cur
+				if GF.OffRouteSig(cur) ~= model.offRouteSig then
+					GF.Refill()
+				end
 			end
 		end)
 		-- Into or out of the zone of the guide the complete page offers next: its heading follows ("You're in
