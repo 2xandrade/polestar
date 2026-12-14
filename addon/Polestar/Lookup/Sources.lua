@@ -124,8 +124,8 @@ end
 Lookup.PlayerInfo = playerInfo
 
 local function sideOK(code, p)
-	if not code or code == "AH" or not p.code then return true end
-	return code:find(p.code, 1, true) ~= nil
+	if not code or code == "AH" then return true end
+	return p.code ~= nil and code:find(p.code, 1, true) ~= nil
 end
 
 local function sideText(code)

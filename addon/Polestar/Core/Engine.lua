@@ -23578,6 +23578,12 @@ ns.RegisterEvent("UNIT_SPELLCAST_SUCCEEDED", function(_, unit, cast, spellID)
 	if hit then requestUpdate() end
 end, "player")
 
+ns.On("PLAYER_FACTION_CHANGED", function()
+	Own.laterCache.ids = nil
+	refreshPlayer()
+	requestUpdate()
+end)
+
 ns.RegisterEvent("PLAYER_LEVEL_UP", function(_, level)
 	if type(level) == "number" and level > levelSeen then levelSeen = level end
 	Own.clearMarks()
