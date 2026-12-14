@@ -8,8 +8,8 @@
 return {
 	-- Guide
 	-- {area:2057} Scholomance · {item:20134} Skyfury Helm
-	["A {area:2057} fight at 60 for faction reputation and experience; the {item:20134} may be gone in Forever."] = "",
-	["200 faction reputation"] = "",
+	["A {area:2057} fight at 60 for faction reputation and experience; the {item:20134} may be gone in Forever."] = "Бой в {area:2057} на 60-м уровне ради репутации с фракцией и опыта; предмет {item:20134} может отсутствовать в Forever.",
+	["200 faction reputation"] = "200 репутации с фракцией",
 
 	-- Step 1: Sagorne Creststrider
 	-- {npc:13417} Sagorne Creststrider · {object:172957} Valley of Wisdom

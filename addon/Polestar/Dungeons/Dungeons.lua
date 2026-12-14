@@ -150,7 +150,7 @@ end
 -- (Polestar.Names), in place: quest titles, start and finish points, items
 -- (rewards, starting items, keys), boss names and the quests' boss lists.
 -- English stays where the language has no name.
-local ITEM_KEYS = { item = true, startItem = true, items = true }
+local ITEM_KEYS = { item = true, startItem = true, items = true, from = true }
 local NAMED = { npc = true, object = true, item = true }
 
 local function localise(N, t, key)
@@ -164,7 +164,7 @@ local function localise(N, t, key)
 			t.title = N.Quest(id) or t.title
 		elseif t.name then
 			local kind = NAMED[t.kind] and t.kind or (ITEM_KEYS[key] and "item")
-			if kind then t.name = N.Get(kind, id) or t.name end
+			if kind then t.name = N.Get(kind, id, t.name) or t.name end
 		end
 	elseif itemWas and t.name == itemWas then
 		t.name = t.item.name -- a key named after its item
