@@ -121,10 +121,14 @@ local function build()
 			if def and not found then
 				-- Read outside the pcall: the pace yields there (a yield can't
 				-- cross a pcall).
-				local ok, got = pcall(scan, G, G.ReadSteps(def, MARKS, pace), player)
+				local steps, fromSource = G.ReadSteps(def, MARKS, pace)
+				local ok, got = pcall(scan, G, steps, player)
 				if ok then
 					found = got
 					scanned[def] = got
+					if ns.Unlocks and ns.Unlocks.SeedSteps then
+						pcall(ns.Unlocks.SeedSteps, def, steps, fromSource)
+					end
 				elseif ns.NoteError then
 					ns.NoteError(got)
 				end
