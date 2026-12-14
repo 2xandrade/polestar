@@ -1,6 +1,6 @@
 'use strict';
 // A stray off the drawn walk waits as long as the last stray's search cost (Nav/Walk.lua Walk.Aim: Walk.costWait times
-// the router milliseconds that walk took, job.cpu, as seconds, at most ASK_FAR_EVERY = 10 s): each ask searches the whole
+// the router milliseconds that walk took, job.cpu, as seconds, at most Walk.costMax = 5 s, and not indoors or in a capital): each ask searches the whole
 // walk again, and one every few seconds kept the router at several percent of every frame for as long as a player rode
 // beside the line. A cheap search keeps the usual ASK_EVERY (2 s); a goal's first search does not count, and a new goal
 // asks at once; turning back toward the goal after walking away forgets the cost (#4873).
@@ -102,12 +102,28 @@ const SECOND = (cpu, waits) => `
 	assert(stray(${cpu}) == 2)
 	emit(sample(120, -300, { ${waits} }))`;
 
-test('after a stray\'s search of 400 ms a further stray asks again only after 10 s, ASK_FAR_EVERY', () => {
-	assert.deepEqual(run(SECOND(400, '7, 3')), [2, 3], 'not 7 s on, asked at 10 s');
+test('after a stray\'s search of 400 ms a further stray asks again after 5 s, Walk.costMax, not 2 or 32', () => {
+	assert.deepEqual(run(SECOND(400, '4.5, 0.6')), [2, 3], 'not 4.7 s on, asked at 5.3 s');
 });
 
-test('the wait is the stray search\'s router time times Walk.costWait: 100 ms wait 8 s, not 2', () => {
-	assert.deepEqual(run(SECOND(100, '5, 3')), [2, 3], 'still waiting at 5 s, asked at 8 s');
+test('the wait is the stray search\'s router time times Walk.costWait: 50 ms wait 4 s, not 2', () => {
+	assert.deepEqual(run(SECOND(50, '3.5, 0.6')), [2, 3], 'still waiting at 3.7 s, asked at 4.3 s');
+});
+
+test('indoors a stray asks at the usual 2 s rate, whatever the last one cost', () => {
+	assert.deepEqual(run(`
+		start(5)
+		assert(stray(400) == 2)
+		nav.indoors = true
+		emit(sample(120, -300, { 1, 1.2 }))`), [2, 3], 'not at 1.2 s, asked at 2.4 s');
+});
+
+test('in a capital a stray asks at the usual 2 s rate, its open streets too', () => {
+	assert.deepEqual(run(`
+		start(5)
+		assert(stray(400) == 2)
+		N.travel.ZoneOf = function() return 1453 end -- Stormwind
+		emit(sample(120, -300, { 1, 1.2 }))`), [2, 3], 'not at 1.2 s, asked at 2.4 s');
 });
 
 test('after a cheap stray search (10 ms) the usual 2 s rate holds', () => {
@@ -124,13 +140,13 @@ test('the first search of a goal, however long, does not hold its first stray ba
 		emit(sample(60, -200, { 1, 2 }))`), [1, 2], 'not at 1 s, asked at 3 s: the usual rate');
 });
 
-test('only the router time matters, not the frames it took: 1 frame and 100 frames of 100 ms wait the same', () => {
+test('only the router time matters, not the frames it took: 1 frame and 100 frames of 50 ms wait the same', () => {
 	const waits = (frames) => run(`
 		start(5)
 		sample(60, -200, { 2.2 })
 		fake.last().frames = ${frames}
-		fake.resolve(100, 60, -200, 60, -400, 0, -600)
-		emit(sample(120, -300, { 5, 3 }))`);
+		fake.resolve(50, 60, -200, 60, -400, 0, -600)
+		emit(sample(120, -300, { 3.5, 0.6 }))`);
 	assert.deepEqual(waits(1), [2, 3]);
 	assert.deepEqual(waits(100), [2, 3]);
 });
@@ -187,7 +203,7 @@ test('an accepted terminal refinement installs its walk and keeps the previous s
 	const out = run(`
 		local r = {}
 		start(5)
-		stray(100)
+		stray(50)
 		local c, x, y, z = N.GetTargetWorld()
 		nav.place(0, -590)
 		N.Sample()
@@ -199,12 +215,12 @@ test('an accepted terminal refinement installs its walk and keeps the previous s
 		local _, dist = N.Sample()
 		r.dist = math.floor(dist + 0.5)
 		r.cost = N.walk.away.cost
-		r.later = sample(120, -300, { 3, 4, 2 })
+		r.later = sample(120, -300, { 3.5, 0.6 })
 		emit(r)`);
 	assert.equal(out.refined, 3, 'the refinement asked');
 	assert.equal(out.dist, 10, 'its walk, 10 yd to the goal, is the live one');
-	assert.equal(out.cost, 100, 'the stray cost stands');
-	assert.deepEqual(out.later, [3, 3, 4], 'the stray still waits 8 s for its 100 ms');
+	assert.equal(out.cost, 50, 'the stray cost stands');
+	assert.deepEqual(out.later, [3, 4], 'the stray still waits 4 s for its 50 ms');
 });
 
 // Regression guard: a refinement refused before it installs (no dry sight) changes nothing either.
@@ -212,14 +228,14 @@ test('a refused terminal refinement leaves the cost alone', () => {
 	const out = run(`
 		local r = {}
 		start(5)
-		stray(100)
+		stray(50)
 		local c, x, y, z = N.GetTargetWorld()
 		nav.place(0, -590)
 		N.walk.RefineTerminal(c, 0, -590, x, y, z)
 		fake.resolve(1, 0, -590, 0, -600)
-		r.later = sample(120, -300, { 3, 4, 2 })
+		r.later = sample(120, -300, { 3.5, 0.6 })
 		emit(r)`);
-	assert.deepEqual(out.later, [3, 3, 4], 'the stray still waits 8 s for its 100 ms');
+	assert.deepEqual(out.later, [3, 4], 'the stray still waits 4 s for its 50 ms');
 });
 
 test('turning back toward the goal after walking away forgets the cost: the usual 2 s again', () => {
@@ -256,7 +272,7 @@ test('riding on toward the goal, nearer along the walk, keeps the cost: only tur
 		emit(sample(120, -240, { 2, 9 }))`), [2, 3], 'still waiting at 4.7 s, asked at 11.7 s');
 });
 
-// A stray whose search finds no walk sets no cost and ends the one before it (a 400 ms stray, 10 s hold, seeds each test):
+// A stray whose search finds no walk sets no cost and ends the one before it (a 400 ms stray, 5 s hold, seeds each test):
 // the retry that follows is no stray's, and its (long, 300 ms) search must not set one. After the failure the next search asked is answered at once (the walk's retry
 // within 2 s after "no safe walking route", else the one asked 61 s on when the player has moved 40 yd); the next stray,
 // 3 s on, then asks at the usual rate.
@@ -308,7 +324,7 @@ test('a stray on a continent with no walking map leaves no cost for the retry th
 });
 
 // A goal at a height, its stray's walk found by a retry (the search without the height after the one with it found no
-// walk): the cost is both searches' router time, 40 + 60 ms = 100 ms = 8 s, not the first's (3.2 s) or the retry's (4.8 s).
+// walk): the cost is both searches' router time, 20 + 30 ms = 50 ms = 4 s, not the first's (2 s) or the retry's (2.4 s).
 test('a stray whose search was retried costs both searches', () => {
 	assert.deepEqual(run(`
 		nav.place(0, 0)
@@ -316,9 +332,9 @@ test('a stray whose search was retried costs both searches', () => {
 		N.Sample()
 		fake.resolve(5, 0, 0, 0, -300, 0, -600)
 		sample(60, -200, { 2.2 })
-		fake.fail(40, "unreachable")
-		fake.resolve(60, 60, -200, 60, -400, 0, -600)
-		emit({ calls(), sample(120, -300, { 6.5, 2 }) })`), [3, [3, 4]], 'waiting at 6.7 s after the ask (not 3.2 s or 4.8 s), asked at 8.7 s');
+		fake.fail(20, "unreachable")
+		fake.resolve(30, 60, -200, 60, -400, 0, -600)
+		emit({ calls(), sample(120, -300, { 3.5, 0.6 }) })`), [3, [3, 4]], 'waiting at 3.7 s after the ask (not 2 s or 2.4 s), asked at 4.3 s');
 });
 
 // Turning back while the stray's search is still running (#4873: asked again within 2 s): the answer that lands after
@@ -375,5 +391,5 @@ test('a floor-correction search that replaces a stray in flight sets no cost', (
 	assert.deepEqual(out.floor, [3, 40]);
 	assert.equal(out.cost, false, 'the replacement\'s answer is no stray\'s');
 	// At least the stray's own ask (a build that tracks the floor less closely adds the floor re-ask of that one, so no exact count).
-	assert.ok(out.next[0] > out.floor[0], 'the next stray asks at the usual rate, not after 10 s');
+	assert.ok(out.next[0] > out.floor[0], 'the next stray asks at the usual rate, not after 5 s');
 });

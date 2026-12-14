@@ -376,8 +376,8 @@ local askedAt = -huge
 -- when its walk comes in. (A field, not locals, as Walk.dropped.)
 Walk.away = { n = 0 }
 -- A stray waits at least Walk.costWait times the router time of the last stray's search (its milliseconds as seconds), at most
--- ASK_FAR_EVERY seconds (Walk.Aim).
-Walk.costWait = 80
+-- Walk.costMax seconds, and not at all for it indoors or in a capital (Walk.Aim).
+Walk.costWait, Walk.costMax = 80, 5
 local failed = false
 local failAt, failX, failY = 0, 0, 0
 local failAgain = false -- false: the goal's quick re-ask (FAIL_AGAIN) unused; true: owed; nil: spent
@@ -2133,14 +2133,18 @@ function Walk.Aim(pc, px, py, goalC, goalX, goalY, handmade, goalZ, stop, checke
 	local every = lastLeft > ASK_FAR and ASK_FAR_EVERY or ASK_EVERY
 	if away.n > 0 then every = math.min(math.max(every, ASK_EVERY * 2 ^ away.n), ASK_FAR_EVERY) end
 	-- A stray also waits Walk.costWait times as long as the last stray's search took (the router milliseconds it spent, job.cpu,
-	-- as seconds), up to ASK_FAR_EVERY: each ask searches the whole walk again (13,000-130,000 expansions, 55-660 ms), and
+	-- as seconds), up to Walk.costMax: each ask searches the whole walk again (13,000-130,000 expansions, 55-660 ms), and
 	-- one every few seconds kept the router at several percent of every frame for as long as a player rode straight at the
 	-- goal beside the line. Its time, not its frames: the slice and the frame rate do not change what a search costs. A
 	-- search of up to 25 ms (2 s at 80 times) keeps the rate above. The goal's first search does not count (its caches and
 	-- packs load in it), nor does a baked leg or a new goal: the first stray of a goal asks at the usual rate. Turning
 	-- back toward the goal after walking away forgets the cost as it does the doublings (riding on toward it keeps it).
+	-- No longer than Walk.costMax: behind a hill or a cliff the arrow points back at the old walk for as long as this
+	-- waits. Indoors and in a capital a wall is nearly always between, and the follower has no sight there: no wait.
 	local cost = away.cost
-	if cost then every = math.max(every, math.min(cost * Walk.costWait / 1000, ASK_FAR_EVERY)) end
+	if cost and outdoors and not city.Here(pc, px, py) then
+		every = math.max(every, math.min(cost * Walk.costWait / 1000, Walk.costMax))
+	end
 	local ax0, ay0 = Walk.askX, Walk.askY
 	local moved = not ax0 or (px - ax0) * (px - ax0) + (py - ay0) * (py - ay0) > FAIL_MOVED * FAIL_MOVED
 	if moved and fstate.off > STRAY and not fstate.sighted and token == nil and not wanted and GetTime() - askedAt >= every then
