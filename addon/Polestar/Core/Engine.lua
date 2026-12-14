@@ -3618,7 +3618,7 @@ local function pickFor(goal)
 	if here then hc, hx, hy = C.MapToWorld(here.map, here.x, here.y, here.f) end
 	local farm = (goal.t == "collect" and not goal.quest) or areaGoal
 	local zoneLevels = ns.Maps and ns.Maps.GetZoneLevels
-	local list, tier, cost, extra, order, gap = {}, {}, {}, {}, {}, {}
+	local list, tier, cost, extra, order, gap, tripUnsafe = {}, {}, {}, {}, {}, {}, {}
 	local reasonable = false
 	local level, safeFrom, safeMap, skillFrom = player.level or 1, nil, nil, nil
 	for i, c in ipairs(goal.candidates) do
@@ -3638,7 +3638,14 @@ local function pickFor(goal)
 			usable = false
 		end
 		-- An area only reached through zones well above the character is none of theirs (Own.tripSafe).
-		if usable and areaGoal and not Own.tripSafe(c, here, hc, hx, hy) then usable = false end
+		-- For Nat Pagle's quest fish, keep the candidate as a fallback when no safe-trip water exists (#6167).
+		if usable and areaGoal and not Own.tripSafe(c, here, hc, hx, hy) then
+			if angler then
+				tripUnsafe[c] = true
+			else
+				usable = false
+			end
+		end
 		if usable then
 			list[#list + 1] = c
 			order[c] = i * 1e-6 -- stable among equals
@@ -3666,16 +3673,25 @@ local function pickFor(goal)
 			cost[c] = line or ((here and c.map == here.map) and 0 or Own.UNMEASURED)
 		end
 	end
-	-- Prefer safe water. If none qualifies, offer only the lowest-level
-	-- available shore and keep its "safe from" level on the area row.
+	-- Prefer safe water (within level and safe trip). If none qualifies, offer
+	-- only the lowest-level available shore and keep its "safe from" level on
+	-- the area row.
 	if angler and #list > 1 then
-		local lowest = Own.loopLevel(list[1])
-		for _, c in ipairs(list) do lowest = math.min(lowest, Own.loopLevel(c)) end
-		local kept = {}
+		local safe = {}
 		for _, c in ipairs(list) do
-			if Own.loopLevel(c) <= math.max(level, lowest) then kept[#kept + 1] = c end
+			if Own.loopLevel(c) <= level and not tripUnsafe[c] then safe[#safe + 1] = c end
 		end
-		list = kept
+		if #safe > 0 then
+			list = safe
+		else
+			local lowest = Own.loopLevel(list[1])
+			for _, c in ipairs(list) do lowest = math.min(lowest, Own.loopLevel(c)) end
+			local kept = {}
+			for _, c in ipairs(list) do
+				if Own.loopLevel(c) <= lowest then kept[#kept + 1] = c end
+			end
+			list = kept
+		end
 	end
 	-- A capital's water (Own.CITY_WATERS) after every other water while an outdoor one is within CITY_TRIP seconds'
 	-- straight run: the Barrens coast before Orgrimmar's canals.

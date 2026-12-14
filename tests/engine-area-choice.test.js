@@ -849,3 +849,26 @@ emit({ before = before, during = during, after = check() })`);
 	assert.deepEqual(run(16967, 224).during, blocked);
 	assert.deepEqual(run(6289, 225).during, blocked);
 });
+
+test('Nat Pagle’s quest fish keep a waypoint across high-level transit zones when no safe-trip shore exists (#6167, #6353)', () => {
+	const shore = withMiddle(area(1411, 'Misty Shore', 36, box(50, 40, 60, 50), ', skill = 225, stands = "55,45"'));
+	const out = engine([RED_CLOUD], { level: 35, at: [1412, 45, 60] }, `
+Polestar.Compat.GetSkillRank = function(line) if line == 356 then return 225, 225 end end
+Polestar.Maps.GetZoneLevels = function(map)
+	if map == 1413 then return 55, 60 end -- high-level transit zone between 1412 and 1411
+	if map == 1411 then return 36, 45 end
+	if map == 1412 then return 18, 30 end
+end
+Polestar.RegisterGuide({ id = "test/angler-trip", pack = "test", title = "Fishing", category = "Professions", minLevel = 1, maxLevel = 60, steps = {
+	{ goals = { { t = "collect", item = 16970, itemName = "Misty Reed Mahi Mahi", count = 1, gather = { skill = "Fishing", skillLine = 356, rank = 225 },
+		candidates = { ${shore} } } } },
+	{ goals = { { t = "level", level = 60 } } },
+} })
+E.SetGuide("test/angler-trip"); stub.advance(0.6)
+local before = E.AreaChoices(1, 1)
+w.accept(6607, {}); stub.advance(1)
+local during = E.AreaChoices(1, 1)
+local wp = E.GetWaypoint()
+emit({ before = #before.list, during = #during.list, above = during.list[1] and during.list[1].aboveLevel or nil, arrow = wp and wp.areaCand ~= nil or false })`);
+	assert.deepEqual(out, { before: 0, during: 1, above: true, arrow: true });
+});
