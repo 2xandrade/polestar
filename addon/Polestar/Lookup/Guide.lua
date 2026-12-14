@@ -624,8 +624,8 @@ function Lookup.AcceptPre(goal, q)
 		goal.closedBy = closed
 		for _, id in ipairs(closed) do title(id) end
 	end
-	-- A child quest: its giver offers it only while the parent is in the log.
-	local parent = q and tonumber(q.parent)
+	-- A child quest or active-in-log prerequisite (PrevQuestID < 0, #6157): offered only while held.
+	local parent = q and (tonumber(q.parent) or (type(q.activePre) == "table" and tonumber(q.activePre[1])))
 	if parent then
 		goal.parent = parent
 		title(parent)
