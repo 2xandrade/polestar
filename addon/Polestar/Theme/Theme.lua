@@ -2085,32 +2085,59 @@ local fonted = setmetatable({}, { __mode = "k" }) -- fontString -> role
 -- set again: a frame later, Fonts.SETTLE seconds on, and once more at
 -- Fonts.SETTLE_FINAL (in case the first frame after login hitched past
 -- Fonts.SETTLE).
-Fonts.ready = {} -- addon font face ("path:size:flags") -> true: a visible string has drawn in it after loading
-Fonts.waiting = {} -- font key -> true: strings wait for it
-Fonts.strings = setmetatable({}, { __mode = "k" }) -- fontString -> font key: its text to set again
+local WEAK_K = { __mode = "k" }
+Fonts.ready = {} -- path -> size -> flags -> true: a visible string has drawn in that face after loading
+Fonts.strings = setmetatable({}, WEAK_K) -- fontString -> { path, size, flags } (reused face descriptor)
+Fonts.stringsBuf = setmetatable({}, WEAK_K)
+Fonts.faces = {} -- path -> size -> flags -> descriptor table (zero per-call string/table alloc once cached)
 Fonts.queued = false
 Fonts.loading = true -- the loading screen the addon loaded behind has not gone yet
-Fonts.early = setmetatable({}, { __mode = "k" }) -- fontString -> true: took an addon face behind it
+Fonts.early = setmetatable({}, WEAK_K) -- fontString -> true: took an addon face behind it
 Fonts.SETTLE = 1
 Fonts.SETTLE_FINAL = 3
 Fonts.WINDOW_SETTLE = 0.25
-Fonts.retextFrames = setmetatable({}, { __mode = "k" })
-Fonts.retextHooked = setmetatable({}, { __mode = "k" })
-Fonts.retextShown = setmetatable({}, { __mode = "k" })
-Fonts.retextSettled = setmetatable({}, { __mode = "k" })
+Fonts.retextFrames = setmetatable({}, WEAK_K)
+Fonts.retextBuf = setmetatable({}, WEAK_K)
+Fonts.retextHooked = setmetatable({}, WEAK_K)
+Fonts.retextShown = setmetatable({}, WEAK_K)
+Fonts.retextSettled = setmetatable({}, WEAK_K)
 Fonts.retextQueued = false
+local function faceReady(path, size, flags)
+	local byPath = Fonts.ready[path]
+	local bySize = byPath and byPath[size or false]
+	return bySize and bySize[flags or ""] or false
+end
+local function markFaceReady(face)
+	if type(face) ~= "table" then return end
+	local path, size, flags = face[1], face[2], face[3]
+	local byPath = Fonts.ready[path]
+	if not byPath then byPath = {}; Fonts.ready[path] = byPath end
+	local bySize = byPath[size]
+	if not bySize then bySize = {}; byPath[size] = bySize end
+	bySize[flags] = true
+end
+local function faceDesc(path, size, flags)
+	local sz, fl = size or false, flags or ""
+	local byPath = Fonts.faces[path]
+	if not byPath then byPath = {}; Fonts.faces[path] = byPath end
+	local bySize = byPath[sz]
+	if not bySize then bySize = {}; byPath[sz] = bySize end
+	local d = bySize[fl]
+	if not d then d = { path, sz, fl }; bySize[fl] = d end
+	return d
+end
 function Fonts.again()
 	Fonts.queued = false
 	local waiting = Fonts.strings
-	Fonts.strings = setmetatable({}, { __mode = "k" })
-	for key in pairs(Fonts.waiting) do Fonts.waiting[key] = nil end
-	for fs, key in pairs(waiting) do
+	Fonts.strings, Fonts.stringsBuf = Fonts.stringsBuf, waiting
+	for fs, face in pairs(waiting) do
+		waiting[fs] = nil
 		if fs.GetObjectType and fs:GetObjectType() == "FontString" then
 			local visible = not fs.IsVisible or fs:IsVisible()
 			local text = fs.GetText and fs:GetText()
 			if visible and text and text ~= "" then
 				textAgain(fs)
-				if not Fonts.loading and type(key) == "string" then Fonts.ready[key] = true end
+				if not Fonts.loading then markFaceReady(face) end
 			elseif Fonts.loading then
 				Fonts.early[fs] = true
 			end
@@ -2120,15 +2147,13 @@ end
 function Fonts.later(fs, path, size, flags)
 	if type(path) ~= "string" or not path:find("^Interface\\AddOns\\") then return end
 	if Fonts.loading then Fonts.early[fs] = true end
-	local key = path .. ":" .. tostring(size or "") .. ":" .. (flags or "")
-	if Fonts.ready[key] then return end
+	if faceReady(path, size, flags) then return end
 	if not Fonts.queued then
 		if not (C_Timer and C_Timer.After) then return end
 		Fonts.queued = true
 		ns.After(0, Fonts.again)
 	end
-	Fonts.waiting[key] = true
-	Fonts.strings[fs] = key
+	Fonts.strings[fs] = faceDesc(path, size, flags)
 end
 -- A window's strings, set again a frame after it shows or changes scale. On a
 -- fresh client start (never after /reload) Forever drew some of a window's
@@ -2143,7 +2168,7 @@ end
 function Fonts.retextFlush()
 	Fonts.retextQueued = false
 	local targets = Fonts.retextFrames
-	Fonts.retextFrames = setmetatable({}, { __mode = "k" })
+	Fonts.retextFrames, Fonts.retextBuf = Fonts.retextBuf, targets
 	local hasAny = false
 	for frame in pairs(targets) do
 		if frame.IsVisible and frame:IsVisible() then hasAny = true else targets[frame] = nil end
@@ -2156,10 +2181,10 @@ function Fonts.retextFlush()
 				if targets[p] then
 					local text = fs.GetText and fs:GetText()
 					if text and text ~= "" then
-						local key = Fonts.strings[fs]
-						if key then
+						local face = Fonts.strings[fs]
+						if face then
 							Fonts.strings[fs] = nil
-							if not Fonts.loading and type(key) == "string" then Fonts.ready[key] = true end
+							if not Fonts.loading then markFaceReady(face) end
 						end
 						textAgain(fs)
 					end
@@ -2169,6 +2194,7 @@ function Fonts.retextFlush()
 			end
 		end
 	end
+	for frame in pairs(targets) do targets[frame] = nil end
 end
 function Theme.RetextLater(frame)
 	if type(frame) ~= "table" or not (C_Timer and C_Timer.After) then return end
@@ -2178,6 +2204,20 @@ function Theme.RetextLater(frame)
 		ns.After(0, Fonts.retextFlush)
 	end
 end
+local function onWindowShow(self)
+	if Fonts.retextShown[self] then return end
+	Fonts.retextShown[self] = true
+	Theme.RetextLater(self)
+	if not Fonts.retextSettled[self] and C_Timer and C_Timer.After then
+		Fonts.retextSettled[self] = true
+		ns.After(Fonts.WINDOW_SETTLE, function()
+			if self.IsVisible and self:IsVisible() then Theme.RetextLater(self) end
+		end)
+	end
+end
+local function onWindowHide(self)
+	Fonts.retextShown[self] = nil
+end
 function Fonts.watchWindow(frame)
 	if Fonts.retextHooked[frame] or not (hooksecurefunc and frame.Show) then return end
 	Fonts.retextHooked[frame] = true
@@ -2185,22 +2225,8 @@ function Fonts.watchWindow(frame)
 		Fonts.retextShown[frame] = true
 		Theme.RetextLater(frame)
 	end
-	hooksecurefunc(frame, "Show", function(self)
-		if Fonts.retextShown[self] then return end
-		Fonts.retextShown[self] = true
-		Theme.RetextLater(self)
-		if not Fonts.retextSettled[self] and C_Timer and C_Timer.After then
-			Fonts.retextSettled[self] = true
-			ns.After(Fonts.WINDOW_SETTLE, function()
-				if self.IsVisible and self:IsVisible() then Theme.RetextLater(self) end
-			end)
-		end
-	end)
-	if frame.Hide then
-		hooksecurefunc(frame, "Hide", function(self)
-			Fonts.retextShown[self] = nil
-		end)
-	end
+	hooksecurefunc(frame, "Show", onWindowShow)
+	if frame.Hide then hooksecurefunc(frame, "Hide", onWindowHide) end
 end
 -- The strings that took an addon face behind the loading screen, plus every
 -- visible Theme.Font string in an addon face (deferred hidden windows shown
