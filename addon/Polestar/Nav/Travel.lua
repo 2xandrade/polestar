@@ -1033,6 +1033,18 @@ local function planBody(p, S)
 	-- The target's zone is where the walking maps put its point (zoneOf's `target`, #1694), or with its height the
 	-- place only portals reach that holds it (the mage trainers under the Wizard's Sanctum, #1970).
 	local targetZone = covered[tg.c] and (Travel.ZoneOf(tg.map, tg.c, tg.wx, tg.wy, true, tg.z) or false) or nil
+	-- Capital cities of the other faction cannot be used as walk-through transit
+	-- (#6156), except when the route starts or ends inside that city itself.
+	local banCity
+	if faction == 1 or faction == 2 then
+		local sCity, tCity = startZone or p.map, targetZone or tg.map
+		for m, cf in pairs(Travel.CITY_FACTION) do
+			if cf ~= faction and m ~= sCity and m ~= tCity then
+				banCity = banCity or {}
+				banCity[m] = true
+			end
+		end
+	end
 	if G then
 		vzone[1], vzone[2] = nil, nil -- the last plain plan's
 		put(1, START, p.c, p.wx, p.wy, nil, p.map, nil, startZone)
@@ -1700,6 +1712,7 @@ local function planBody(p, S)
 	local hookWalk = hooks and { from = {}, to = {} }
 	local function walk(u, v, cost, secs, du, tu)
 		if p.work then p.work() end
+		if banCity and v ~= 2 and banCity[vzone[v]] then return end
 		if not hooks and (du + cost >= dist[v + n] or du + cost >= dist[v]) then return end
 		if vc[u] ~= vc[v] then return end
 		if hooks then
@@ -1725,6 +1738,7 @@ local function planBody(p, S)
 	-- cannot beat v's cost unscaled is not looked at (unless a hook may lower it).
 	local walkDanger = p.walkDanger
 	local function straight(u, v, s, du, tu, k)
+		if banCity and v ~= 2 and banCity[vzone[v]] then return end
 		local cost = s
 		-- A direct walk between a start and target in the same zone stays in that zone (which Danger.Table already
 		-- excludes): do not penalize a straight chord that clips a concave higher-level neighbour (Felwood across
@@ -2269,6 +2283,7 @@ end
 
 -- The capitals' own maps have no explored areas (no world map overlays): their zone's map has one for the city.
 Travel.CITY_ZONE = { [1453] = 1429, [1454] = 1411, [1455] = 1426, [1456] = 1412, [1457] = 1438, [1458] = 1420 }
+Travel.CITY_FACTION = { [1453] = 1, [1454] = 2, [1455] = 1, [1456] = 2, [1457] = 1, [1458] = 2 }
 -- Node id -> whether its spot is explored (true stays; anything else is asked again after a zone change, onZone).
 Travel.exploredTaxi = {}
 
