@@ -7203,7 +7203,6 @@ t.guides["forever/exploration/kalimdor-45-60"] = (function() return {
 		["{zone:1446} is south of {zone:1445} and {zone:1441}. {area:976} is a neutral goblin town."] = "{zone:1446}, {zone:1445} ve {zone:1441} bölgelerinin güneyindedir. {area:976} tarafsız bir goblin kasabasıdır.",
 		["{zone:1448} is north of {zone:1440}."] = "{zone:1448}, {zone:1440} bölgesinin kuzeyindedir.",
 		["{zone:1451} is west of {zone:1449}, through the pass in its north-west. {area:3425} is neutral."] = "{zone:1451}, {zone:1449} bölgesinin batısındadır; oraya kuzeybatısındaki geçitten gidilir. {area:3425} tarafsızdır.",
-		["{zone:2482} is reached from {zone:1452} through {area:2256} in the south. It is Forever's endgame leveling zone."] = "{zone:2482} bölgesine {zone:1452} bölgesinden, güneydeki {area:2256} boğazı üzerinden ulaşılır. Forever'ın oyun sonu seviye atlama bölgesidir.",
 } end)()
 t.guides["forever/exploration/zephras-isle"] = (function() return {
 		["Exploration: {zone:2521}"] = "Keşif: {zone:2521}",
@@ -9216,6 +9215,7 @@ t.guides["forever/horde/50-60/07-felwood"] = (function() return {
 		["North of Donova, at the tunnel's {zone:1452} exit."] = "Donova'nın kuzeyinde, tünelin {zone:1452} çıkışında.",
 		["On the ride north to {area:2255}, the Ice Thistle Yetis (55-56) in the hills south-east of the town carry Vizzie's {item:258323}: four pieces."] = "Kuzeye, {area:2255}'a giderken, kasabanın güneydoğusundaki tepelerde dolaşan Ice Thistle Yeti'ler (55-56) Vizzie'nin {item:258323} eşyasını taşır: dört parça.",
 		["Ride back west along the road to {area:2246}."] = "Yoldan batıya, {area:2246}'e geri dön.",
+		["Ride east along the road to {area:2255}: {npc:11755} sends you to {npc:10307}, who stands in the town, on the way to {area:2249}."] = "Yoldan doğuya, {area:2255}'a git: {npc:11755} seni, {area:2249}'a giden yol üzerinde kasabada duran {npc:10307}'ye gönderir.",
 		["Ride east, then south down {area:2249}. The Frostmaul giants there are elite level 59-60: keep to the middle and keep moving. The strange source is at the mouth of {area:2256}, at the south end."] = "Doğuya, sonra güneye, {area:2249}'ın içine in. Oradaki Frostmaul devleri 59-60. seviye elittir: ortadan git ve durmadan ilerle. Garip kaynak güney uçta, {area:2256}'ın ağzındadır.",
 		["Scare {npc:10978} with {item:12928}"] = "{npc:10978}'yi {item:12928} ile korkut",
 		["South along the road to the {area:2479}: {npc:11019}, at its east side, takes Trey Lightforge's remains."] = "Yoldan güneye, {area:2479}'ye git: doğu yakasındaki {npc:11019}, Trey Lightforge'un kalıntılarını alır.",

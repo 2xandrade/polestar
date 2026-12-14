@@ -7232,7 +7232,6 @@ t.guides["forever/exploration/kalimdor-45-60"] = (function() return {
 		["{zone:1446} is south of {zone:1445} and {zone:1441}. {area:976} is a neutral goblin town."] = "{zone:1446} liegt südlich der {zone:1445} und von {zone:1441}. {area:976} ist eine neutrale Goblinstadt.",
 		["{zone:1448} is north of {zone:1440}."] = "Der {zone:1448} liegt nördlich von {zone:1440}.",
 		["{zone:1451} is west of {zone:1449}, through the pass in its north-west. {area:3425} is neutral."] = "{zone:1451} liegt westlich von {zone:1449}, durch den Pass im Nordwesten. {area:3425} ist neutral.",
-		["{zone:2482} is reached from {zone:1452} through {area:2256} in the south. It is Forever's endgame leveling zone."] = "{zone:2482} erreichst du von {zone:1452} aus durch die {area:2256} im Süden. Es ist das Endgame-Levelgebiet von Forever.",
 } end)()
 t.guides["forever/exploration/zephras-isle"] = (function() return {
 		["Exploration: {zone:2521}"] = "Erkundung: {zone:2521}",
@@ -9283,6 +9282,7 @@ t.guides["forever/horde/50-60/07-felwood"] = (function() return {
 		["North of Donova, at the tunnel's {zone:1452} exit."] = "Nördlich von Donova, am Tunnelausgang nach {zone:1452}.",
 		["On the ride north to {area:2255}, the Ice Thistle Yetis (55-56) in the hills south-east of the town carry Vizzie's {item:258323}: four pieces."] = "Auf der nordwärts fahrenden Routen zu {area:2255} tragen die Eististel-Jetzt (55-56) im Südosten des Dorfes Vizzie's {item:258323}: vier Stücke.",
 		["Ride back west along the road to {area:2246}."] = "Reite auf der Straße zurück nach Westen zu {area:2246}.",
+		["Ride east along the road to {area:2255}: {npc:11755} sends you to {npc:10307}, who stands in the town, on the way to {area:2249}."] = "Fahre östlich entlang der Straße zu {area:2255}: {npc:11755} schickt dich zu {npc:10307}, der im Dorf steht, auf dem Weg zu {area:2249}.",
 		["Ride east, then south down {area:2249}. The Frostmaul giants there are elite level 59-60: keep to the middle and keep moving. The strange source is at the mouth of {area:2256}, at the south end."] = "Fahre östlich, dann südlich entlang von {area:2249}. Die Frostmaul-Riesen sind Elite Level 59-60: bleibe in der Mitte und halte die Bewegung. Die seltsame Quelle liegt am Mund von {area:2256}, am südlichen Ende.",
 		["Ride north up the {zone:1448} road to {area:1767}; the {quest:5086} ooze between the trees, and most of them drop a droplet.\nCareful: Ancient Irontree Walkers, level 59 elites, walk among the {quest:5086}, and {npc:14524} (63, elite) roams the woods: work the Horrors at the north tip of {area:1767}, one at a time."] = "Reite die Straße von {zone:1448} nach Norden zu {area:1767}; die {quest:5086} sickern zwischen den Bäumen umher, und die meisten lassen ein Tröpfchen fallen.\nVorsicht: Uralte Eisenbaumwandler, Elites der Stufe 59, laufen zwischen den {quest:5086} umher, und {npc:14524} (63, Elite) streift durch die Wälder: Kümmere dich einzeln um die Schrecken an der Nordspitze von {area:1767}.",
 		["Scare {npc:10978} with {item:12928}"] = "Verscheuche {npc:10978} mit {item:12928}",

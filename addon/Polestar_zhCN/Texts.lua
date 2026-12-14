@@ -7211,7 +7211,6 @@ t.guides["forever/exploration/kalimdor-45-60"] = (function() return {
 		["{zone:1446} is south of {zone:1445} and {zone:1441}. {area:976} is a neutral goblin town."] = "{zone:1446}位于{zone:1445}和{zone:1441}南边。{area:976}是中立的地精城镇。",
 		["{zone:1448} is north of {zone:1440}."] = "{zone:1448}位于{zone:1440}北边。",
 		["{zone:1451} is west of {zone:1449}, through the pass in its north-west. {area:3425} is neutral."] = "{zone:1451}位于{zone:1449}西侧，穿过其西北方的山口即可到达。{area:3425}是中立地区。",
-		["{zone:2482} is reached from {zone:1452} through {area:2256} in the south. It is Forever's endgame leveling zone."] = "从{zone:1452}经由南部的{area:2256}到达{zone:2482}。这是 无限 的终局升级地区。",
 } end)()
 t.guides["forever/exploration/zephras-isle"] = (function() return {
 		["Exploration: {zone:2521}"] = "探索：{zone:2521}",

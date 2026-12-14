@@ -363,7 +363,8 @@ const GUIDES = [
 					{ zone: 'Winterspring', travel: 'The other exit of the Timbermaw Hold tunnel leads into Winterspring. Everlook is a neutral goblin town with flight masters for both factions.' },
 					{
 						zone: 'Mount Hyjal',
-						travel: "Mount Hyjal is reached from Winterspring through Darkwhisper Gorge in the south. It is Forever's endgame leveling zone.",
+						travel:
+							"Mount Hyjal is reached from Winterspring through Darkwhisper Gorge in the south. Elite demons line the gorge: Evie Whirlbrew in Everlook offers Shroud of the Winter Wilds (level 55+) for Potions of Winterspring Shrouding to ride past them safely. It is Forever's endgame leveling zone.",
 						tip: 'Its creatures are level 54-60.',
 					},
 				],

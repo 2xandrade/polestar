@@ -7026,7 +7026,6 @@ t.guides["forever/exploration/kalimdor-45-60"] = (function() return {
 		["{zone:1446} is south of {zone:1445} and {zone:1441}. {area:976} is a neutral goblin town."] = "{zone:1446} está al sur de {zone:1445} y {zone:1441}. {area:976} es un pueblo goblin neutral.",
 		["{zone:1448} is north of {zone:1440}."] = "{zone:1448} está al norte de {zone:1440}.",
 		["{zone:1451} is west of {zone:1449}, through the pass in its north-west. {area:3425} is neutral."] = "{zone:1451} está al oeste de {zone:1449}, por el paso de su noroeste. {area:3425} es neutral.",
-		["{zone:2482} is reached from {zone:1452} through {area:2256} in the south. It is Forever's endgame leveling zone."] = "Se llega a {zone:2482} desde {zone:1452} por {area:2256}, en el sur. Es la zona de subida de nivel final de Forever.",
 } end)()
 t.guides["forever/exploration/zephras-isle"] = (function() return {
 		["Exploration: {zone:2521}"] = "Exploración: {zone:2521}",
@@ -8983,6 +8982,7 @@ t.guides["forever/horde/50-60/07-felwood"] = (function() return {
 		["North of Donova, at the tunnel's {zone:1452} exit."] = "Al norte de Donova, en la salida del túnel hacia {zone:1452}.",
 		["On the ride north to {area:2255}, the Ice Thistle Yetis (55-56) in the hills south-east of the town carry Vizzie's {item:258323}: four pieces."] = "En la cabalgata al norte hacia {area:2255}, los yetis Cardo Nevado (55-56) de las colinas al sureste del pueblo llevan el {item:258323} de Vizzie: cuatro piezas.",
 		["Ride back west along the road to {area:2246}."] = "Regresa cabalgando al oeste por el camino hasta {area:2246}.",
+		["Ride east along the road to {area:2255}: {npc:11755} sends you to {npc:10307}, who stands in the town, on the way to {area:2249}."] = "Cabalga al este por el camino hasta {area:2255}: {npc:11755} te manda con {npc:10307}, que está en el pueblo, de camino a {area:2249}.",
 		["Ride east, then south down {area:2249}. The Frostmaul giants there are elite level 59-60: keep to the middle and keep moving. The strange source is at the mouth of {area:2256}, at the south end."] = "Cabalga al este y luego al sur por {area:2249}. Los gigantes Machacahielo de allí son élites de nivel 59-60: mantente en el centro y no te detengas. La fuente extraña está en la entrada de {area:2256}, en el extremo sur.",
 		["Ride north up the {zone:1448} road to {area:1767}; the {quest:5086} ooze between the trees, and most of them drop a droplet.\nCareful: Ancient Irontree Walkers, level 59 elites, walk among the {quest:5086}, and {npc:14524} (63, elite) roams the woods: work the Horrors at the north tip of {area:1767}, one at a time."] = "Sube al norte por el camino de {zone:1448} hasta {area:1767}; {quest:5086} se arrastran entre los árboles, y la mayoría sueltan una gota.\nCuidado: los Caminantes ancestrales de Troncoferro, élites de nivel 59, andan entre {quest:5086}, y {npc:14524} (63, élite) recorre el bosque: encárgate de los Horrores en la punta norte de {area:1767}, de uno en uno.",
 		["Scare {npc:10978} with {item:12928}"] = "Asusta a {npc:10978} con {item:12928}",
