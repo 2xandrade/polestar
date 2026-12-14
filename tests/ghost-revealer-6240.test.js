@@ -23,7 +23,7 @@ w.addMap(1428, { name = "Burning Steppes", c = 0, left = -5000, right = -9000, t
 w.addMap(1446, { name = "Tanaris", c = 1, left = -4000, right = -9000, top = -6000, bottom = -10000 })
 w.moveTo(1423, 26.1, 11.3)
 w.itemInfo[22115] = { name = "Extra-Dimensional Ghost Revealer" }
-w.itemSpells[22115] = 27585
+Polestar.Compat.GetItemSpellID = function(id) return id == 22115 and 27585 or nil end
 w.addItem(22115, 1)
 
 local NPCS = {
@@ -86,7 +86,7 @@ local def = Polestar.Lookup.BuildGuide("pickup", "stratholme")
 local anthionStep
 for _, s in ipairs(def and def.steps or {}) do
 	for _, g in ipairs(s.goals) do
-		if g.quest == 8929 or g.quest == 8945 then anthionStep = s; break end
+		if g.npc == 16016 then anthionStep = s; break end
 	end
 	if anthionStep then break end
 end
@@ -100,21 +100,26 @@ local function shape(goals)
 end
 
 local E = Polestar.Engine
-Polestar.Lookup.Guide("pickup", "stratholme")
+Polestar.RegisterGuide(def)
+E.SetGuide(def.id)
 stub.advance(0.6)
 local chosenBefore = Polestar.QoL.Buttons.ChooseQuestItem()
-local viewBefore = E.GetStepView(E.GetStep(), true)
-w.cast(27585)
+local viewBefore = E.GetStepView(E.GetStepIndex(), true)
+local useIdx
+for i, g in ipairs(viewBefore and viewBefore.goals or {}) do
+	if g.t == "use" and g.item == 22115 then useIdx = i; break end
+end
+stub.fire("UNIT_SPELLCAST_SUCCEEDED", "player", "cast1", 27585)
 stub.advance(0.6)
-local viewAfter = E.GetStepView(E.GetStep(), true)
+local viewAfter = E.GetStepView(E.GetStepIndex(), true)
 
 emit({
 	qStep = shape(qStep and qStep.goals),
 	bStep = shape(bStep and bStep.goals),
 	anthionStep = shape(anthionStep and anthionStep.goals),
 	chosenBefore = chosenBefore or 0,
-	statusBefore = viewBefore and viewBefore.goals[1] and viewBefore.goals[1].status or "none",
-	statusAfter = viewAfter and viewAfter.goals[1] and viewAfter.goals[1].status or "none",
+	statusBefore = useIdx and viewBefore.goals[useIdx] and viewBefore.goals[useIdx].status or "none",
+	statusAfter = useIdx and viewAfter and viewAfter.goals[useIdx] and viewAfter.goals[useIdx].status or "none",
 })`,
 	}).emitted;
 
@@ -125,9 +130,10 @@ emit({
 	assert.equal(qGoals[2].t, 'turnin');
 	assert.equal(bGoals.findIndex((g) => g.t === 'use' && g.item === 22115 && g.optional), 1);
 	assert.equal(aGoals.filter((g) => g.t === 'use' && g.item === 22115).length, 1, 'only one use 22115 goal when turnin and accept share Anthion Harmon');
-	assert.equal(aGoals[0].t, 'use');
-	assert.equal(aGoals[1].t, 'turnin');
-	assert.equal(aGoals[2].t, 'accept');
+	const uIdx = aGoals.findIndex((g) => g.t === 'use' && g.item === 22115 && g.optional);
+	assert.ok(uIdx >= 0, 'use 22115 present on Anthion step');
+	assert.equal(aGoals[uIdx + 1].t, 'turnin');
+	assert.equal(aGoals[uIdx + 2].t, 'accept');
 	assert.equal(out.chosenBefore, 22115, 'Buttons offers Extra-Dimensional Ghost Revealer on the step');
 	assert.equal(out.statusBefore, 'active');
 	assert.equal(out.statusAfter, 'done', 'casting Extra-Dimensional Ghost Revealer marks the use goal done');
