@@ -385,8 +385,8 @@ do
 					note = "Best timed right here at the mouth of {area:2256}: the shroud lasts 10 minutes in {zone:1452} and works while mounted, shrinking enemies' detection range rather than giving full invisibility. Dismiss your pet first (pets do not get the shroud and will pull the elites), and still steer clear of patrols.",
 					when = { { k = "zone", neg = true, name = "Mount Hyjal", area = 616 }, { k = "has", n = 1, item = 281234 }, { k = "buff", neg = true, spell = 1310655 } },
 					goals = {
-						{ t = "use", item = 281234, itemName = "Potion of Winterspring Shrouding", optional = true },
 						{ t = "buff", spell = 1310655, spellName = "Winterspring Shroud" },
+						{ t = "use", item = 281234, itemName = "Potion of Winterspring Shrouding", optional = true },
 					},
 				},
 				{
