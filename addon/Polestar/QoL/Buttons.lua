@@ -3474,8 +3474,8 @@ do
 		for _, unit in ipairs(FACE_UNITS) do
 			local exists = UnitExists(unit)
 			if not secret(exists) and exists then
-				local dead, player, name = UnitIsDead(unit), UnitIsPlayer(unit), UnitName(unit)
-				if not (secret(dead) or secret(player) or secret(name)) and not dead and not player
+				local dead, player, owned, name = UnitIsDead(unit), UnitIsPlayer(unit), UnitPlayerControlled and UnitPlayerControlled(unit) or false, UnitName(unit)
+				if not (secret(dead) or secret(player) or secret(owned) or secret(name)) and not dead and not player and not owned
 					and name and not closeByName[name] then
 					closeByName[name] = unit
 				end
@@ -4532,7 +4532,8 @@ local function seeUnit(unit)
 	-- The plate's look, or the list's colours (beside the list the plate is off).
 	if not (b and (target.list[1] or (b.aList and b.aList[1])) and (QoL.On("targetPlate") or not simple())) then return end
 	local C = ns.Compat
-	if not C.Readable(UnitExists and UnitExists(unit)) or C.Readable(UnitIsPlayer and UnitIsPlayer(unit)) ~= false then return end
+	if not C.Readable(UnitExists and UnitExists(unit)) or C.Readable(UnitIsPlayer and UnitIsPlayer(unit)) ~= false
+		or (UnitPlayerControlled and C.Readable(UnitPlayerControlled(unit))) then return end
 	local name = C.Readable(UnitName and UnitName(unit))
 	if not name or not (listed(target.list, name) or listed(b.aList, name)) then return end
 	local changed = false

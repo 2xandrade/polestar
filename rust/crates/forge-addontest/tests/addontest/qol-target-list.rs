@@ -2627,3 +2627,27 @@ fn target_list_kill_and_collect_pair_shows_multi_badge_and_arrow_first_stays_lea
 		"the arrow's NPC goal stays ahead of later-goal shared mobs"
 	);
 }
+
+#[test]
+fn target_list_ignores_player_controlled_hunter_pets_for_close_highlight_and_portrait_6168() {
+	let out = run(r#"
+		function UnitPlayerControlled(u)
+			local info = q.units[u]
+			return info and info.controlled or false
+		end
+		q.step({
+			{ t = "collect", item = 253597, itemName = "Lowlands Galestrider Tenderloin",
+				fromNpcs = { { npc = 251707, npcName = "Ornery Galestrider" } } },
+		})
+		q.units.nameplate1 = { name = "Ornery Galestrider", controlled = true }
+		stub.fire("NAME_PLATE_UNIT_ADDED", "nameplate1")
+		stub.runTimers()
+		local petClose = B.rows[1].Near:IsShown()
+		q.units.nameplate1 = { name = "Ornery Galestrider", controlled = false }
+		stub.fire("NAME_PLATE_UNIT_ADDED", "nameplate1")
+		stub.runTimers()
+		local wildClose = B.rows[1].Near:IsShown()
+		emit({ petClose = petClose, wildClose = wildClose })
+	"#);
+	assert_eq!(out[0], json!({ "petClose": false, "wildClose": true }));
+}
