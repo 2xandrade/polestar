@@ -1243,11 +1243,12 @@
 		},
 		"7067": {
 			"steps": [
+				{ "n": 1, "action": "accept", "target": { "type": "npc", "id": 13717 }, "fact": "Centaur Pariah patrols the road south of Mannoroc Coven in southern Desolace (around 42,84 to 52,87); walk east or west along the road to meet him.", "place": { "map": 1443, "x": 46.7, "y": 86.7, "f": "l" }, "confidence": "high" },
 				{ "n": 2, "action": "kill", "target": { "type": "npc", "id": 13718 }, "item": { "id": 17757 }, "fact": "Kill the Nameless Prophet in Maraudon's outer caves first, for the Amulet of Spirits: it drops only while you have the quest.", "place": { "map": 1443, "x": 28.1, "y": 63, "f": "e" }, "confidence": "high" },
 				{ "n": 3, "action": "use-item", "item": { "id": 17757 }, "fact": "Use the amulet on each Khan's spirit: the spirit then fights you and drops its gem. The first, second and third Khans' spirits are in the outer caves; the fourth and fifth Khans, Maraudos and Veng, are inside Maraudon.", "confidence": "high" },
 				{ "n": 5, "action": "use-item", "item": { "id": 17761 }, "fact": "With all five gems and the amulet in your bags, use one of the gems: it joins them into the Amulet of Union.", "confidence": "high" }
 			],
-			"note": "The Pariah's Instructions (7067): the Amulet of Union is made, never dropped, from the five Khans' gems and the Amulet of Spirits (the game's data: spell 21957, Create Amulet of Union, with those six reagents, cast from a gem). Our data has the Amulet of Spirits drop from the Nameless Prophet (13718) in the outer caves, the first three gems from the Khans' spirits there (12240, 12239, 12241) and the fourth and fifth from Maraudos and Veng inside the instance. The pick-up guide listed the gems before the amulet and said nothing on how they are had (a player's report on Discord, 0.4.3.1)."
+			"note": "The Pariah's Instructions (7067): Centaur Pariah (13717) patrols the road south of Mannoroc Coven in southern Desolace (spawn 50.4,86.6, recorded encounters along 41.8..51.9, median 46.7,86.7; confirmed in game on #5567, #5668, #5835, #6209, #6341). The Amulet of Union is made, never dropped, from the five Khans' gems and the Amulet of Spirits (the game's data: spell 21957, Create Amulet of Union, with those six reagents, cast from a gem). Our data has the Amulet of Spirits drop from the Nameless Prophet (13718) in the outer caves, the first three gems from the Khans' spirits there (12240, 12239, 12241) and the fourth and fifth from Maraudos and Veng inside the instance. The pick-up guide listed the gems before the amulet and said nothing on how they are had (a player's report on Discord, 0.4.3.1)."
 		},
 		"7029": {
 			"steps": [

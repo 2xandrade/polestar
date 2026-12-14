@@ -1481,3 +1481,17 @@ test('A Wee Bit O\' Necromancy (84330) chains from Oi! (84318) and explains spaw
 	assert.equal(corrections.quests[84319].set.classes, 2);
 	assert.deepEqual(corrections.quests[84330].set.preAny, [84319]);
 });
+
+// #5567 (Traxinder; #5668, #5835, #6209, #6341): Centaur Pariah (13717) patrols the road south of Mannoroc Coven in
+// southern Desolace (around 42,84 to 52,87, spawn 50.4,86.6, median 46.7,86.7); players arriving at one end think he
+// is missing, so The Pariah's Instructions (7067) carries an accept patrol note on his step.
+test("Centaur Pariah (13717) carries a patrol note on The Pariah's Instructions (7067) accept (#5567)", () => {
+	const mp = require('../data/mechanics-public.json');
+	const step = mp.quests[7067].steps.find((s) => s.action === 'accept');
+	assert.ok(step, '7067 has an accept step explaining Centaur Pariah patrols');
+	assert.equal(step.n, 1);
+	assert.deepEqual(step.target, { type: 'npc', id: 13717 });
+	assert.deepEqual(step.place, { map: 1443, x: 46.7, y: 86.7, f: 'l' });
+	assert.match(step.fact, /Centaur Pariah patrols/);
+	assert.match(step.fact, /Mannoroc Coven/);
+});

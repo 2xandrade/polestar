@@ -3349,6 +3349,22 @@ mod tests {
 		assert!(codex.quests.get("5211").get("talkBefore").is_undef(), "objective talk is not duplicated");
 	}
 
+	// #5567 (Traxinder; #5668, #5835, #6209, #6341): The Pariah's Instructions (7067) carries Centaur Pariah's patrol
+	// note on `howAccept` (the accept goal on Maraudon's pick-up step) without repeating it in `how`.
+	#[test]
+	fn pariahs_instructions_carries_patrol_note_on_accept_5567() {
+		let public = include_str!("../../../../../data/mechanics-public.json");
+		let quests = r#"{ "7067": { "id": 7067, "title": "The Pariah's Instructions", "objectives": [] } }"#;
+		let mut i = inputs(quests, r#"{ "quests": {} }"#);
+		i.mechanics_public = parse_json(public).unwrap();
+		let codex = merge_codex(&i);
+		let q = codex.quests.get("7067");
+		let how_accept = q.get("howAccept").to_js_string();
+		let how = q.get("how").to_js_string();
+		assert!(how_accept.contains("Centaur Pariah patrols"), "howAccept={how_accept:?}");
+		assert!(!how.contains("Centaur Pariah patrols"), "how={how:?}");
+	}
+
 	// #4351's sweep: Dreadsteed of Xoroth's summoning with the Black Lodestone uses up a Soul Shard that no objective
 	// names; the shipped public mechanics' targetless `collect` step (n 50, after the server's own steps) gives the
 	// quest that need, so Lookup's steps have the shard in the bags before the ritual.
