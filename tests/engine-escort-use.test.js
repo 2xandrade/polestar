@@ -23,10 +23,10 @@ function runEscort(lines, script) {
 			before: `local w = stub.world
 				w.race, w.raceName, w.faction, w.class, w.className = "Human", "Human", "Alliance", "WARRIOR", "Warrior"
 				w.level = 5
-				w.addMap(1429, { name = "Elwynn Forest", c = 0, left = 1500, right = -1500, top = 500, bottom = -1500 })
+				w.addMap(1429, { name = "Elwynn Forest", c = 1415, left = 1535.4166, right = -1941.6666, top = 1300.0, bottom = -1060.4166 })
 				w.moveTo(1429, 51.8, 49.9)`,
-			addons: [{ name: 'Polestar', files: ['Core/Core.xml'] }],
-			saved: { Polestar: 'PolestarDB = { schema = 1, settings = { behavior = { autoSelectGuide = false } } }' },
+			addons: ['Polestar'],
+			saved: { Polestar: 'PolestarDB = { schema = 1, settings = { behavior = { autoSelectGuide = false, groupQuests = "do" } } }' },
 			script: `do local ns = {}
 				${loads}
 				end
@@ -51,7 +51,7 @@ test('an escort with a helper use before complete leads to the destination goto 
 		'  complete 9700',
 	], `
 		w.accept(9700, { { text = "Escort Brother Danil", required = 1 }, { text = "Kobold Vermin slain", required = 3 } })
-		stub.advance(0.6)
+		stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)
 		local t1 = N.GetTarget()
 		local v1 = E.GetStepView(2)
 		emit({ step = E.GetStepIndex(), x = t1 and t1.x, y = t1 and t1.y, cur = v1.current })
@@ -76,7 +76,7 @@ test('an escort with a helper use before a placed complete leads to the complete
 		'  complete 9700 @41.6,89.9',
 	], `
 		w.accept(9700, { { text = "Escort Brother Danil", required = 1 }, { text = "Kobold Vermin slain", required = 3 } })
-		stub.advance(0.6)
+		stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)
 		local t = N.GetTarget()
 		local v = E.GetStepView(1)
 		emit({ x = t and t.x, y = t and t.y, cur = v.current })
