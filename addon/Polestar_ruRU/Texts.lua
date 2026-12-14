@@ -4921,7 +4921,6 @@ t.guides["forever/exploration/kalimdor-45-60"] = (function() return {
 		["{zone:1446} is south of {zone:1445} and {zone:1441}. {area:976} is a neutral goblin town."] = "{zone:1446} – к югу от зон {zone:1445} и {zone:1441}. {area:976} – нейтральный город гоблинов.",
 		["{zone:1448} is north of {zone:1440}."] = "{zone:1448} – к северу от зоны {zone:1440}.",
 		["{zone:1451} is west of {zone:1449}, through the pass in its north-west. {area:3425} is neutral."] = "{zone:1451} – к западу от зоны {zone:1449}, через перевал на ее северо-западе. {area:3425} – нейтральная.",
-		["{zone:2482} is reached from {zone:1452} through {area:2256} in the south. It is Forever's endgame leveling zone."] = "В зону {zone:2482} можно попасть из зоны {zone:1452} через место {area:2256} на юге. Это зона прокачки Forever для конца игры.",
 } end)()
 t.guides["forever/exploration/zephras-isle"] = (function() return {
 		["Exploration: {zone:2521}"] = "Исследование: {zone:2521}",

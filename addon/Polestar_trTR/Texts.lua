@@ -7202,7 +7202,6 @@ t.guides["forever/exploration/kalimdor-45-60"] = (function() return {
 		["{zone:1446} is south of {zone:1445} and {zone:1441}. {area:976} is a neutral goblin town."] = "{zone:1446}, {zone:1445} ve {zone:1441} bölgelerinin güneyindedir. {area:976} tarafsız bir goblin kasabasıdır.",
 		["{zone:1448} is north of {zone:1440}."] = "{zone:1448}, {zone:1440} bölgesinin kuzeyindedir.",
 		["{zone:1451} is west of {zone:1449}, through the pass in its north-west. {area:3425} is neutral."] = "{zone:1451}, {zone:1449} bölgesinin batısındadır; oraya kuzeybatısındaki geçitten gidilir. {area:3425} tarafsızdır.",
-		["{zone:2482} is reached from {zone:1452} through {area:2256} in the south. It is Forever's endgame leveling zone."] = "{zone:2482} bölgesine {zone:1452} bölgesinden, güneydeki {area:2256} boğazı üzerinden ulaşılır. Forever'ın oyun sonu seviye atlama bölgesidir.",
 } end)()
 t.guides["forever/exploration/zephras-isle"] = (function() return {
 		["Exploration: {zone:2521}"] = "Keşif: {zone:2521}",
