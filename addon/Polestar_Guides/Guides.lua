@@ -1598,7 +1598,6 @@ do
 						{ t = "turnin", quest = 96991, title = "Trail Assist", npc = 264795, npcName = "Marn Euhorn", map = 2482, x = 68.28, y = 46.7 },
 						{ t = "accept", quest = 92017, title = "Cleansing Winds", npc = 264795, npcName = "Marn Euhorn", minLevel = 56, qlvl = 59, map = 2482, x = 68.28, y = 46.7, note = "{npc:264795}: {quest:92017}" },
 						{ t = "accept", quest = 93197, title = "Mending Communications", npc = 243815, npcName = "Sebelia", qlvl = 58, map = 2482, x = 70.85, y = 51.38, note = "{npc:243815}: {quest:93197}: for {npc:11118} in {area:2255}, at the end" },
-						{ t = "sethome", npc = 243815, npcName = "Sebelia", location = "Summit of Eternity", area = 16849, map = 2482, x = 70.85, y = 51.38 },
 					},
 				},
 				{
@@ -1844,7 +1843,7 @@ do
 				},
 				{
 					title = "Fly to {area:2255}",
-					note = "{npc:41861} flies you to {area:2255}.",
+					note = "Hearth back to {area:2255} (still bound from the start of this guide), or fly there with {npc:41861}.",
 					via = true,
 					goals = {
 						{ t = "fly", location = "Everlook", node = 52, area = 2255, only = { factions = { "Alliance" } } },

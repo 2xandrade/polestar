@@ -208,7 +208,7 @@ step Meadowsbrook
   collect 262640 x6 quest 93787.1       -- Feed Satchel
 
 step Rog'mar
-  tip Ride back to Rog'mar (keep your Hearthstone at Grom'gol for the Feralas guide): Tan'jani on the fort's west side first, then Krom'rosh, Gorg by the cook fire, Kreza and Neza on your way east through the fort.
+  tip Ride back to Rog'mar (keep your Hearthstone at Grom'gol Base Camp for the Feralas guide): Tan'jani on the fort's west side first, then Krom'rosh, Gorg by the cook fire, Kreza and Neza on your way east through the fort.
   turnin 95951                          -- Tan'jani
   accept 95955                          -- Stick 'Em
   accept 95033                          -- Tan'jani: On the Other Side (min level 40), for Witch Doctor Uzer'i at Camp Mojache in the Feralas guide
