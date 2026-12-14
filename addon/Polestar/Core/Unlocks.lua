@@ -212,8 +212,17 @@ ns.RegisterEvent("PLAYER_REGEN_ENABLED", function()
 		ns.After(0, step)
 	end
 end)
+local function startAfterLogin()
+	if index or building then return end
+	local QG = ns.QuestGuides
+	if QG and QG.IsBuilding and QG.IsBuilding() then
+		ns.After(0.2, startAfterLogin)
+		return
+	end
+	Unlocks.Rebuild()
+end
 ns.OnLogin(function()
-	ns.After(START, function() if not (index or building) then Unlocks.Rebuild() end end)
+	ns.After(START, startAfterLogin)
 end)
 
 -- One ask's context: the character, the guide index and, when loaded, the

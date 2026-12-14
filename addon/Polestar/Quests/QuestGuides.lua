@@ -188,6 +188,7 @@ function QG.Rebuild()
 end
 
 function QG.Ready() return index ~= nil and building == nil end
+function QG.IsBuilding() return building ~= nil end
 
 -- Synchronously, for tests and slash commands.
 function QG.BuildNow()
