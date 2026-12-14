@@ -19072,10 +19072,10 @@ function Own.hereBuild()
 	local list, n = {}, 0
 	Own.hereAll, Own.hereEscort = list, false
 	local live = computed
-	local active = guide and live and logReady and not (ns.LiteMode and ns.LiteMode()) and ns.Get("behavior.whileHere")
+	local active = guide and live and logReady and ns.Get("behavior.whileHere")
 	Own.hereFlyBuild(active and pc or nil)
 	Own.hereGatherBuild(active and pc or nil)
-	Own.hereVendorBuild(active and pc or nil, live)
+	Own.hereVendorBuild(active and not (ns.LiteMode and ns.LiteMode()) and pc or nil, live)
 	local tabChanged = Own.hereTabBuild(active and pc or nil)
 	if active then
 		-- Collected in one go, as a step's view is built: each goal's done
@@ -20271,7 +20271,7 @@ ns.On("SETTING_CHANGED", function(path)
 		if all or path == "behavior.whileHereTurninSeconds" or path == "behavior.whileHereFlightSeconds" then
 			for goal in pairs(Own.hereWalked) do Own.hereWalked[goal] = nil end
 		end
-		if (all or path == "behavior.whileHere") and ((ns.LiteMode and ns.LiteMode()) or not ns.Get("behavior.whileHere")) and Own.hereClear(false) then evaluate() end
+		if (all or path == "behavior.whileHere") and not ns.Get("behavior.whileHere") and Own.hereClear(false) then evaluate() end
 		requestUpdate()
 	end
 end)
@@ -20911,7 +20911,7 @@ end
 -- Own.hereVendor for continent c from live step `live` (c nil: none, Dynamic Questing off or no guide).
 function Own.hereVendorBuild(c, live)
 	local list, n = Own.hereVendor, 0
-	local near = c and ns.Get("behavior.whileHereVendors") and ns.Nav and ns.Nav.nearby
+	local near = c and not (ns.LiteMode and ns.LiteMode()) and ns.Get("behavior.whileHereVendors") and ns.Nav and ns.Nav.nearby
 	local sell, repair, free, want, worn = false, false, 0, 0, nil
 	if near then sell, repair, free, want, worn = Own.hereVendorNeeds(live) end
 	Own.hereVendorRetry, Own.hereVendorRepair, Own.hereVendorAway = false, repair, false
