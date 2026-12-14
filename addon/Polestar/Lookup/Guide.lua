@@ -792,7 +792,7 @@ local function questStep(q, from, isTarget, opts)
 		if giver then mark(giver.spawn, giver.name) end
 	end
 	local startItem = q.start and q.start.item and q.start.item[1]
-	local finish = Lookup.QuestEnd(q["end"], giver and giver.spawn or from, nil, direct)
+	local finish = Lookup.QuestEnd(q["end"], giver and not giver.hostile and giver.spawn or from, nil, direct)
 	if not finish then
 		finish = insideEnd(q["end"], inside)
 		if finish then mark(finish.spawn, finish.name) end
@@ -801,7 +801,10 @@ local function questStep(q, from, isTarget, opts)
 		giver = giver or (not startItem and bareEnd(q.start)) or nil
 		finish = finish or bareEnd(q["end"])
 	end
-	if not finish or not (giver or startItem) then
+	-- A hostile fallback describes the quest in Lookup, but is no stop.
+	-- Keep it out of the entrance and unplaced NPC fallbacks above too.
+	if giver and giver.hostile then giver = nil end
+	if not finish or finish.hostile or not (giver or startItem) then
 		if isTarget then return nil, "nolocation" end
 		return { title = q.title, goals = { { t = "note", text = L["First do the quest"] .. " " .. ns.Quoted(q.title) } } }
 	end
@@ -1390,7 +1393,7 @@ function Lookup.DropQuestSteps(src, player, from, direct)
 			if (not giver or giver.hostile) and not K.IsOnQuest(id) then return nil, "nolocation", q end
 			-- Keep an already-satisfied accept in the guide: if the quest is
 			-- abandoned later, the Engine can offer its usual return to giver.
-			local goal = giver and endGoal("accept", q, giver) or { t = "accept", quest = id, title = q.title }
+			local goal = giver and not giver.hostile and endGoal("accept", q, giver) or { t = "accept", quest = id, title = q.title }
 			goal.minLevel = q.minLevel
 			Lookup.AcceptPre(goal, q)
 			step = { title = q.title, goals = { goal } }

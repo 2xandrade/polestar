@@ -132,7 +132,7 @@ end
 
 -- Lookup.QuestEnd's { npc|object, name, spawn } -> a point.
 local function endPoint(e)
-	if not (e and e.spawn) then return nil end
+	if not (e and not e.hostile and e.spawn) then return nil end
 	local s = e.spawn
 	return { kind = e.npc and "npc" or "object", id = e.npc or e.object, name = e.name, map = s.map, x = s.x, y = s.y, f = s.f }
 end

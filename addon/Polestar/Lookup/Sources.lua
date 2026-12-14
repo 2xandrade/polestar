@@ -750,9 +750,10 @@ builders.quest = function(src, p, from, direct)
 	local why, text = questBlock(q, p)
 	if why then block(r, why, text) end
 	if giver and giver.hostile then block(r, "faction", sideText(giver.faction)) end
+	if finish and finish.hostile then block(r, "faction", sideText(finish.faction)) end
 	if q.repFaction and q.repStanding then repGate(r, q.repFaction, q.repStanding) end
 	local startsFromItem = q.start and q.start.item and #q.start.item > 0
-	r.guideable = (giver ~= nil or startsFromItem) and finish ~= nil
+	r.guideable = (giver ~= nil or startsFromItem) and finish ~= nil and not finish.hostile and not (giver and giver.hostile)
 	return r
 end
 
@@ -1152,7 +1153,8 @@ local function questRows(q, p, from, direct)
 		r.effort = questEffort(q, p)
 		if why then block(r, why, text) end
 		if giver.hostile then block(r, "faction", sideText(giver.faction)) end
-		r.guideable = finish ~= nil
+		if finish and finish.hostile then block(r, "faction", sideText(finish.faction)) end
+		r.guideable = not giver.hostile and finish ~= nil and not finish.hostile
 		list[#list + 1] = r
 	end
 	if finish then
@@ -1162,9 +1164,10 @@ local function questRows(q, p, from, direct)
 		r.detail = detail(L["Ends the quest"], r.zone)
 		r.effort = questEffort(q, p)
 		if why then block(r, why, text) end
+		if finish.hostile then block(r, "faction", sideText(finish.faction)) end
 		-- Ranked after the giver: the turn-in only helps once the quest is taken.
 		r.effort = r.effort + QUEST_BASE
-		r.guideable = giver ~= nil or (q.start and q.start.item and #q.start.item > 0) or false
+		r.guideable = not finish.hostile and ((giver and not giver.hostile) or (q.start and q.start.item and #q.start.item > 0) or false)
 		list[#list + 1] = r
 	end
 	return list
@@ -1377,6 +1380,7 @@ end
 -- Rows carry NPC, object, quest and zone names as read: drop them when the
 -- names pack lands late or a learned name changes.
 if ns.On then
+	ns.On("PLAYER_FACTION_CHANGED", Lookup.ResetSources)
 	ns.On("NAMES_LOADED", Lookup.ResetSources)
 	ns.On("NAME_LEARNED", Lookup.ResetSources)
 end
