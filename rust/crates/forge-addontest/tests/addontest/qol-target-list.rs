@@ -76,7 +76,8 @@ fn run(script: &str) -> Vec<Value> {
 	run_with(script, "")
 }
 
-const VERMIN: &str = "/cleartarget [nocombat][dead]\n/targetexact Kobold Vermin\n/cleartarget [dead]";
+const COLLECT_VERMIN: &str = "/cleartarget [nocombat][dead]\n/targetexact Kobold Vermin\n/cleartarget [dead]";
+const VERMIN: &str = "/cleartarget [nocombat][dead]\n/targetexact Kobold Vermin\n/targetexact [noharm] Kobold Vermin\n/cleartarget [dead][noharm]";
 const WORKER: &str = "/cleartarget [nocombat][dead]\n/targetexact Kobold Worker\n/cleartarget [dead]";
 const LABORER: &str = "/cleartarget [nocombat][dead]\n/targetexact Kobold Laborer\n/cleartarget [dead]";
 
@@ -89,7 +90,7 @@ fn target_list_a_row_per_name_with_its_id_and_drop_and_its_own_macro() {
 	"#);
 	assert_eq!(
 		out[0],
-		json!([["Kobold Vermin", "Candle", VERMIN, 6], ["Kobold Worker", "Candle", WORKER, 257], ["Kobold Laborer", "Candle", LABORER, 80],]),
+		json!([["Kobold Vermin", "×2 · Candle", VERMIN, 6], ["Kobold Worker", "Candle", WORKER, 257], ["Kobold Laborer", "Candle", LABORER, 80],]),
 		"one row per name in the button's order; the kill target first (it drops the Candle too), then the collect's sources and droppers"
 	);
 	let m = out[1][0].as_str().unwrap();
@@ -113,7 +114,7 @@ fn target_list_drop_chances_only_in_a_row_s_tooltip_whole_from_ten_percent_else_
 			r:GetScript("OnLeave")(r)
 		end
 	"#);
-	assert_eq!(out[0], json!([["Kobold Laborer", "Candle", LABORER, 80], ["Kobold Vermin", "Candle", VERMIN, 6],]), "no chance on the rows");
+	assert_eq!(out[0], json!([["Kobold Laborer", "Candle", LABORER, 80], ["Kobold Vermin", "Candle", COLLECT_VERMIN, 6],]), "no chance on the rows");
 	assert_eq!(out[1], "Candle · 32%");
 	assert_eq!(out[2], "Candle · 4.3%");
 }
@@ -131,6 +132,33 @@ fn target_list_the_button_keeps_its_order_on_every_click() {
 	"#);
 	assert_eq!(out[0], json!([true, ""]), "no cycling in the list");
 	assert_eq!(out[1], "Kobold Vermin");
+}
+
+// #3824 (Shuurajou): seven droppers, and the key's macro held only the first three, so a
+// Hatefury Shadowstalker beside them was never tried. A close name goes first in the button's macro.
+#[test]
+fn target_list_the_button_s_macro_tries_a_close_mob_past_what_it_holds_first() {
+	let out = run(r#"
+		local names = { "Hatefury Rogue", "Hatefury Felsworn", "Hatefury Betrayer", "Hatefury Hellcaller",
+			"Hatefury Trickster", "Hatefury Shadowstalker", "Prince Kellen" }
+		local goals = {}
+		for i, n in ipairs(names) do goals[i] = { t = "kill", target = n, npc = 100 + i } end
+		set("targetRows", 8)
+		q.step(goals)
+		local function first() return macro():match("^[^\n]+\n/targetexact ([^\n]+)") or macro():match("^[^\n]+\n/tar ([^\n]+)") end
+		emit({ first(), macro():find("Prin", 1, true) ~= nil })
+		q.units.nameplate2 = { name = "Prince Kellen" }
+		stub.fire("NAME_PLATE_UNIT_ADDED", "nameplate2")
+		stub.runTimers()
+		emit(first())
+		q.units.nameplate2 = nil
+		stub.fire("NAME_PLATE_UNIT_REMOVED", "nameplate2")
+		stub.runTimers()
+		emit(first())
+	"#);
+	assert_eq!(out[0], json!(["Hatefury R", false]), "a macro holds only some of seven names");
+	assert_eq!(out[1], "Prin", "the close one is tried first");
+	assert_eq!(out[2], "Hatefury R", "back to the list's order once none is close");
 }
 
 #[test]
@@ -180,7 +208,7 @@ fn target_list_rows_follow_the_step_and_wait_for_the_end_of_a_fight() {
 		emit({ #rows(), t:IsShown() })
 	"#);
 	assert_eq!(out[0], 3, "no secure change in combat");
-	assert_eq!(out[1], json!([["Defias Thug", "", "/cleartarget [nocombat][dead]\n/targetexact Defias Thug\n/cleartarget [dead]", 38]]));
+	assert_eq!(out[1], json!([["Defias Thug", "", "/cleartarget [nocombat][dead]\n/targetexact Defias Thug\n/targetexact [noharm] Defias Thug\n/cleartarget [dead][noharm]", 38]]));
 	assert_eq!(out[2], json!([0, false]));
 }
 
@@ -303,6 +331,56 @@ fn target_list_faces_are_models_by_id_over_a_crosshair_that_turns_green_while_on
 	assert_eq!(out[2], json!([[6, "green"], [257, "red"], [80, "red"]]));
 	assert_eq!(out[3], json!([6, "red"]));
 	assert_eq!(out[4], json!([80, "red"]));
+}
+
+// Players walking by in a town (their nameplates come and go, their names are read) paint no faces: the rows show
+// mobs only. A unit's health is heard only while a row has a close one (before: every player's, guard's and pet's
+// health change in town ran the handler).
+#[test]
+fn target_list_players_walking_by_paint_nothing_and_health_is_heard_only_while_a_mob_is_close() {
+	let out = run_with(
+		r#"
+		local scans = 0
+		local exists = UnitExists
+		UnitExists = function(unit)
+			if unit == "nameplate40" then scans = scans + 1 end
+			return exists(unit)
+		end
+		local function hears()
+			for _, f in ipairs(stub.frames) do
+				if f.events and f.events.UNIT_HEALTH then return true end
+			end
+			return false
+		end
+		kobolds()
+		stub.runTimers()
+		local before = scans
+		for i = 1, 30 do
+			local token = "nameplate" .. (i % 20 + 1)
+			q.units[token] = { name = "Player" .. i, player = true }
+			stub.fire("NAME_PLATE_UNIT_ADDED", token)
+			stub.fire("UNIT_NAME_UPDATE", token)
+			stub.runTimers()
+			stub.fire("NAME_PLATE_UNIT_REMOVED", token)
+			q.units[token] = nil
+			stub.runTimers()
+		end
+		emit({ scans = scans - before, hears = hears(), faces = faces() })
+		-- A Kobold Worker comes close: its health is heard. It dies: its health says so, and none is heard.
+		q.units.nameplate3 = { name = "Kobold Worker" }
+		stub.fire("NAME_PLATE_UNIT_ADDED", "nameplate3")
+		stub.runTimers()
+		emit({ hears = hears(), faces = faces() })
+		q.units.nameplate3.dead = true
+		stub.fire("UNIT_HEALTH", "nameplate3")
+		stub.runTimers()
+		emit({ hears = hears(), faces = faces() })
+	"#,
+		MODELS,
+	);
+	assert_eq!(out[0], json!({ "scans": 0, "hears": false, "faces": [[6, "red"], [257, "red"], [80, "red"]] }), "players walking by");
+	assert_eq!(out[1], json!({ "hears": true, "faces": [[6, "red"], [257, "green"], [80, "red"]] }), "a mob close");
+	assert_eq!(out[2], json!({ "hears": false, "faces": [[6, "red"], [257, "red"], [80, "red"]] }), "the mob dead");
 }
 
 #[test]
@@ -579,6 +657,59 @@ fn target_list_names_in_the_target_list_sets_how_many_rows_show_the_simple_butto
 }
 
 #[test]
+fn target_list_on_the_way_to_an_npc_the_player_picked_names_that_npc_first_until_the_trip_ends() {
+	// #4872: "On the way to Harick Boulderdrum (Repair)": the arrow leads to
+	// him, so the target button and its list name him first.
+	let out = run(r#"
+		local trip
+		q.Nav.Trip = function() return trip end
+		local function go(t)
+			trip = t
+			Polestar.Fire("NAV_TRIP", t)
+			stub.runTimers()
+		end
+		local function names()
+			local out = {}
+			for i, r in ipairs(rows()) do out[i] = r[1] end
+			return out
+		end
+		kobolds()
+		emit(names())
+		go({ name = "Harick Boulderdrum", label = "Repair", npc = { name = "Harick Boulderdrum", id = 900 } })
+		emit(names())
+		emit({ B.rows[1]:GetAttribute("macrotext"), B.rows[1].kind, B.TargetInfo("Harick Boulderdrum").npc })
+		-- The list full: he takes the last place.
+		set("targetRows", 3)
+		emit(names())
+		set("targetRows", 5)
+		-- A trip to a name the list has already: it moves to the front.
+		go({ name = "Kobold Worker", label = "Somewhere", npc = { name = "Kobold Worker", id = 257 } })
+		emit(names())
+		-- A trip to no NPC (a dungeon, a mailbox) changes nothing.
+		go({ name = "The Deadmines", label = "Dungeon" })
+		emit(names())
+		-- Back to the guide.
+		go(nil)
+		emit(names())
+		-- A name in the client's language by its id: /targetexact needs the client's.
+		Polestar.Names = Polestar.Names or {}
+		local npc = Polestar.Names.Npc
+		Polestar.Names.Npc = function(id) if id == 901 then return "Grimand Elmore (de)" end return npc and npc(id) end
+		go({ name = "Grimand Elmore", label = "Repair", npc = { name = "Grimand Elmore", id = 901 } })
+		emit(names()[1])
+	"#);
+	let step = json!(["Kobold Vermin", "Kobold Worker", "Kobold Laborer"]);
+	assert_eq!(out[0], step);
+	assert_eq!(out[1], json!(["Harick Boulderdrum", "Kobold Vermin", "Kobold Worker", "Kobold Laborer"]));
+	assert_eq!(out[2], json!(["/cleartarget [nocombat][dead]\n/targetexact Harick Boulderdrum\n/cleartarget [dead]", "npc", 900]), "an NPC's row");
+	assert_eq!(out[3], json!(["Harick Boulderdrum", "Kobold Vermin", "Kobold Worker"]));
+	assert_eq!(out[4], json!(["Kobold Worker", "Kobold Vermin", "Kobold Laborer"]));
+	assert_eq!(out[5], step);
+	assert_eq!(out[6], step);
+	assert_eq!(out[7], "Grimand Elmore (de)");
+}
+
+#[test]
 fn target_list_a_row_also_targets_its_goal_s_names_that_took_no_row_and_shows_the_one_that_is_close() {
 	// #4126: four goals take four rows, the fifth goes to the first of three
 	// creatures that drop the hearts; the other two have no row of their own.
@@ -609,7 +740,7 @@ fn target_list_a_row_also_targets_its_goal_s_names_that_took_no_row_and_shows_th
 		stub.runTimers()
 		emit(state())
 	"#);
-	assert_eq!(out[0], json!([5, "/cleartarget [nocombat][dead]\n/targetexact Hawk\n/cleartarget [dead]"]), "a goal with one name: its row as before");
+	assert_eq!(out[0], json!([5, "/cleartarget [nocombat][dead]\n/targetexact Hawk\n/targetexact [noharm] Hawk\n/cleartarget [dead][noharm]"]), "a goal with one name: its row as before");
 	let giant_first = "/cleartarget [nocombat][dead]\n/targetexact Giant Bear\n/cleartarget [dead]\n/targetexact [noexists] Ferocious Bear\n/cleartarget [dead]\n/targetexact [noexists] Old Grimjaw\n/cleartarget [dead]";
 	assert_eq!(out[1], json!(["Giant Bear", giant_first, false]), "the row's own name first, then its goal's names that took no row");
 	assert_eq!(
@@ -673,9 +804,7 @@ fn target_list_names_in_the_list_leave_the_step_key_and_its_corpse_check_their_f
 			goals[i] = { t = "kill", target = n, npc = 100 + i }
 		end
 		local function stepNames()
-			local n = 0
-			for _ in s:GetAttribute("macrotext"):gmatch("/targetexact") do n = n + 1 end
-			return n
+			return (B.MacroNameCount(s:GetAttribute("macrotext")))
 		end
 		q.step(goals)
 		local before = stepNames()
@@ -758,9 +887,7 @@ fn target_list_a_left_click_on_the_polestar_mark_folds_it_to_one_row_that_shows_
 		local a = B.anchor
 		local function click(which) a:GetScript("OnClick")(a, which) end
 		local function targets(r)
-			local n = 0
-			for _ in r:GetAttribute("macrotext"):gmatch("/targetexact") do n = n + 1 end
-			return n
+			return (B.MacroNameCount(r:GetAttribute("macrotext")))
 		end
 		kobolds()
 		click("LeftButton")
@@ -855,7 +982,8 @@ fn target_list_folded_a_close_mob_past_what_the_macro_holds_comes_first_out_of_c
 		local r = B.rows[1]
 		local function state()
 			local m = r:GetAttribute("macrotext")
-			return { r.Name:GetText(), m:match("^[^\n]+\n/targetexact ([^\n]+)"), face(1)[2], #r.names < #names }
+			local first = m:match("^[^\n]+\n/targetexact ([^\n]+)") or m:match("^[^\n]+\n/tar ([^\n]+)")
+			return { r.Name:GetText(), first, face(1)[2], #r.names < #names }
 		end
 		emit(state())
 		-- The Stormer (7th, past what one macro holds) is the target.
@@ -875,11 +1003,11 @@ fn target_list_folded_a_close_mob_past_what_the_macro_holds_comes_first_out_of_c
 	"#,
 		MODELS,
 	);
-	assert_eq!(out[0], json!(["Sunscale Lashtail", "Sunscale Lashtail", "red", true]), "a macro holds only some of eight names");
-	assert_eq!(out[1], json!(["Kolkar Stormer", "Kolkar Stormer", "green", true]), "the close one shows and is tried first");
+	assert_eq!(out[0], json!(["Sunscale Lashtail", "Sunscale L", "red", true]), "a macro holds only some of eight names");
+	assert_eq!(out[1], json!(["Kolkar Stormer", "Kolkar S", "green", true]), "the close one shows and is tried first");
 	// In the fight the macro still starts with the Stormer and holds a few after it.
-	assert_eq!(out[2][1], "Kolkar Stormer");
-	assert_eq!(out[3], json!(["Kolkar Pack Runner", "Kolkar Pack Runner", "green", true]));
+	assert_eq!(out[2][1], "Kolkar S");
+	assert_eq!(out[3], json!(["Kolkar Pack Runner", "Kolkar P", "green", true]));
 }
 
 #[test]
@@ -896,7 +1024,8 @@ fn target_list_folded_it_goes_back_to_the_list_s_first_name_once_none_is_close_a
 		a:GetScript("OnClick")(a, "LeftButton")
 		local r = B.rows[1]
 		local function state()
-			return { r.Name:GetText(), r:GetAttribute("macrotext"):match("^[^\n]+\n/targetexact ([^\n]+)") }
+			local m = r:GetAttribute("macrotext")
+			return { r.Name:GetText(), m:match("^[^\n]+\n/targetexact ([^\n]+)") or m:match("^[^\n]+\n/tar ([^\n]+)") }
 		end
 		q.units.nameplate1 = { name = "Kolkar Stormer" }
 		stub.fire("NAME_PLATE_UNIT_ADDED", "nameplate1")
@@ -925,11 +1054,11 @@ fn target_list_folded_it_goes_back_to_the_list_s_first_name_once_none_is_close_a
 	"#,
 		MODELS,
 	);
-	assert_eq!(out[0], json!(["Kolkar Stormer", "Kolkar Stormer"]));
+	assert_eq!(out[0], json!(["Kolkar Stormer", "Kolkar S"]));
 	assert_eq!(out[1], "Folded: targets the first of 8 names that is close. Left-click the Polestar mark to show them all.");
-	assert_eq!(out[2], json!(["Sunscale Lashtail", "Sunscale Lashtail"]));
-	assert_eq!(out[3], json!(["Kolkar Stormer", "Kolkar Stormer"]), "in the fight neither the macro nor (with none close) its first name changes");
-	assert_eq!(out[4], json!(["Sunscale Lashtail", "Sunscale Lashtail"]));
+	assert_eq!(out[2], json!(["Sunscale Lashtail", "Sunscale L"]));
+	assert_eq!(out[3], json!(["Kolkar Stormer", "Kolkar S"]), "in the fight neither the macro nor (with none close) its first name changes");
+	assert_eq!(out[4], json!(["Sunscale Lashtail", "Sunscale L"]));
 }
 
 #[test]
@@ -1334,7 +1463,7 @@ fn target_list_a_step_s_npc_and_while_you_re_here_mobs_each_row_with_its_own_kin
 			"Marshal Dughan",
 			format!("/cleartarget [nocombat][dead]\n/targetexact Marshal Dughan\n/cleartarget [dead]\n/ping [@target]\n{npc_mark}"),
 			"Bluegill Murloc",
-			"/cleartarget [nocombat][dead]\n/targetexact Bluegill Murloc\n/cleartarget [dead]\n/ping [@target]\n/tm [@target,harm,nodead] !8"
+			"/cleartarget [nocombat][dead]\n/targetexact Bluegill Murloc\n/targetexact [noharm] Bluegill Murloc\n/cleartarget [dead][noharm]\n/ping [@target]\n/tm [@target,harm,nodead] !8"
 		]),
 		"the NPC first (no place known: near), with its mark; the row's mob after, with the mob's mark; both pinged on the right click (#2036)"
 	);
@@ -1413,7 +1542,7 @@ fn target_list_folded_names_of_one_kind_keep_the_single_mark_line_and_the_row_s_
 		kobolds()
 		B.anchor:GetScript("OnClick")(B.anchor, "LeftButton")
 		local r = B.rows[1]
-		emit(r:GetAttribute("macrotext"))
+		emit(r:GetAttribute("macrotext")); emit(r.names)
 		local kinds = {}
 		local advance = B.AdvanceMark
 		B.AdvanceMark = function(kind) kinds[#kinds + 1] = kind; return advance(kind) end
@@ -1424,10 +1553,24 @@ fn target_list_folded_names_of_one_kind_keep_the_single_mark_line_and_the_row_s_
 	"#);
 	assert_eq!(
 		out[0],
-		format!("{VERMIN}\n/targetexact [noexists] Kobold Worker\n/cleartarget [dead]\n/targetexact [noexists] Kobold Laborer\n/cleartarget [dead]\n/tm [@target,harm,nodead] ~2"),
-		"unchanged: one mob line"
+		format!("{VERMIN}\n/targetexact [noexists] Kobold Worker\n/cleartarget [dead]\n/tar [noexists] Kobold L\n/cleartarget [dead]\n/tm [@target,harm,nodead] ~2"),
+		"one mob mark after the names that fit"
 	);
-	assert_eq!(out[1], json!(["mob"]));
+	assert_eq!(out[1], json!(["Kobold Vermin", "Kobold Worker", "Kobold Laborer"]), "the retry adds no folded name");
+	assert_eq!(out[2], json!(["mob"]));
+}
+
+#[test]
+fn target_list_a_folded_row_keeps_the_plain_lookup_for_a_kill_of_an_npc_friendly_to_the_character_s_side() {
+	let out = run(r#"
+		UnitFactionGroup = function() return "Horde", "Horde" end
+		q.step({ { t = "kill", quest = 5441, target = "Lazy Peon", npc = 10556, npcFaction = "H" }, { t = "kill", target = "Kobold Vermin" } })
+		B.anchor:GetScript("OnClick")(B.anchor, "LeftButton")
+		emit({ B.rows[1]:GetAttribute("macrotext"), B.rows[1].names })
+	"#);
+	let searches = "/cleartarget [nocombat][dead]\n/targetexact Lazy Peon\n/cleartarget [dead]\n/targetexact [noexists] Kobold Vermin\n/cleartarget [dead]";
+	assert!(out[0][0].as_str().unwrap().starts_with(searches), "{}", out[0][0]);
+	assert_eq!(out[0][1], json!(["Lazy Peon", "Kobold Vermin"]));
 }
 
 // The preview harness (and any client) without UnitIsDead or UnitIsPlayer: no close mob, and no error (#1704's red
@@ -1500,7 +1643,13 @@ fn target_list_a_name_that_turns_from_an_npc_goal_into_a_kill_takes_the_mob_s_ma
 			["Same Name", "success", "textDim", false]
 		])
 	);
-	assert_eq!(out[1], json!(["/cleartarget [nocombat][dead]\n/targetexact Same Name\n/cleartarget [dead]\n/ping [@target]\n/tm [@target,harm,nodead] !8", ["Same Name", "danger", "danger", false]]));
+	assert_eq!(
+		out[1],
+		json!([
+			"/cleartarget [nocombat][dead]\n/targetexact Same Name\n/targetexact [noharm] Same Name\n/cleartarget [dead][noharm]\n/ping [@target]\n/tm [@target,harm,nodead] !8",
+			["Same Name", "danger", "danger", false]
+		])
+	);
 }
 
 // Review of the 0.3.7 rebase: a mob on the list seen to be elite (the target, a nameplate) turns its row's name gold
@@ -1540,6 +1689,32 @@ fn target_list_a_name_two_goals_share_takes_the_id_of_the_arrow_s_goal_and_follo
 	"#);
 	assert_eq!(out[0], json!([1, 22]), "one row, the arrow's goal's id");
 	assert_eq!(out[1], json!([1, 11]), "the arrow on the other goal: its id");
+}
+
+// #5511 (Corey, Darkshore): the arrow on Sentinel Tysha Moonblade's accept, 2 yd away, and the rows only the mobs of
+// the step's later goals: a step with a mob named none of its NPCs. The arrow's own NPC goal now takes the first row,
+// the mobs after it; the arrow on a mob leaves the NPC out as before.
+#[test]
+fn target_list_the_arrow_on_the_step_s_npc_names_that_npc_first_beside_the_step_s_mobs() {
+	let out = run(r#"
+		local aim = 1
+		q.Engine.GetWaypoint = function() return { stepIndex = q.engine.step, goalIndex = aim } end
+		q.step({
+			{ t = "accept", quest = 953, npc = 3639, npcName = "Sentinel Tysha Moonblade" },
+			{ t = "kill", target = "Rabid Thistle Bear", npc = 2164, quest = 2138, oi = 1 },
+		})
+		local names = {}
+		for _, r in ipairs(rows()) do names[#names + 1] = { r[1], r[4] } end
+		emit(names)
+		aim = 2
+		Polestar.QoL.Buttons.Refresh()
+		stub.runTimers()
+		names = {}
+		for _, r in ipairs(rows()) do names[#names + 1] = { r[1], r[4] } end
+		emit(names)
+	"#);
+	assert_eq!(out[0], json!([["Sentinel Tysha Moonblade", 3639], ["Rabid Thistle Bear", 2164]]), "the arrow's NPC first, then the step's mob");
+	assert_eq!(out[1], json!([["Rabid Thistle Bear", 2164]]), "the arrow on the mob: the mob alone, as before");
 }
 
 // 0.4.0's buttons page (#1704 review): in a row (buttons.layout) the rows hang under the target button, reaching away
@@ -1659,9 +1834,9 @@ fn target_list_rows_and_the_mark_take_the_buttons_page_look_and_a_skin_s_action_
 		emit({ rgba(r.Bg), rgba(a.Bg) })
 		Polestar.Set("buttons.idleAlpha", 0.4)
 		Polestar.Set("buttons.alpha", 0.8)
-		local alpha = { r:GetAlpha(), a:GetAlpha() }
+		local alpha = { r:GetAlpha(), a:GetAlpha(), r.Model:GetAlpha() }
 		q.combat(true)
-		alpha[3], alpha[4] = r:GetAlpha(), a:GetAlpha()
+		alpha[4], alpha[5], alpha[6] = r:GetAlpha(), a:GetAlpha(), r.Model:GetAlpha()
 		q.combat(false)
 		emit(alpha)
 		-- Kobold Worker comes close: its row's green edge, the border off.
@@ -1680,7 +1855,7 @@ fn target_list_rows_and_the_mark_take_the_buttons_page_look_and_a_skin_s_action_
 	assert_eq!(out[3], json!([0, 0, [true, true, true, false], [true, true, true, false]]), "buttons.border off; both kinds reach the skin's hook");
 	assert_eq!(out[4], json!([false, false]), "no backing");
 	assert_eq!(out[5], json!([[0.2, 0.4, 0.6, 0.5], [0.2, 0.4, 0.6, 0.5]]));
-	assert_eq!(out[6], json!([0.4, 0.4, 0.8, 0.8]), "out of combat, in combat");
+	assert_eq!(out[6], json!([0.4, 0.4, 0.4, 0.8, 0.8, 0.8]), "out of combat, in combat; the row's 3D model with its row (#5753)");
 	assert_eq!(out[7], json!([true, 3]), "a close row's green edge stays with the border off, at the border's thickness (at least 2)");
 }
 
@@ -1711,6 +1886,23 @@ fn target_list_preview_faces_are_plain_frames_drawn_and_laid_out_by_the_live_lis
 	assert_eq!(out[1], json!(["Rot Hide Mongrel", "Mongrel Tooth", "3/8", "Executor Zygand", false]));
 	assert_eq!(out[2], json!([[1, 0, 0, 1], true, true, false, [1, 0, 0, 1]]), "the border setting; a close row's green edge and wash");
 	assert_eq!(out[3], json!(["TOPLEFT", true, "TOPRIGHT", 8, 0]), "beside the face as the live rows are beside the target button");
+}
+
+// #5753: a live row's 3D model takes the buttons' opacity; a preview's rows (the Install's Targeting page) keep the
+// opacity the page gives them, and their models stay at full, whatever the buttons' opacity.
+#[test]
+fn target_list_preview_rows_and_their_models_keep_the_page_s_opacity_with_the_buttons_at_0_5753() {
+	let out = run(r#"
+		Polestar.Set("buttons.idleAlpha", 0)
+		local face = B.NewFace(UIParent, "target")
+		local f = B.NewListFaces(UIParent, 2, true)
+		B.PaintListFaces(f, face, { { name = "Kobold Vermin", verb = "kill", id = 6 }, { name = "Kobold Worker", verb = "kill", id = 257 } })
+		local r = f.rows[1]
+		r:SetAlpha(0.35)
+		B.PlaceList(face, f.mark, f.rows, nil, "right")
+		emit({ type(r.Model) == "table", r:GetAlpha(), r.Model:GetAlpha() })
+	"#);
+	assert_eq!(out[0], json!([true, 0.35, 1]), "the row at the page's opacity, its model at full");
 }
 
 // #2036 (on dev-040): the target button marks what it targets by default, a skull on a mob and a star on a friendly
@@ -1820,7 +2012,7 @@ fn target_list_style_slim_rows_are_shorter_with_a_small_face_the_name_and_count(
 	));
 	// Four rows of 20 with 2 between end 86 under the target's top: -26 - 86 - 8 - 18.
 	assert_eq!(out[0], json!([[150, 20, true, false, "4/10", false], [150, 20, true, false, "0/1", false], -138, [18, 18, true, true]]));
-	assert_eq!(out[1], "Candle · 4.3% · 4/10", "the item line moves to the tooltip, as it is there");
+	assert_eq!(out[1], "×2 · Candle · 4.3% · 4/10", "the item line moves to the tooltip, as it is there");
 }
 
 #[test]
@@ -2291,4 +2483,147 @@ fn target_list_a_quest_log_line_names_no_creature_4500() {
 	"#);
 	assert_eq!(out[0], json!(["Kobold Vermin"]), "only the creature: the quest-log line names none");
 	assert_eq!(out[1], json!([false, true]), "a click on the line's name targets nothing; a creature's still does");
+}
+
+#[test]
+fn skinning_target_list_uses_only_the_chosen_areas_skinnable_beasts() {
+	let out = run(r#"
+		local area = { beasts = "2:5,1:12,3:20" }
+		Polestar.NodeData = { beasts = { [1] = { "Wolf", 12 }, [2] = { "Boar", 10 }, [3] = { "Bear", 30 } } }
+		Polestar.Compat.GetSkillRank = function(line) if line == 393 then return 20 end end
+		Polestar.Engine.GetWaypoint = function() return { stepIndex = 1, goalIndex = 1, areaCand = area } end
+		local view = { index = 1, goals = { { t = "skill", status = "active" } } }
+		local raw = { { t = "skill", skillLine = 393 } }
+		local names = B.TargetNames(view, raw, true, false)
+		emit({ names[1], names[2], #names })
+		area.beasts = "3:20,2:5"
+		Polestar.Compat.GetSkillRank = function() return 150 end
+		names = B.TargetNames(view, raw, true, false)
+		emit({ names[1], names[2], #names })
+		Polestar.Engine.GetWaypoint = function() return { stepIndex = 2, goalIndex = 1, areaCand = area } end
+		emit(#B.TargetNames(view, raw, true, false))
+	"#);
+	assert_eq!(out[0], json!(["Wolf", "Boar", 2]));
+	assert_eq!(out[1], json!(["Bear", "Boar", 2]));
+	assert_eq!(out[2], json!(0));
+}
+
+#[test]
+fn target_list_on_a_trip_each_row_keeps_its_own_goal_s_names_that_took_no_row() {
+	// #4872 with #4126: the trip NPC goes first and the rows behind it move
+	// down; each keeps the names its goal left over, and the NPC's row has none.
+	let out = run(r#"
+		local trip
+		q.Nav.Trip = function() return trip end
+		Polestar.QuestDB.GetObjectiveMobs = function(quest, oi)
+			if quest == 8 and oi == 1 then
+				return { "Giant Bear", "Ferocious Bear", "Old Grimjaw" }, { { id = 501, chance = 60 }, { id = 502, chance = 55 }, { id = 503, chance = 40 } }
+			end
+		end
+		local goals = {}
+		for i, n in ipairs({ "Wolf", "Boar", "Crab", "Hawk" }) do goals[i] = { t = "kill", target = n, npc = 100 + i } end
+		goals[5] = { t = "collect", item = 960, itemName = "Bear Heart", quest = 8, oi = 1 }
+		q.step(goals)
+		set("targetRows", 6)
+		trip = { name = "Harick Boulderdrum", label = "Repair", npc = { name = "Harick Boulderdrum", id = 900 } }
+		Polestar.Fire("NAV_TRIP", trip)
+		stub.runTimers()
+		local out = {}
+		for i, r in ipairs(rows()) do out[i] = { r[1], B.rows[i]:GetAttribute("macrotext") } end
+		emit(out)
+	"#);
+	let rows = out[0].as_array().unwrap();
+	assert_eq!(rows[0], json!(["Harick Boulderdrum", "/cleartarget [nocombat][dead]\n/targetexact Harick Boulderdrum\n/cleartarget [dead]"]), "the trip NPC's row: his name alone");
+	assert_eq!(rows[5][0], "Giant Bear");
+	let bear = rows[5][1].as_str().unwrap();
+	// (Six rows: the Ferocious Bear had the sixth before the trip, which the trip NPC takes now.)
+	assert!(bear.contains("Old Grimjaw"), "the bear row still tries its goal's name that took no row: {bear}");
+	assert_eq!(rows[4], json!(["Hawk", "/cleartarget [nocombat][dead]\n/targetexact Hawk\n/targetexact [noharm] Hawk\n/cleartarget [dead][noharm]"]), "a goal with one name: its row as before");
+}
+
+#[test]
+fn target_list_prioritizes_and_labels_mobs_that_credit_multiple_open_objectives_5948() {
+	let out = run(r#"
+		set("targetRows", 6)
+		q.step({
+			{ t = "collect", item = 950, itemName = "Centaur Ear", fromNpcs = {
+				{ npc = 10, npcName = "Magram Guardian" },
+				{ npc = 11, npcName = "Magram Windchaser" },
+				{ npc = 12, npcName = "Magram Scout" },
+			} },
+			{ t = "collect", item = 951, itemName = "Carved Centaur Totem", fromNpcs = {
+				{ npc = 13, npcName = "Magram Stormer" },
+				{ npc = 11, npcName = "Magram Windchaser" },
+				{ npc = 12, npcName = "Magram Scout" },
+			} },
+		})
+		local collect = {}
+		for _, r in ipairs(rows()) do collect[#collect + 1] = { r[1], r[2] } end
+		q.step({
+			{ t = "kill", target = "Magram Windchaser", npc = 11 },
+			{ t = "kill", target = "Magram Windchaser", npc = 11 },
+		})
+		local kills = {}
+		for _, r in ipairs(rows()) do kills[#kills + 1] = { r[1], r[2] } end
+		emit({ collect = collect, kills = kills })
+	"#);
+	assert_eq!(
+		out[0]["collect"],
+		json!([
+			["Magram Windchaser", "×2 · Centaur Ear + Carved Centaur Totem"],
+			["Magram Scout", "×2 · Centaur Ear + Carved Centaur Totem"],
+			["Magram Guardian", "Centaur Ear"],
+			["Magram Stormer", "Carved Centaur Totem"],
+		]),
+		"shared mobs bubble first with ×2 and both items; single-objective mobs follow"
+	);
+	assert_eq!(out[0]["kills"], json!([["Magram Windchaser", "×2 objectives"]]), "overlapping kill goals with no item show ×2 objectives");
+}
+
+#[test]
+fn target_list_kill_and_collect_pair_shows_multi_badge_and_arrow_first_stays_lead_5948() {
+	let out = run(r#"
+		set("targetRows", 6)
+		q.step({
+			{ t = "kill", target = "Magram Windchaser", npc = 11 },
+			{ t = "collect", item = 950, itemName = "Centaur Ear", fromNpcs = {
+				{ npc = 10, npcName = "Magram Guardian" },
+				{ npc = 11, npcName = "Magram Windchaser" },
+			} },
+		})
+		local killCollect = {}
+		for _, r in ipairs(rows()) do killCollect[#killCollect + 1] = { r[1], r[2] } end
+
+		local aim = 3
+		q.Engine.GetWaypoint = function() return { stepIndex = q.engine.step, goalIndex = aim } end
+		q.step({
+			{ t = "collect", item = 950, itemName = "Centaur Ear", fromNpcs = { { npc = 11, npcName = "Magram Windchaser" } } },
+			{ t = "collect", item = 951, itemName = "Carved Centaur Totem", fromNpcs = { { npc = 11, npcName = "Magram Windchaser" } } },
+			{ t = "kill", target = "Desert Wolf", npc = 20 },
+		})
+		local promoted = {}
+		for _, r in ipairs(rows()) do promoted[#promoted + 1] = { r[1], r[2] } end
+
+		aim = 1
+		q.step({
+			{ t = "accept", quest = 953, npc = 3639, npcName = "Sentinel Tysha Moonblade" },
+			{ t = "collect", item = 950, itemName = "Centaur Ear", fromNpcs = { { npc = 11, npcName = "Magram Windchaser" } } },
+			{ t = "collect", item = 951, itemName = "Carved Centaur Totem", fromNpcs = { { npc = 11, npcName = "Magram Windchaser" } } },
+		})
+		local npcFirst = {}
+		for _, r in ipairs(rows()) do npcFirst[#npcFirst + 1] = { r[1], r[2] } end
+
+		emit({ killCollect = killCollect, promoted = promoted, npcFirst = npcFirst })
+	"#);
+	assert_eq!(out[0]["killCollect"], json!([["Magram Windchaser", "×2 · Centaur Ear"], ["Magram Guardian", "Centaur Ear"],]), "a mob crediting a kill + collect pair shows ×2 with its item");
+	assert_eq!(
+		out[0]["promoted"],
+		json!([["Desert Wolf", ""], ["Magram Windchaser", "×2 · Centaur Ear + Carved Centaur Totem"],]),
+		"an arrowFirst-promoted goal stays ahead of later-goal shared mobs"
+	);
+	assert_eq!(
+		out[0]["npcFirst"],
+		json!([["Sentinel Tysha Moonblade", ""], ["Magram Windchaser", "×2 · Centaur Ear + Carved Centaur Totem"],]),
+		"the arrow's NPC goal stays ahead of later-goal shared mobs"
+	);
 }

@@ -125,7 +125,6 @@ return {
 	["{quest:8597}, Volume II"] = "{quest:8597}，第二卷",
 	-- {quest:8620} The Only Prescription · {quest:8597} Draconic for Dummies · {npc:15552} Doctor Weavil · {area:2079} Alcaz Island · {zone:1419} Blasted Lands · {area:2255} Everlook · {zone:1458} Undercity
 	-- plural, as words: Felguard Elites = {npc:8717} Felguard Elite · Doomguard Commanders = {npc:12396} Doomguard Commander
-	-- was: ["{quest:8620} needs the eight chapters of {quest:8597}, Volume II: from {npc:15552} in his house on {area:2079} (a level 63 elite with guards, raid), the Felguard Elites, Doomguard Commanders and Dreadlords of the {zone:1419}, the Hederine south of {area:2255}, and a book in the {zone:1458}. {npc:11811} hands out the binding when you accept."] = "{quest:8620} 需要 {quest:8597} 第二卷的八个章节：来源包括 {npc:15552} 在 {area:2079} 的房屋（他是 63 级精英，带守卫，需要团队）、{zone:1419} 的地狱卫士精英、末日守卫指挥官和恐惧魔王、{area:2255} 南边的赫达琳恶魔，以及 {zone:1458} 的一本书。接任务时，{npc:11811} 会给你装订用的书壳。"
 	["{quest:8620} needs the eight chapters of {quest:8597}, Volume II. They come from {npc:15552} in his house on {area:2079} (a level 63 elite with guards, raid content), the Felguard Elites, Doomguard Commanders and Dreadlords of the {zone:1419}, the Hederine south of {area:2255}, and a book in the {zone:1458}."] = "{quest:8620} 需要 {quest:8597} 第二卷的八个章节。可以在 {area:2079} 的 {npc:15552} 家中找他取得（他是63级精英，有守卫，属于团队内容）。其他来源是 {zone:1419} 的地狱卫士精英、末日守卫指挥官和恐惧魔王、{area:2255} 南边的赫达琳恶魔，以及 {zone:1458} 里的一本书。",
 	-- {quest:8597} Draconic for Dummies
 	["{quest:8597}: Volume II"] = "{quest:8597}：第二卷",
@@ -196,6 +195,8 @@ return {
 	-- Step 33: Scarab Gong
 	-- {object:180717} Scarab Gong · {area:3428} Ahn'Qiraj · {npc:15693} Jonathan the Revelator · {quest:8745} Treasure of the Timeless One
 	["{object:180717} hangs before the gates of {area:3428}. {npc:15693} appears beside it once the gong has been rung, with {quest:8745}: a weapon and 200 reputation."] = "{object:180717} 悬挂在 {area:3428} 大门前。有人敲响甲虫之锣后，{npc:15693} 会出现在旁边，提供 {quest:8745}：奖励一件武器和200点声望。",
+	-- {object:180717} Scarab Gong
+	["{object:180717}: 200 (and 200 Cenarion Circle)"] = "",
 
 	-- Step 34: Neutral to Friendly in the Temple
 	["Neutral to Friendly in the Temple"] = "在神殿内从中立提升到友善。",
