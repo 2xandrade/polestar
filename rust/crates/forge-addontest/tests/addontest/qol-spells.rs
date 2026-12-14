@@ -622,7 +622,6 @@ fn a_spell_tooltip_sits_beside_the_card_never_over_its_lines() {
 	assert_eq!(out[1], json!({ "point": "TOPRIGHT", "rel": true, "relPoint": "TOPLEFT", "side": "left" }));
 }
 
-
 #[test]
 fn class_trainer_panel_is_removed() {
 	let out = run_qol(

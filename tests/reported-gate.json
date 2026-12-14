@@ -79,8 +79,7 @@
 			{ "node": "tests/data-corrections.test.js", "test": "Warlord's Command starts from the orders Warlord Goretooth hands over, opened from the bags (#5342)" }
 		] },
 		"5075": { "tests": [
-			{ "cargo": "forge-addontest", "target": "addontest", "file": "rust/crates/forge-addontest/tests/addontest/qol-spells.rs", "test": "trainer_plan_lists_visit_spells_next_visits_warning_and_riding_savings" },
-			{ "cargo": "forge-addontest", "target": "addontest", "file": "rust/crates/forge-addontest/tests/addontest/qol-spells.rs", "test": "trainer_panel_opens_beside_class_trainer_and_closes_with_it" }
+			{ "cargo": "forge-addontest", "target": "addontest", "file": "rust/crates/forge-addontest/tests/addontest/qol-spells.rs", "test": "class_trainer_panel_is_removed" }
 		] },
 		"5076": { "tests": [
 			{ "cargo": "forge-addontest", "target": "addontest", "file": "rust/crates/forge-addontest/tests/addontest/gear-upgrades.rs", "test": "route_upgrades_empty_without_flbis_and_lists_upcoming_flbis_upgrades_when_installed_5076" }
@@ -2238,7 +2237,7 @@
 			{"cargo": "forge-addontest", "target": "addontest", "file": "rust/crates/forge-addontest/tests/addontest/theme.rs", "test": "russian_korean_or_chinese_shown_on_another_client_draws_in_the_game_font_for_that_language"}
 		] },
 		"5883": { "tests": [
-			{"cargo": "forge-addontest", "target": "addontest", "file": "rust/crates/forge-addontest/tests/addontest/qol-spells.rs", "test": "trainer_plan_hiding_already_known_filter_never_suggests_trained_spells_5883"}
+			{"cargo": "forge-addontest", "target": "addontest", "file": "rust/crates/forge-addontest/tests/addontest/qol-spells.rs", "test": "class_trainer_panel_is_removed"}
 		] },
 		"5901": { "tests": [
 			{"cargo": "forge-addontest", "target": "addontest", "file": "rust/crates/forge-addontest/tests/addontest/qol-disenchant.rs", "test": "turning_off_disenchant_tooltip_hides_the_line"}
