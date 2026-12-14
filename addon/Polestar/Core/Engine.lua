@@ -5388,7 +5388,7 @@ function Own.sectionPlan()
 	local steps = guide.steps
 	local plan = Own.sectionPlans[steps]
 	if plan then return plan end
-	plan = { crafts = {}, goals = {}, memo = {} }
+	plan = { crafts = {}, goals = {}, goalSteps = {}, memo = {} }
 	for s, step in ipairs(steps) do
 		local n = step.section
 		if n and guide.sections and guide.sections[n] then
@@ -5398,7 +5398,8 @@ function Own.sectionPlan()
 					local list = plan.crafts[n]
 					list[#list + 1] = { s = s, goal = goal }
 				elseif (goal.t == "collect" or goal.t == "buy" or goal.t == "auction") and goal.item and not goal.quest and (goal.count or 1) > 1 then
-					plan.goals[goal] = { n = n, s = s }
+					plan.goals[goal] = n
+					plan.goalSteps[goal] = s
 				end
 			end
 		end
@@ -5473,8 +5474,8 @@ function Own.needOf(goal)
 	local count = goal.count or 1
 	if not guide or not guide.sections or (goal.t ~= "collect" and goal.t ~= "buy" and goal.t ~= "auction") then return count end
 	if not player then refreshPlayer() end
-	local place = Own.sectionPlan().goals[goal]
-	local n, s = type(place) == "table" and place.n or place, type(place) == "table" and place.s or 1
+	local plan = Own.sectionPlan()
+	local n, s = plan.goals[goal], plan.goalSteps[goal] or 1
 	local sec = n and guide.sections[n]
 	local rank = sec and skillRank(sec)
 	if not rank or rank <= sec.from then return count end

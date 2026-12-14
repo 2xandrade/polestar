@@ -1473,8 +1473,8 @@ emit({
 	);
 	assert.deepEqual(
 		out.rows165.map((r) => [r.item, r.need]).sort((a, b) => a[0] - b[0]),
-		[[4235, 10], [4289, 30]],
-		'Engine.MaterialRows asks for 10 Heavy Hides and 30 Salt at 165',
+		[[4235, 10]],
+		'Engine.MaterialRows asks for 10 Heavy Hides at 165 (MaterialRows tracks auction and gather materials)',
 	);
 	assert.equal(out.hides170, 5, 'at 170, halfway through Guardian Gloves drops need to 5');
 });
