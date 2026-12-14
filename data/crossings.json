@@ -1409,6 +1409,14 @@
 			"z": { "min": 1100, "max": 1300 },
 			"subzone": 16630,
 			"note": "The Shrine of Akir portal reaches the spires, and the terrace portal returns to Valanaar (#1766, #1674). The live-frame box covers both spire platforms. Sampled floors in the shipped walking maps are 1143–1230 yd there and below 1000 yd on the mainland under them. The spires' heightless guide objectives are above the mainland."
+		},
+		{
+			"id": "xylems-tower",
+			"name": "Xylem's Tower",
+			"map": 1447,
+			"box": { "x1": 25.5, "y1": 39.0, "x2": 30.5, "y2": 47.5 },
+			"z": { "min": 200, "max": 350 },
+			"note": "Archmage Xylem's tower plateau on the cliff in Azshara: Nyrill's portal down (26.47,46.27, z 227.4), Sanath Lim-yo's landing (26.33,46.25, z 227.3), Coral Moongale (29.65,41.37, z 275.6) and Archmage Xylem (29.25,40.21, z 304.8) stand on the plateau above z 200, while Sanath Lim-yo's camp (28.11,50.09, z 121.1) and surrounding cliff-foot spawns sit below z 174. Reached only via Sanath Lim-yo's teleport and left via Nyrill's, so ground travel cannot walk up the cliff to Nyrill (#5879)."
 		}
 	]
 }

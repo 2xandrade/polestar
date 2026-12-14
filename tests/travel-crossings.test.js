@@ -459,6 +459,50 @@ test('a target whose walking-map chunk lies in an unconnected neighbouring zone 
 		})
 		emit({ bmh = bmh, kargathN = #(kargath or {}), kargathKind = kargath and kargath[1] and kargath[1].kind })
 	` });
-	assert.deepEqual(out.bmh, ['fly:64', 'walk:1447', 'portal:1447', 'walk:1447']);
+	// With Xylem's Tower marked as a height-bounded area (#5879), Sanath Lim-yo's teleport up no longer bridges
+	// onto ground walks to Blackmaw Hold, so the route walks directly from Talrendis Point.
+	assert.deepEqual(out.bmh, ['fly:64', 'walk:1447']);
 	assert.deepEqual([out.kargathN, out.kargathKind], [1, 'walk']);
+});
+
+test('Azshara Xylem\'s Tower crossing area matches TravelData.lua (#5879)', () => {
+	const azshara = { c: 1, top: 5341.667, bottom: 1960.417, left: -3277.083, right: -8347.916 };
+	const tower = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'crossings.json'), 'utf8')).areas.find((a) => a.id === 'xylems-tower');
+	assert.ok(tower, 'xylems-tower area entry exists in data/crossings.json');
+	const azFrames = new Frames({ ...readFix('map-frames.json').era, 1447: azshara }, { ...readFix('zones.json'), 1447: { name: 'Azshara', type: 3 } });
+	const set = validateCrossings({ schema: 1, areas: [tower] }, azFrames);
+	assert.deepEqual(set.errors, []);
+	const generated = crossingsLua(set, azFrames, { complete: true, live: {} }).find((line) => line.includes('id = "xylems-tower"'));
+	assert.ok(generated, 'crossingsLua generates the xylems-tower line');
+	assert.ok(fs.readFileSync(path.join(ROOT, 'addon', 'Polestar', 'Nav', 'TravelData.lua'), 'utf8').includes(generated));
+});
+
+test('Azshara ground routes cannot walk up the cliff to Nyrill on Xylem\'s Tower (#5879)', () => {
+	const { emitted: [routes] } = runAddon({ script: plannerLua() + `
+		local N = ns.Nav
+		local function route(from, to)
+			local p = { c = 1, map = 1447, wx = from.wx, wy = from.wy, z = from.z, target = to, faction = 1, speed = 11.2 }
+			local steps = {}
+			for _, leg in ipairs(N.PlanRoute(p) or {}) do
+				steps[#steps + 1] = leg.transport and leg.transport.id or leg.kind
+			end
+			return steps
+		end
+		local uneLe = { c = 1, map = 1447, wx = 4729.6, wy = -4467.7, z = 100, label = "Unele" }
+		local xylem = { c = 1, map = 1447, wx = 3982, wy = -4760.5, z = 304.8, label = "Archmage Xylem" }
+		local southGround = { wx = 2954.8, wy = -4234.8, z = 94 }
+		local onTower = { wx = 3982, wy = -4760.5, z = 304.8 }
+		emit({
+			groundToGround = route(southGround, uneLe),
+			groundToTower = route(southGround, xylem),
+			towerToGround = route(onTower, uneLe),
+			towerArea = N.travel.ZoneOf(1447, 1, 3778, -4612, false, 227.3),
+			groundZone = N.travel.ZoneOf(1447, 1, 3648, -4702.7, false, 121.1),
+		})
+	` });
+	assert.deepEqual(routes.groundToGround, ['walk']);
+	assert.deepEqual(routes.groundToTower, ['walk', 'portal-azshara-tower', 'walk']);
+	assert.deepEqual(routes.towerToGround, ['walk', 'portal-azshara-tower-down', 'walk']);
+	assert.equal(routes.towerArea, 'xylems-tower');
+	assert.equal(routes.groundZone, 1447);
 });
