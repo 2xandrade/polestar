@@ -99,6 +99,11 @@ return {
 	probes = {
 		-- The goal across the sea: walk to the dock, the boat, walk on; or the straight arrow.
 		["nav.travel"] = function() target("Far camp " .. stub.now); return legs() end,
+		["nav.hearth"] = { prepare = function()
+			w.bind("West Hold")
+			w.moveTo(9001, 50, 30)
+			target("Near the inn", 9000, 10.5, 49)
+		end, probe = function() return legs() end },
 		-- The journey panel under the window: the route's steps.
 		["nav.journeySteps"] = function() target(); return JP.Route() ~= nil end,
 		-- A route whose last walk goes round a hostile town (its leg's hubs.avoided, as ui-journey.rs's route has it):
