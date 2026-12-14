@@ -161,7 +161,6 @@ local settledAgain = samples
 
 -- Facing change wakes immediately.
 w.facing = 1.2
-stub.fire("PLAYER_STARTED_TURNING")
 stub.advance(0.1)
 local afterTurn = samples
 

@@ -1799,9 +1799,10 @@ frame:SetScript("OnUpdate", ns.Safe(function(_, elapsed)
 	if mode == "idle" then return end
 	accum = accum + elapsed
 	local sampledF = false
-	-- Standing still for still.AFTER seconds: the check (about ten client calls) runs every still.POLL seconds, the
-	-- facing it read then stands in between. What the events of still.wake do not catch (a teleport that fires none,
-	-- a spin) shows within one poll and a frame (about 0.27 s at 60 fps).
+	-- Standing still for still.AFTER seconds: the check (about ten client calls) runs every still.POLL seconds. The
+	-- facing is still read every frame below, so a turn with no event (the keyboard's, a drag of a button already
+	-- held) turns the arrow in its own frame. What neither that nor the events of still.wake catch (a teleport that
+	-- fires none) shows within one poll and a frame (about 0.27 s at 60 fps).
 	local slow = false
 	if still.row then
 		still.row = still.row + elapsed
@@ -1826,13 +1827,12 @@ frame:SetScript("OnUpdate", ns.Safe(function(_, elapsed)
 			if still.hasRead then sampledF = still.f end
 			if not sample(step, true) then return end
 		end
-	elseif slow then
-		sampledF = still.f
 	end
 	if (mode == "travel" or mode == "routing") and hasAngle then
 		local f
 		if byBearing then
 			if sampledF ~= false then f = sampledF else f = facing() end
+			if slow and f ~= still.f then still.wake() end -- turning: the full check at SAMPLE_INTERVAL again
 		end
 		if abs(turnVel) < 1e-4 and abs(wrap(goalAngle - curBearing)) < 1e-4 then
 			local shown = f and wrap(curBearing - f) or curBearing

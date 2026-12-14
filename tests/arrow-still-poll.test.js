@@ -2,7 +2,7 @@
 // The arrow's stillness check (Nav/Arrow.lua, stillState: about ten client calls) ran every 0.05 s for as long as the
 // player stood still. After a second still it now runs every 0.25 s; the client's PLAYER_STARTED_MOVING,
 // PLAYER_STARTED_TURNING, PLAYER_STARTED_LOOKING, a zone or world event, a mount change and every setting or target
-// change bring it back to 0.05 s at the next frame, and a teleport that fires none of them shows within one poll and a frame (0.27 s at 60 fps).
+// change bring it back to 0.05 s at the next frame, as does a turn with no event (the facing is read every frame), and a teleport that fires none of them shows within one poll and a frame (0.27 s at 60 fps).
 // Real Polestar addon, stub world.
 
 const { test } = require('node:test');
@@ -93,15 +93,59 @@ s0 = samples
 stub.advance(0.3)
 local noEvent = samples - s0
 stub.advance(2)
--- A turn with no event: the same.
+-- A turn with no event (the keyboard's): the facing is read every frame, so the check is back within two.
 w.facing = 2.5
 s0 = samples
-stub.advance(0.3)
+stub.advance(0.04, 1/60)
 local turn = samples - s0
 emit({ withEvent = withEvent, noEvent = noEvent, turn = turn })`);
 	assert.ok(out.withEvent >= 1, 'the move event brings the sample at the next frame');
 	assert.ok(out.noEvent >= 1, 'a teleport with no event is sampled within 0.3 s');
-	assert.ok(out.turn >= 1, 'a turn with no event is sampled within 0.3 s');
+	assert.ok(out.turn >= 1, 'a turn with no event is sampled within two frames');
+});
+
+test('turning from a standstill with no event turns the arrow in the same frame, and the check slows again after it', () => {
+	const out = run(`
+Polestar.Set("nav.arrowStyle", "3d") -- the sheet's frame for an angle: Nav.ArrowBlend
+stub.advance(3)
+local angle
+local blend = N.ArrowBlend
+N.ArrowBlend = function(a, ...) angle = a return blend(a, ...) end
+local facings = 0
+local getFacing = GetPlayerFacing
+GetPlayerFacing = function(...)
+	for level = 2, 5 do
+		local info = debug.getinfo(level, "S")
+		if info and info.source:find("Arrow.lua", 1, true) then facings = facings + 1 break end
+	end
+	return getFacing(...)
+end
+stub.advance(1, 1/60)
+local each = facings
+-- One frame after a turn of half a radian: the arrow has turned with it.
+stub.advance(0.05, 1/60)
+angle = nil
+w.facing = (w.facing or 0) + 0.5
+stub.advance(1/60, 1/60)
+local sameFrame = angle ~= nil
+local from = angle
+w.facing = w.facing + 0.5
+stub.advance(1/60, 1/60)
+local by = from and angle and (from - angle) % (2 * math.pi) or false
+stub.advance(3, 1/60)
+-- A keyboard turn: a little each frame, no event. The check is back at 20 Hz while it lasts.
+local r0 = reads
+for i = 1, 60 do w.facing = (w.facing or 0) + 0.02 stub.advance(1/60, 1/60) end
+local turning = reads - r0
+stub.advance(2, 1/60)
+r0 = reads
+stub.advance(10, 1/60)
+emit({ each = each, sameFrame = sameFrame, by = by, turning = turning, after = reads - r0 })`);
+	assert.ok(out.each >= 55, `${out.each} facing reads in 60 frames of standing still: one a frame`);
+	assert.equal(out.sameFrame, true, 'the arrow turned in the frame of the turn');
+	assert.ok(Math.abs(out.by - 0.5) < 0.01, `turned by ${out.by}, the player by 0.5`);
+	assert.ok(out.turning >= 12, `${out.turning} checks in a second of turning`);
+	assert.ok(out.after <= 45, `${out.after} checks in the ten seconds after it: the slow poll again`);
 });
 
 test('a new target and a setting change still wake the check at once', () => {
