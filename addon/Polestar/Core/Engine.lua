@@ -17688,7 +17688,7 @@ function Engine.GetAlong()
 				end
 			end
 			if #goals > 0 then
-				local untilStep = type(step.along) == "string" and Own.marksOf().labels[step.along] or nil
+				local untilStep = listed ~= "held" and type(step.along) == "string" and Own.marksOf().labels[step.along] or nil
 				out[#out + 1] = { index = s, title = step.title, untilStep = untilStep, goals = goals }
 			end
 		end
