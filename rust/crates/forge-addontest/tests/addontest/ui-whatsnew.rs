@@ -267,14 +267,7 @@ fn it_says_what_changed_in_six_notes_in_order_and_keeps_the_window_within_one_sc
 	let heads: Vec<&str> = out["notes"].as_array().unwrap().iter().map(|n| n["head"].as_str().unwrap()).collect();
 	assert_eq!(
 		heads,
-		[
-			"Rebuilt 1-60 leveling routes",
-			"Refreshed Settings & Guide Menu",
-			"Super compact window (alpha)",
-			"Faster, lighter, smaller",
-			"Quality-of-life upgrades",
-			"Fixes from your reports",
-		],
+		["Rebuilt 1-60 leveling routes", "Refreshed Settings & Guide Menu", "Super compact window (alpha)", "Faster, lighter, smaller", "Quality-of-life upgrades", "Fixes from your reports",],
 		"0.5.0's six notes, in order"
 	);
 	assert_eq!(out["notes"][0]["text"], "Every Alliance and Horde 1-60 leveling guide rebuilt for smoother flow, safer mob levels, and cleaner pacing.");
