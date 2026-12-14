@@ -6307,9 +6307,9 @@ L["No quest automation or action buttons"] = "Görev otomasyonu veya eylem düğ
 L["No spell rank, trainer, riding or rare alerts"] = "Büyü seviyesi, eğitmen, binek veya nadir uyarıları yok"
 L["No QoL, gear advice, Lookup or extras"] = "Yaşam kalitesi, ekipman önerisi, Arama veya ekstralar yok"
 L["Active"] = "Etkin"
-L["Dynamic Questing, Lookup and Group Finder"] = "Dinamik görev yapma, Arama ve Grup Bulucu"
+L["Lookup, Group Finder and Free mode"] = "Arama, Grup Bulucu ve Serbest mod"
 L["Routes, pathing, Dungeons and Attunements."] = "Rotalar, yol tarifi, Zindanlar ve Attunement'lar."
-L["Dungeons, Attunements and guide map pins"] = "Zindanlar, Attunement'lar ve rehber harita işaretleri"
+L["Dynamic Questing, Dungeons and Attunements"] = "Dinamik görev yapma, Zindanlar ve Attunement'lar"
 
 -- GroupFinder/Door.lua
 -- L["Group Finder is off in Lite Mode. Use /polestar full to switch back to Full Mode."] = ""

@@ -6974,9 +6974,9 @@ L["No quest automation or action buttons"] = "Keine Questautomatik und keine Akt
 L["No spell rank, trainer, riding or rare alerts"] = "Keine Hinweise zu Zauberrang, Lehrer, Reitkunst oder Rares"
 L["No QoL, gear advice, Lookup or extras"] = "Kein Komfort, keine Ausrüstungsratschläge, kein Nachschlagen, keine Extras"
 L["Active"] = "Aktiv"
-L["Dynamic Questing, Lookup and Group Finder"] = "Dynamisches Questen, Nachschlagen und Gruppensuche"
+L["Lookup, Group Finder and Free mode"] = "Nachschlagen, Gruppensuche und Freimodus"
 L["Routes, pathing, Dungeons and Attunements."] = "Routen, Wegfindung, Dungeons und Einstimmungen."
-L["Dungeons, Attunements and guide map pins"] = "Dungeons, Einstimmungen und Guide-Markierungen"
+L["Dynamic Questing, Dungeons and Attunements"] = "Dynamisches Questen, Dungeons und Einstimmungen"
 
 -- GroupFinder/Door.lua
 L["Group Finder is off in Lite Mode. Use /polestar full to switch back to Full Mode."] = "Die Gruppensuche ist im Lite-Modus aus. Wechsle mit /polestar full zurück in den Vollmodus."

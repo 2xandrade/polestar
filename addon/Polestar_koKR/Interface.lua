@@ -7209,9 +7209,9 @@ L["No quest automation or action buttons"] = "퀘스트 자동화 및 행동 버
 L["No spell rank, trainer, riding or rare alerts"] = "주문 등급, 기술 전문가, 타기 및 희귀 알림 없음"
 L["No QoL, gear advice, Lookup or extras"] = "편의 기능, 장비 조언, 찾아보기 및 부가 기능 없음"
 L["Active"] = "사용 중"
-L["Dynamic Questing, Lookup and Group Finder"] = "동적 퀘스트 진행, 찾아보기 및 파티 찾기"
+L["Lookup, Group Finder and Free mode"] = "찾아보기, 파티 찾기 및 자유 모드"
 L["Routes, pathing, Dungeons and Attunements."] = "경로, 길 안내, 던전 및 입장 조건."
-L["Dungeons, Attunements and guide map pins"] = "던전, 입장 조건 및 가이드 지도 핀"
+L["Dynamic Questing, Dungeons and Attunements"] = "동적 퀘스트 진행, 던전 및 입장 조건"
 
 -- GroupFinder/Door.lua
 -- L["Group Finder is off in Lite Mode. Use /polestar full to switch back to Full Mode."] = ""

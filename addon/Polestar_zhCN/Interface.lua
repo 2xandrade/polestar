@@ -7069,9 +7069,9 @@ L["No quest automation or action buttons"] = "无任务自动化或动作按钮"
 L["No spell rank, trainer, riding or rare alerts"] = "无法术等级、训练师、骑术或稀有提醒"
 L["No QoL, gear advice, Lookup or extras"] = "无便捷功能、装备建议、查询或附加功能"
 L["Active"] = "已启用"
-L["Dynamic Questing, Lookup and Group Finder"] = "动态任务、查询和队伍查找器"
+L["Lookup, Group Finder and Free mode"] = "查询、队伍查找器和自由模式"
 L["Routes, pathing, Dungeons and Attunements."] = "路线、寻路、地下城和开门任务。"
-L["Dungeons, Attunements and guide map pins"] = "地下城、开门任务和指南地图标记"
+L["Dynamic Questing, Dungeons and Attunements"] = "动态任务、地下城和开门任务"
 
 -- GroupFinder/Door.lua
 -- L["Group Finder is off in Lite Mode. Use /polestar full to switch back to Full Mode."] = ""
