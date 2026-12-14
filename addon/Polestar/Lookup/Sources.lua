@@ -125,7 +125,8 @@ Lookup.PlayerInfo = playerInfo
 
 local function sideOK(code, p)
 	if not code or code == "AH" then return true end
-	return p.code ~= nil and code:find(p.code, 1, true) ~= nil
+	local side = p and (p.code or (p.faction == "Alliance" and "A" or p.faction == "Horde" and "H" or nil))
+	return side ~= nil and code:find(side, 1, true) ~= nil
 end
 
 local function sideText(code)
