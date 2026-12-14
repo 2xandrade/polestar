@@ -33,7 +33,7 @@ return {
 	["he hands you the {item:18746}"] = "он вручает вам {item:18746}",
 
 	-- Step 5: Eldrun Stormbreaker
-	-- {npc:258098} Eldrun Stormbreaker · {object:32381} Forlorn Caverns (no name in this language: may be words) · {item:18746} Divination Scryer · {area:2057} Scholomance
+	-- {npc:258098} Eldrun Stormbreaker · {object:32381} Forlorn Caverns · {item:18746} Divination Scryer · {area:2057} Scholomance
 	["Hand in the diamonds to {npc:258098} in the {object:32381}; he hands you the {item:18746} for {area:2057}."] = "",
 
 	-- Step 6: The Great Ossuary

@@ -13,8 +13,8 @@ return {
 	-- Step 1: Fahrad at Ravenholdt Manor
 	-- {npc:6707} Fahrad · {area:3486} Ravenholdt Manor
 	["{npc:6707} at {area:3486}"] = "",
-	-- {quest:80526} Fool Me Twice · {item:210183} Horn of Xelthos · {item:210953} Eye of Bhossca · {area:272} Tarren Mill · {area:271} Southshore · {area:3486} Ravenholdt Manor · {area:275} Durnholde Keep · {zone:1416} Alterac Mountains · {npc:6707} Fahrad
-	["{quest:80526} opens after a letter arrives in a capital city's mailbox once you have finished C's earlier jobs (The {item:210183} and The {item:210953}): check a capital mailbox before making the trip. Horde fly to {area:272}, Alliance to {area:271}; the trail to {area:3486} starts behind the plateau north of {area:275} and climbs through a small tunnel into {zone:1416}. Do not attack anyone at the manor. {npc:6707} stands upstairs inside."] = "",
+	-- {quest:80526} Fool Me Twice · {item:210183} Horn of Xelthos · {quest:78699} The Eye of Bhossca · {area:272} Tarren Mill · {area:271} Southshore · {area:3486} Ravenholdt Manor · {area:275} Durnholde Keep · {zone:1416} Alterac Mountains · {npc:6707} Fahrad
+	["{quest:80526} opens after a letter arrives in a capital city's mailbox once you have finished C's earlier jobs (The {item:210183} and {quest:78699}): check a capital mailbox before making the trip. Horde fly to {area:272}, Alliance to {area:271}; the trail to {area:3486} starts behind the plateau north of {area:275} and climbs through a small tunnel into {zone:1416}. Do not attack anyone at the manor. {npc:6707} stands upstairs inside."] = "",
 	-- {npc:6707} Fahrad
 	["{npc:6707}, after the letter arrives in a capital mailbox"] = "",
 
