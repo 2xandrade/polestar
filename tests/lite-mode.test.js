@@ -316,8 +316,14 @@ test('Settings exposes Mode on Setup > General, trims non-Lite pages/sections in
 			UI.ShowOptions("guide")
 			local guideBannerLink = O.view and O.view.XLink and O.view.XLink:IsShown() and O.view.XLink.psTarget and O.view.XLink.psTarget.page
 			local guideHasWhileHere = false
+			local flights = {}
 			for _, t in ipairs(K.shownTabs(O.page)) do
 				for _, s in ipairs(t.sections) do
+					if K.sectionShown(s) and s.name == "Routes" then
+						for _, c in ipairs(s.controls) do
+							if c.key and K.available(c) then flights[c.key] = true end
+						end
+					end
 					if K.sectionShown(s) and (s.name == "Dynamic Questing" or s.name == "Level pace" or s.name == "Step errands") then
 						guideHasWhileHere = true
 					end
@@ -374,6 +380,7 @@ test('Settings exposes Mode on Setup > General, trims non-Lite pages/sections in
 				litePages = litePages,
 				guideBannerLink = guideBannerLink,
 				guideHasWhileHere = guideHasWhileHere,
+				flights = flights,
 				dungeonsAliasPage = dungeonsAliasPage,
 				discoveryKeys = discoveryKeys,
 				foundMode = foundMode,
@@ -399,6 +406,8 @@ test('Settings exposes Mode on Setup > General, trims non-Lite pages/sections in
 	assert.equal(out.discoveryKeys['rares.enabled'], undefined, 'Rares stays hidden on Discovery in Lite Mode');
 	assert.equal(out.guideBannerLink, 'language', 'Guide page links to Setup > General in Lite Mode');
 	assert.equal(out.guideHasWhileHere, false, 'Dynamic Questing / Level pace / Step errands hidden on Guide in Lite Mode');
+	assert.equal(out.flights['qol.flightHighlight'], true, 'Lite players can adjust the flight marker');
+	assert.equal(out.flights['qol.flightAutoTake'], undefined, 'flight automation stays hidden');
 	assert.equal(out.foundMode, true, 'Settings search finds ui.mode');
 	assert.equal(out.foundDungeons, true, 'Settings search finds dungeons.enabled in Lite Mode');
 	assert.equal(out.foundRares, false, 'Settings search hides rares.enabled in Lite Mode');

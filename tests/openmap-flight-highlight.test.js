@@ -6,7 +6,7 @@ const { runAddon } = require('./helpers/lua');
 
 // #6416: OpenMap Flightmap keeps Blizzard's buttons shown at zero alpha.
 // Its own buttons carry taxi slots, can move out of view, and are reused.
-function run(script) {
+function run(script, flights = 0) {
 	return runAddon({
 		stubs: ['stub_qol.lua'],
 		addons: [{ name: 'Polestar', files: ['Core/Init.lua', 'Core/Compat.lua', 'Theme/Theme.xml', 'QoL/QoL.xml'] }],
@@ -21,9 +21,9 @@ function run(script) {
 			other.node = { slot = 3 } -- not a flight point
 			local a, b = CreateFrame("Button", nil, root), CreateFrame("Button", nil, root)
 			local map = {}
-			function map.RebuildPins(slot)
+			function map.RebuildPins(slot, second)
 				a.node = { slot = slot, isTaxiSlot = true, state = "REACHABLE" }
-				b.node = { slot = 2, isTaxiSlot = true, state = "REACHABLE" }
+				b.node = { slot = second or 2, isTaxiSlot = true, state = "REACHABLE" }
 			end
 			function map.UpdateModeUI(enabled)
 				view:SetShown(enabled)
@@ -37,7 +37,14 @@ function run(script) {
 				end
 			end
 			${script}
-			for _, c in ipairs(q.calls) do assert(c[1] ~= "TakeTaxiNode", "map changes must not take a flight") end
+			local taken = 0
+			for _, c in ipairs(q.calls) do
+				if c[1] == "TakeTaxiNode" then
+					assert(c[2] == 3, "unexpected flight destination")
+					taken = taken + 1
+				end
+			end
+			assert(taken == ${flights}, "unexpected number of flights")
 			emit(true)`,
 	}).emitted[0];
 }
@@ -54,6 +61,8 @@ test('switching maps moves the same mark, even after Flightmap reuses pins', () 
 		assert(not m:IsVisible(), "off screen")
 		a:Show()
 		assert(mark(a) == m)
+		map.RebuildPins(2, 3)
+		assert(mark(b) == m and m:GetParent() == b, "the same slot moved to a different button")
 		map.RebuildPins(1)
 		assert(not m:IsVisible(), "slot no longer present")
 		map.RebuildPins(3)
@@ -64,9 +73,95 @@ test('switching maps moves the same mark, even after Flightmap reuses pins', () 
 		map.UpdateModeUI(true)
 		assert(mark(a) == m)
 		stub.fire("TAXIMAP_CLOSED")
+		Polestar.Fire("ROUTE_CHANGED")
 		map.RebuildPins(3)
 		assert(not m:IsShown() and not F.node)
 	`), true);
+});
+
+test('Shift keeps a flight manual even after switching views with auto-take enabled', () => {
+	assert.equal(run(`
+		Polestar.Set("qol.flightAutoTake", true)
+		stub.keys.shift = true
+		map.RebuildPins(3)
+		q.openTaxi(nodes)
+		stub.keys.shift = false
+		local m = assert(mark(a))
+		map.UpdateModeUI(false)
+		map.UpdateModeUI(true)
+		assert(mark(a) == m and F.TakeSlot() == 3)
+	`), true);
+});
+
+test('OpenMap alone leaves both Blizzard flight map layouts in control', () => {
+	assert.equal(run(`
+		STBU_OpenMapFlightmap, STBU_OpenMapFlightContainer = nil, nil
+		OpenMap = {}
+		q.openTaxi(nodes)
+		local m = assert(mark(TaxiButton3))
+		TaxiFrame:Hide()
+		FlightMapFrame = CreateFrame("Frame")
+		local pin = CreateFrame("Button", nil, FlightMapFrame)
+		pin.taxiNodeData = { slotIndex = 3 }
+		function FlightMapFrame:EnumeratePinsByTemplate(template)
+			assert(template == "FlightMap_FlightPointPinTemplate")
+			return function(_, previous) if not previous then return pin end end
+		end
+		Polestar.Fire("ROUTE_CHANGED")
+		assert(mark(pin) == m)
+	`), true);
+});
+
+test('a profile change or section reset updates the open map without triggering auto-take', () => {
+	assert.equal(run(`
+		map.RebuildPins(3)
+		q.openTaxi(nodes)
+		local m = assert(mark(a))
+		Polestar.Batch(function()
+			Polestar.Set("qol.flightHighlight", false)
+			Polestar.Set("ui.reduceMotion", true)
+		end)
+		map.RebuildPins(3)
+		assert(not m:IsShown() and not F.node)
+		Polestar.ResetSettings("qol")
+		assert(mark(a) == m and not m.Ripple:IsShown())
+		Polestar.ResetSettings()
+		assert(mark(a) == m and m.Ripple:IsShown())
+	`), true);
+});
+
+test('a name match at the current or a distant stop gives no recommendation', () => {
+	assert.equal(run(`
+		map.RebuildPins(3)
+		local notices = 0
+		Polestar.Notice = function() notices = notices + 1 end
+		for _, kind in ipairs({ "CURRENT", "DISTANT" }) do
+			q.taxiTypes[3], a.node.state = kind, kind
+			q.openTaxi(nodes)
+			assert(not F.node and not mark(a) and notices == 0)
+			stub.fire("TAXIMAP_CLOSED")
+		end
+	`), true);
+});
+
+test('repeated rebuilds reuse the same pin and hook, with auto-take only on the opted-in open', () => {
+	assert.equal(run(`
+		local scans, children = 0, root.GetChildren
+		function root:GetChildren() scans = scans + 1; return children(self) end
+		map.RebuildPins(3)
+		q.openTaxi(nodes)
+		local m, rebuild = assert(mark(a)), map.RebuildPins
+		stub.fire("TAXIMAP_CLOSED")
+		Polestar.Set("qol.flightAutoTake", true)
+		q.openTaxi(nodes)
+		assert(map.RebuildPins == rebuild)
+		local before = scans
+		for i = 1, 100 do map.RebuildPins(3) end
+		assert(scans == before and mark(a) == m)
+		map.UpdateModeUI(false)
+		map.UpdateModeUI(true)
+		assert(mark(a) == m)
+	`, 1), true);
 });
 
 test('a missing pin root or an unreachable pin cannot mark the wrong destination', () => {
