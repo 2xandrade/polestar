@@ -28,7 +28,7 @@
 local ADDON, ns = ...
 local UI, Theme, W, Anim = ns.UI, ns.Theme, ns.Widgets, ns.Anim
 local L = ns.L
-local max = math.max
+local floor, max, min = math.floor, math.max, math.min
 
 local WN = {}
 UI.WhatsNew = WN
@@ -48,6 +48,30 @@ end
 -- theme's colours when shown), and the setting it is about when it has one
 -- (`setting`, a settings key: the note opens the settings on it).
 local NOTES = {
+	{
+		version = "0.5.0",
+		interactive = true,
+		notes = {
+			{ glyph = "guides", color = "accent", head = L["Rebuilt 1-60 leveling routes"], text = function()
+				return L["Every Alliance and Horde 1-60 leveling guide rebuilt for smoother flow, safer mob levels, and cleaner pacing."]
+			end },
+			{ glyph = "sliders", color = "accent", head = L["Refreshed Settings & Guide Menu"], text = function()
+				return L["Reorganised Settings tabs, sharper Guide Menu cards, and native floating tabs in WoW Forever, Blizzard, and Classic."]
+			end },
+			{ glyph = "window", color = "accent", head = L["Super compact window (alpha)"], setting = "ui.minimal", text = function()
+				return L["One slim bar with your current goals and While you're here. Turn it on in Settings > Guide window > Layout."]
+			end },
+			{ glyph = "bolt", color = "accent", head = L["Faster, lighter, smaller"], text = function()
+				return L["Lower pathfinder and menu overhead, faster skin switches, and a ~66 MB smaller install (Polestar Arcade is now optional)."]
+			end },
+			{ glyph = "icon-group", color = "accent", head = L["Quality-of-life upgrades"], setting = "groupFinder.enabled", text = function()
+				return L["Group Finder works before escorts, a keybind opens Free mode > Your quests, and Tooltip toggles hide extras."]
+			end },
+			{ glyph = "check", color = "success", head = L["Fixes from your reports"], text = function()
+				return L["Routes, steps, trainers, flights and UI fixes. Found something off? Type %s."]:format(cmd("/polestar report"))
+			end },
+		},
+	},
 	{
 		version = "0.4.5",
 		notes = {
@@ -251,17 +275,149 @@ WN.NOTES = NOTES
 WN.LATEST = NOTES[1].version
 
 local DELAY = 3 -- seconds after login: after the welcome's own delay, so a due welcome goes first
-local MAX_H = 440 -- the window's height at most (its size with five notes); more notes scroll
+local MAX_H = 606 -- the window's height at most; longer content scrolls, and smaller viewports fit cleanly
+local MARGIN = 24
 local NOTES_WITH_SECTION = 200 -- the notes' view at most under the layout section (UI/LayoutCard.lua)
 local SITE = "polestar.guide"
+
+local SKIN_COLS, SKIN_GAP, SKIN_THUMB_H, SKIN_NAME_H = 6, 8, 44, 20
+local SKIN_H = 4 + SKIN_THUMB_H + SKIN_NAME_H
 
 local F
 local pending -- nil | "login" | "asked": waiting for the moment it may open
 local hookedRC
 local section -- the layout section is in this showing (UI/LayoutCard.lua)
 local kept -- closed by one of the footer's buttons, not the ✕ or Escape
+local looksLoaded = false
 
 local function LC() return UI.LayoutCard end
+
+local function inCombat()
+	return (InCombatLockdown and InCombatLockdown()) or (ns.Compat and ns.Compat.InCombat and ns.Compat.InCombat()) or false
+end
+
+-- Lazily load Options (Theme.DrawSkinCard) and bundled skins once out of combat.
+local function loadLooks()
+	if looksLoaded or inCombat() then return end
+	looksLoaded = true
+	if UI.LoadOptions then pcall(UI.LoadOptions) end
+	if Theme.LoadInstalledSkins then pcall(Theme.LoadInstalledSkins) end
+end
+
+local function lookInUse()
+	return Theme.SkinId and Theme.SkinId() or Theme.SkinKey()
+end
+
+local function isCuratedLook(ch)
+	return ch.group == "polestar" or ch.group == "game" or not ch.addon
+end
+
+local function skinOutline(c)
+	c.psEdge = {}
+	for i, pts in ipairs({ { "TOPLEFT", "TOPRIGHT" }, { "BOTTOMLEFT", "BOTTOMRIGHT" }, { "TOPLEFT", "BOTTOMLEFT" }, { "TOPRIGHT", "BOTTOMRIGHT" } }) do
+		local e = c:CreateTexture(nil, "BORDER", nil, 2)
+		e:SetTexture(Theme.Media("white"))
+		e:SetPoint(pts[1], c, pts[1], 0, 0)
+		e:SetPoint(pts[2], c, pts[2], 0, 0)
+		c.psEdge[i] = e
+	end
+end
+
+local function paintSkinOutline(c, r, g, b, a)
+	local px = Theme.Pixel(c)
+	for i = 1, 4 do
+		local e = c.psEdge[i]
+		if i <= 2 then e:SetHeight(px) else e:SetWidth(px) end
+		e:SetVertexColor(r, g, b, a)
+	end
+end
+
+local function paintSkinCard(r)
+	if not r.psLook then return end
+	local on = lookInUse() == r.psLook
+	r.psSelected = on
+	r.Sel:SetShown(on)
+	r.Check:SetShown(on)
+	if on then
+		local ar, ag, ab = Theme.Accent()
+		paintSkinOutline(r, ar, ag, ab, 1)
+	else
+		paintSkinOutline(r, Theme.Wash("border"))
+	end
+	W.Color(r.Name, on and "text" or "textDim")
+	local nameW = max(24, (r.psCardW or 80) - (on and 22 or 10))
+	r.Name:SetWidth(nameW)
+	r.Name:SetText(r.psLabel or r.psLook)
+	W.FitText(r.Name, nameW)
+	if r.FallbackBg and r.FallbackBg:IsShown() then
+		local pr, pg, pb = Theme.Color("panelAlt")
+		r.FallbackBg:SetVertexColor(pr, pg, pb, 0.92)
+	end
+end
+
+local function buildSkinCard(parent, cardW)
+	local r = CreateFrame("Button", nil, parent)
+	r.psCardW = cardW
+	r:SetSize(cardW, SKIN_H)
+	W.Fill(r, "panel", "BACKGROUND", -6)
+	W.Hover(r)
+	skinOutline(r)
+	r.Art = CreateFrame("Frame", nil, r)
+	r.Art:SetPoint("TOPLEFT", r, "TOPLEFT", 4, -4)
+	r.Art:SetSize(cardW - 8, SKIN_THUMB_H)
+	r.Art:EnableMouse(false)
+	r.Art:EnableMouseWheel(false)
+	if r.Art.SetClipsChildren then r.Art:SetClipsChildren(true) end
+	r.FallbackBg = r.Art:CreateTexture(nil, "BACKGROUND", nil, -5)
+	r.FallbackBg:SetTexture(Theme.Media("white"))
+	r.FallbackBg:SetAllPoints(r.Art)
+	r.Fallback = W.Text(r.Art, "caption", "textMuted")
+	r.Fallback:SetPoint("CENTER", r.Art, "CENTER", 0, 0)
+	r.Fallback:SetWidth(cardW - 14)
+	r.Fallback:SetJustifyH("CENTER")
+	r.Fallback:SetWordWrap(false)
+	r.Name = W.Text(r, "small", "textDim")
+	r.Name:SetPoint("TOPLEFT", r.Art, "BOTTOMLEFT", 2, 0)
+	r.Name:SetHeight(SKIN_NAME_H)
+	r.Name:SetJustifyH("LEFT")
+	r.Name:SetWordWrap(false)
+	r.Check = W.Tex(r, "OVERLAY", "check", "accent")
+	r.Check:SetSize(9, 9)
+	r.Check:SetPoint("RIGHT", r, "BOTTOMRIGHT", -5, floor(SKIN_NAME_H / 2))
+	r.Check:Hide()
+	r.Sel = r:CreateTexture(nil, "OVERLAY", nil, 2)
+	r.Sel:SetTexture(Theme.Media("white"))
+	r.Sel:SetPoint("BOTTOMLEFT", r, "BOTTOMLEFT", 0, 0)
+	r.Sel:SetPoint("BOTTOMRIGHT", r, "BOTTOMRIGHT", 0, 0)
+	r.Sel:SetHeight(2)
+	W.Color(r.Sel, "accent")
+	r.Sel:Hide()
+	r:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+	r:SetScript("OnClick", ns.Hook("click WhatsNew skin", function(self, button)
+		if button == "RightButton" then
+			ns.Set("ui.skin", nil)
+		elseif self.psLook then
+			ns.Set("ui.skin", self.psLook)
+		end
+	end))
+	r:HookScript("OnEnter", function(self)
+		if not self.psLook then return end
+		local info = Theme.SkinInfo and Theme.SkinInfo(self.psLook)
+		local lines = {}
+		if info and type(info.desc) == "string" and info.desc ~= "" then
+			lines[#lines + 1] = info.desc
+		end
+		lines[#lines + 1] = L["Click to wear this look."]
+		W.Tooltip(self, "ANCHOR_TOP", self.psLabel or self.psLook, lines)
+	end)
+	r:HookScript("OnLeave", function(self)
+		W.HideTooltip(self)
+	end)
+	W.Painter(r, function(self)
+		if self.psLook and F and F:IsShown() then paintSkinCard(self) end
+	end)
+	return r
+end
 
 -- Seen: the newest notes shown, and the 0.4.3 layout choice not due (LC.Due).
 local function seen()
@@ -340,6 +496,49 @@ local function build()
 	F.Body = p
 	p.Notes = {}
 
+	-- Interactive Section 1: Mode picker (Full Mode vs Lite Mode).
+	local ms = CreateFrame("Frame", nil, p)
+	ms:SetWidth(K.CW)
+	ms.Head = W.Text(ms, "heading", "text")
+	ms.Head:SetText(L["Choose your mode"])
+	ms.Sub = K.para(ms, "note", "textMuted", K.CW, 3)
+	ms.Sub:SetText(L["Switch between Full Mode and Lite Mode anytime in Settings."])
+	if UI.Mode and UI.Mode.Create then
+		ms.Picker = UI.Mode.Create(ms)
+		F.ModePicker = ms.Picker
+	end
+	ms:Hide()
+	F.ModeSection = ms
+
+	-- Interactive Section 2: Try the new 0.5 skins.
+	local ss = CreateFrame("Frame", nil, p)
+	ss:SetWidth(K.CW)
+	ss.Rule = W.Divider(ss)
+	ss.Head = W.Text(ss, "heading", "text")
+	ss.Head:SetText(L["Try the new 0.5 skins"])
+	ss.AllSkins = W.Link(ss, L["See all skins in Settings"], function()
+		close()
+		if UI.ShowSetting then UI.ShowSetting("ui.skin") end
+	end)
+	ss.AllSkins.psTip = L["Click to open this setting."]
+	ss.Sub = K.para(ss, "note", "textMuted", K.CW, 3)
+	ss.Sub:SetText(L["18 new looks and matching 3D arrows. Click any card to wear it now, or browse all 21 (including 9 Class looks) in Settings."])
+	ss.Cards = {}
+	ss.Upgrade = K.para(ss, "small", "textMuted", K.CW, 3)
+	ss.Upgrade:SetText(L["Existing Polestar, Halo, and Hearth setups upgrade smoothly to Celestial, Halo, and Folio."])
+	ss:Hide()
+	F.SkinSection = ss
+	F.Skins = ss.Cards
+	F.AllSkins = ss.AllSkins
+
+	-- Highlights section heading (above the release's note rows).
+	local hh = CreateFrame("Frame", nil, p)
+	hh:SetWidth(K.CW)
+	hh.Head = W.Text(hh, "heading", "text")
+	hh.Head:SetText(L["Also in 0.5.0"])
+	hh:Hide()
+	F.HighlightsHead = hh
+
 	-- The ✕.
 	F.Close = W.IconButton(F, "close", 28, L["Close"], close, 12)
 	F.Close:SetPoint("TOPRIGHT", F, "TOPRIGHT", -12, -12)
@@ -388,6 +587,15 @@ local function build()
 			initial = function(rows)
 				for i, w in ipairs(rows) do if w == F.GotIt then return i end end
 			end,
+			reset = function(w)
+				if w and (w.psValue ~= nil or w.psLook) then
+					w:Click("RightButton")
+					return true
+				end
+			end,
+			resetLabel = function(w)
+				return w and (w.psValue ~= nil or w.psLook) and L["Default"] or nil
+			end,
 		})
 	end
 end
@@ -427,11 +635,119 @@ local function linkNote(p, n, key)
 	n.Link = n.Chevron
 end
 
+-- Lays out the interactive Mode section (Full vs Lite) inside F.Body.
+local function layoutModeSection(K, y)
+	local ms = F.ModeSection
+	if not (ms and ms.Picker) then
+		if ms then ms:Hide() end
+		return y
+	end
+	ms:Show()
+	ms:ClearAllPoints()
+	ms:SetPoint("TOPLEFT", F.Body, "TOPLEFT", 0, -y)
+	local my = 0
+	K.place(ms.Head, 0, my)
+	my = my + floor(ms.Head:GetStringHeight() + 0.5) + 4
+	ms.Sub:SetWidth(K.CW)
+	K.place(ms.Sub, 0, my)
+	my = my + floor(ms.Sub:GetStringHeight() + 0.5) + 10
+	ms.Picker:ClearAllPoints()
+	ms.Picker:SetPoint("TOPLEFT", ms, "TOPLEFT", 0, -my)
+	my = my + ms.Picker:Layout(K.CW)
+	ms:SetHeight(max(1, my))
+	return y + my + 16
+end
+
+-- Lays out the interactive Skins section (featured clickable skin cards + link to Settings > Theme).
+local function layoutSkinSection(K, y)
+	local ss = F.SkinSection
+	if not ss then return y end
+	ss:Show()
+	ss:ClearAllPoints()
+	ss:SetPoint("TOPLEFT", F.Body, "TOPLEFT", 0, -y)
+	ss.Rule:ClearAllPoints()
+	ss.Rule:SetPoint("TOPLEFT", ss, "TOPLEFT", 0, 0)
+	ss.Rule:SetPoint("TOPRIGHT", ss, "TOPRIGHT", 0, 0)
+	local sy = 14
+	W.SetLinkText(ss.AllSkins, L["See all skins in Settings"])
+	local headW = W.TextWidth(ss.Head)
+	local linkW = ss.AllSkins:GetWidth()
+	K.place(ss.Head, 0, sy)
+	local headH = max(20, floor(ss.Head:GetStringHeight() + 0.5))
+	local sameRow = (headW + 12 + linkW) <= K.CW
+	if sameRow then
+		ss.AllSkins:ClearAllPoints()
+		ss.AllSkins:SetPoint("RIGHT", ss, "TOPRIGHT", 0, -(sy + floor(headH / 2)))
+		sy = sy + headH + 4
+	else
+		sy = sy + headH + 4
+		ss.AllSkins:ClearAllPoints()
+		ss.AllSkins:SetPoint("TOPLEFT", ss, "TOPLEFT", 0, -sy)
+		sy = sy + 22
+	end
+	ss.Sub:SetWidth(K.CW)
+	K.place(ss.Sub, 0, sy)
+	sy = sy + floor(ss.Sub:GetStringHeight() + 0.5) + 10
+
+	local choices = Theme.SkinChoices and Theme.SkinChoices() or {}
+	local list = {}
+	for _, ch in ipairs(choices) do
+		if isCuratedLook(ch) then list[#list + 1] = ch end
+	end
+	local cardW = floor((K.CW - SKIN_GAP * (SKIN_COLS - 1)) / SKIN_COLS)
+	if #list > 0 then
+		for k, ch in ipairs(list) do
+			local r = ss.Cards[k]
+			if not r then
+				r = buildSkinCard(ss, cardW)
+				ss.Cards[k] = r
+			end
+			r.psLook = ch.value
+			r.psLabel = ch.text
+			r.psCardW = cardW
+			r:SetSize(cardW, SKIN_H)
+			local col, row = (k - 1) % SKIN_COLS, floor((k - 1) / SKIN_COLS)
+			K.place(r, col * (cardW + SKIN_GAP), sy + row * (SKIN_H + SKIN_GAP))
+			local drawn = false
+			if Theme.DrawSkinCard then
+				if r.psDrawn ~= ch.value then
+					local ok = pcall(Theme.DrawSkinCard, r.Art, ch.value, nil, true)
+					if ok then
+						r.psDrawn = ch.value
+						drawn = true
+					end
+				else
+					drawn = true
+				end
+				if W.DisableMouseTree then W.DisableMouseTree(r.Art) end
+			end
+			r.FallbackBg:SetShown(not drawn)
+			r.Fallback:SetShown(not drawn)
+			if not drawn then
+				r.Fallback:SetText(ch.text)
+				W.FitText(r.Fallback, cardW - 14)
+			end
+			r:Show()
+			paintSkinCard(r)
+		end
+		sy = sy + math.ceil(#list / SKIN_COLS) * (SKIN_H + SKIN_GAP) - SKIN_GAP + 8
+	end
+	for k = #list + 1, #ss.Cards do ss.Cards[k]:Hide() end
+
+	ss.Upgrade:SetWidth(K.CW)
+	K.place(ss.Upgrade, 0, sy)
+	sy = sy + floor(ss.Upgrade:GetStringHeight() + 0.5)
+	ss:SetHeight(max(1, sy))
+	return y + sy + 14
+end
+
 -- Lays the newest notes out; the window takes their height.
-local function render()
+-- keepScroll: preserve the current scroll position (live skin/theme switch).
+local function render(keepScroll)
 	local K = UI.Welcome.Kit
 	local entry = NOTES[1]
 	local h, p = F.Hero, F.Body
+	local prevScroll = keepScroll and F.Scroll and F.Scroll:GetVerticalScroll() or 0
 	h.Title:SetText(L["What's new in Polestar %s"]:format(entry.version))
 	K.place(h.Title, K.EDGE, 40)
 	local heroH = max(112, 40 + h.Title:GetStringHeight() + 28)
@@ -442,6 +758,23 @@ local function render()
 		if n.Hit then n.Hit:Hide() end
 	end
 	local y = 0
+	if entry.interactive then
+		y = layoutModeSection(K, y)
+		y = layoutSkinSection(K, y)
+		if F.HighlightsHead then
+			F.HighlightsHead:Show()
+			F.HighlightsHead:ClearAllPoints()
+			F.HighlightsHead:SetPoint("TOPLEFT", p, "TOPLEFT", 0, -y)
+			K.place(F.HighlightsHead.Head, 0, 0)
+			local hh = floor(F.HighlightsHead.Head:GetStringHeight() + 0.5)
+			F.HighlightsHead:SetHeight(max(1, hh))
+			y = y + hh + 6
+		end
+	else
+		if F.ModeSection then F.ModeSection:Hide() end
+		if F.SkinSection then F.SkinSection:Hide() end
+		if F.HighlightsHead then F.HighlightsHead:Hide() end
+	end
 	for i, note in ipairs(entry.notes) do
 		local n = p.Notes[i]
 		if not n then
@@ -467,15 +800,20 @@ local function render()
 	local lc = LC()
 	local S = section and lc and lc.Section(F)
 	local sectionH = S and (lc.LayoutSection(K.CW) + 8) or 0
+	local sw, sh = UIParent and UIParent:GetWidth() or 0, UIParent and UIParent:GetHeight() or 0
+	local maxH = MAX_H
+	if sh > 0 and sh - MARGIN * 2 < maxH then
+		maxH = max(320, floor(sh - MARGIN * 2))
+	end
 	local fixed = 1 + heroH + K.BOTTOM + K.FOOT_H + 1
-	local viewH = math.min(bodyH, S and NOTES_WITH_SECTION or (MAX_H - fixed))
+	local viewH = min(bodyH, S and NOTES_WITH_SECTION or max(160, maxH - fixed))
 	local sf = F.Scroll
 	sf:ClearAllPoints()
 	sf:SetPoint("TOPLEFT", F, "TOPLEFT", 1 + K.EDGE, -(1 + heroH))
 	sf:SetPoint("TOPRIGHT", F, "TOPRIGHT", -1, -(1 + heroH))
 	sf:SetHeight(viewH)
 	W.SetScrollContent(sf, viewH < bodyH and y or bodyH, viewH) -- scrolled to the end, the last note keeps its margin
-	W.ScrollTo(sf, 0)
+	W.ScrollTo(sf, keepScroll and prevScroll or 0)
 	if S then
 		S:ClearAllPoints()
 		S:SetPoint("TOPLEFT", F, "TOPLEFT", 1 + K.EDGE, -(1 + heroH + viewH + 8))
@@ -484,12 +822,16 @@ local function render()
 	W.SetButtonText(F.GotIt, S and L["Keep this"] or L["Got it"])
 	F.Site:SetText(L["Full notes: %s"]:format(SITE))
 	F:SetHeight(math.ceil(fixed + viewH + sectionH))
+	local fit = 1
+	if sh > 0 then fit = min(fit, (sh - MARGIN * 2) / F:GetHeight()) end
+	if sw > 0 then fit = min(fit, (sw - MARGIN * 2) / K.WIDTH) end
+	F:SetScale(max(0.5, fit))
 	if F.Rim and W.LayoutRim then W.LayoutRim(F) end
 end
 
 -- Laid out again (the layout section's buttons changed their words).
 function WN.Relayout()
-	if F and F:IsShown() then render() end
+	if F and F:IsShown() then render(true) end
 end
 
 local try -- forward
@@ -524,6 +866,7 @@ local function open(why)
 	end
 	pending = nil
 	ns.DB().whatsNewSeen = WN.LATEST -- shown: a reload or logout from here does not repeat it
+	if NOTES[1] and NOTES[1].interactive then loadLooks() end
 	if not F then build() end
 	-- The layout section with Atlas installed (UI/LayoutCard.lua): its setup
 	-- saved as the window opens, put back by the ✕ or Escape.
@@ -535,7 +878,7 @@ local function open(why)
 			lc.Begin()
 		end
 	end
-	render()
+	render(false)
 	F:Show()
 	F:Raise()
 end
@@ -579,6 +922,30 @@ ns.RegisterEvent("PLAYER_ENTERING_WORLD", function()
 end)
 ns.On("WELCOME_CLOSED", function() try() end)
 ns.On("SHOW_WHATSNEW", function() WN.Show() end)
+ns.On("MODE_CHANGED", function()
+	if F and F:IsShown() and F.ModePicker then F.ModePicker:Refresh() end
+end)
+ns.On("SETTING_CHANGED", function(path)
+	if not (F and F:IsShown()) then return end
+	if (path == "ui.mode" or path == "ui" or path == "") and F.ModePicker then
+		F.ModePicker:Refresh()
+	end
+	if (path == "ui.skin" or path == "ui" or path == "") and F.Skins then
+		for _, c in ipairs(F.Skins) do
+			if c:IsShown() then paintSkinCard(c) end
+		end
+	end
+end)
 Theme.OnChanged(function()
-	if F and F:IsShown() then render() end
+	if not (F and F:IsShown()) then return end
+	local internal = ns.ThemeInternal
+	if internal and internal.skinOnly and internal.fontsMoved == false then
+		if F.ModePicker then F.ModePicker:Refresh() end
+		for _, c in ipairs(F.Skins or {}) do
+			if c:IsShown() then paintSkinCard(c) end
+		end
+		if F.Rim and W.LayoutRim then W.LayoutRim(F) end
+		return
+	end
+	render(true)
 end)
