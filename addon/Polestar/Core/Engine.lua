@@ -6364,20 +6364,27 @@ function Own.goalDoneLive(s, g, goal)
 		local goals = guide.steps[s].goals
 		local leads = true -- nothing but gotos after it: it leads into the next step
 		local gone = false -- quest work after it that is no longer this character's
-		local blocked = false
+		local anyDone, anyOpen = false, false
 		for j = g + 1, #goals do
 			local later = goals[j]
 			if later.t == "goto" then
-				if (arrived[later] or checked(s, j)) and goalApplies(later) then return true end
+				if goalApplies(later) then
+					if not anyOpen and (arrived[later] or checked(s, j)) then return true end
+					if not leads then break end
+				end
 			elseif later.t ~= "note" and goalApplies(later) then
 				local d = goalDone(s, j, later)
-				if not blocked and d then return true end
-				if not d and not later.optional and not Own.goalSkipped(s, j) then blocked = true end
+				if d then
+					anyDone = true
+				elseif not later.optional and not Own.goalSkipped(s, j) then
+					anyOpen = true
+				end
 				leads = false
 			elseif later.quest and not later.optional and Guides.Matches(later.only, player) and layoutOf(guide).accepts[later.quest] then
 				gone = true
 			end
 		end
+		if anyDone and not anyOpen then return true end
 		-- The way to quest work that left the route (a grey quest's objectives
 		-- left out with its accept, an escort the player chose to skip, a
 		-- profession quest without the profession) leads nowhere: done, so the
@@ -23723,14 +23730,23 @@ function Own.openGuidesHandIn(q)
 	return found
 end
 
+-- Whether a later guide on an open tab's route hands quest q in (not skipped,
+-- not an unsettled branch, and not a dungeon's pick-up-only guide).
+function Own.laterRouteHandsIn(q)
+	local plan = ns.RoutePlan and ns.RoutePlan.GetTurnIn and ns.RoutePlan.GetTurnIn(q)
+	if not plan or plan.pickupOnly then return false end
+	return plan.status == "later" or (plan.status == "other" and plan.via == "later")
+end
+
 -- "turnin": a While-you're-here hand-in line up for questID in the active
 -- tab (#1408): the guide shows it to be handed in now, so Automation hands
 -- it in as it would the live step's, with the same rules (a group quest not
 -- answered for, a quest the group waits on or one the player left out is
 -- not handed in); a direct hand-in's line too (Own.hereDirect, #2561), from
 -- its giver's offers. A stranded hand-in's line (Own.hereStranded) only for
--- a quest an open guide hands in (#2918): "Auto turn-in" hands in the guide's
--- quests, and one no open guide has is the player's to hand in.
+-- a quest an open guide or a later guide on an open tab's route hands in
+-- (#2918): "Auto turn-in" hands in the route's quests (including one kept for
+-- a later guide), while one off the route is left to the player.
 -- "take": a pick-up line up for questID whose NPC's window is open, so
 -- auto-accept takes it however far on the route takes it (a later guide's
 -- too, Own.hereNext). Other accepts ahead: Own.aheadWants.
@@ -23743,7 +23759,8 @@ function Own.hereWants(questID, kind)
 		local e = Own.hereOn[i]
 		local goal = e.goal
 		if e.kind == kind and goal.quest == questID
-			and (e.s == Own.NEXT_STEP or e.s == Own.DUNGEON_STEP or e.s < 1 and Own.openGuidesHandIn(questID)
+			and (e.s == Own.NEXT_STEP or e.s == Own.DUNGEON_STEP
+				or e.s < 1 and (Own.openGuidesHandIn(questID) or Own.laterRouteHandsIn(questID))
 				or e.s >= 1 and Own.groupPending(guide.steps[e.s]) ~= questID and not Own.dungeonPending(guide.steps[e.s]))
 			and (kind ~= "take" or goal.npc == npc or goal.object == npc) then return true end
 	end
