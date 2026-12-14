@@ -414,7 +414,7 @@ function Alts.Write(silent, touch, loadAttunes, partial)
 		end
 		-- The finished levels: plain numbers, only a changed one is copied, so every write reads them.
 		copySplits(e)
-		if wanted("attunes", partial, at) then
+		if loadAttunes or e.attunes == nil or wanted("attunes", partial, at) then
 			local att = attunementSummary(loadAttunes)
 			if att then
 				e.attunes = att

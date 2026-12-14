@@ -333,8 +333,8 @@ function Materials.Tracked()
 	return tracked
 end
 ns.On("GUIDES_REGISTERED", function() tracked = nil end)
--- TABS_CHANGED comes after every goal tick too (each kill): only a change in which guides are open (their order
--- does not matter) changes what is tracked (walking every registered guide for it cost ~12 ms a call). A tab
+-- TABS_CHANGED comes after every goal tick too (each kill): only a change in which guides are open (their tab
+-- sequence does not matter) changes what is tracked (walking every registered guide for it cost ~12 ms a call). A tab
 -- guide whose steps were not there yet is looked at again at the next one. A guide replaced in place (new steps:
 -- Guides.Replace, GUIDE_REPLACED) is worked out again whether it is open or not.
 ns.On("TABS_CHANGED", function(list)
@@ -752,7 +752,9 @@ function Materials.Summary(guideId)
 					end
 					local row = e.at[item]
 					if not row then
-						row = { item = item, name = goal.itemName or Compat.GetItemName(item) or ("#" .. item), need = 0 }
+						local N = ns.Names
+						local name = (N and N.Item and N.Item(item)) or Compat.GetItemName(item) or goal.itemName or ("#" .. item)
+						row = { item = item, name = name, need = 0 }
 						e.at[item] = row
 						e.items[#e.items + 1] = row
 						row.way = Materials.Way(def, item, player)
