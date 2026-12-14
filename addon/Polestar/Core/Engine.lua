@@ -17996,11 +17996,11 @@ Own.HERE_INDEX_RETRY = 10 -- seconds before an index with goals of maps not know
 -- goal on the next zone's map (a border, a city inside its zone) is as near
 -- as the arrow measures it: no zone of the guide stops While you're here.
 -- The same pass notes the items each quest's use goals name, placed or not
--- (Own.hereCarries).
+-- (Own.hereCarries), and every work or complete goal by quest (Own.workedAhead).
 function Own.hereGoalsOn(c)
 	local idx = Own.hereIndex[guide]
 	if not idx or (idx.unplaced and GetTime() - idx.at >= Own.HERE_INDEX_RETRY) then
-		idx = { at = GetTime(), unplaced = false, by = {}, uses = {}, worked = {}, completed = {} }
+		idx = { at = GetTime(), unplaced = false, by = {}, uses = {}, worked = {}, workAt = {} }
 		local verbs = Own.HERE_VERBS
 		for s, step in ipairs(guide.steps) do
 			for g, goal in ipairs(step.goals) do
@@ -18012,8 +18012,15 @@ function Own.hereGoalsOn(c)
 					end
 					items[goal.item] = true
 				end
-				if goal.quest and verbs[goal.t] then idx.worked[goal.quest] = true end
-				if goal.quest and goal.t == "complete" then idx.completed[goal.quest] = true end
+				if goal.quest and (verbs[goal.t] or goal.t == "complete") then
+					if verbs[goal.t] then idx.worked[goal.quest] = true end
+					local work = idx.workAt[goal.quest]
+					if not work then
+						work = {}
+						idx.workAt[goal.quest] = work
+					end
+					work[#work + 1], work[#work + 2] = s, g
+				end
 				if goal.map and goal.quest and goal.x and goal.y and not goal.candidates
 					and (verbs[goal.t] or goal.t == "turnin" or goal.t == "accept" or (goal.t == "complete" and not goal.escort))
 					-- A use its field goal counts is listed by that goal (Own.useCompanion).
@@ -19069,16 +19076,15 @@ Own.offGoals, Own.offMap = {}, nil -- quest * 100 + line -> goal | false; the ma
 -- Whether a step of the loaded guide from the live step on works quest q for
 -- the character (a kill, collect, interact, use or complete of it).
 function Own.workedAhead(q, live)
-	-- The guide's index of the quests it works anywhere (Own.hereGoalsOn): most held quests are none of them.
-	local idx = Own.hereIndex[guide]
-	if idx and idx.worked and not idx.worked[q] and not (idx.completed and idx.completed[q]) then return false end
-	local steps = guide.steps
-	for s = live, #steps do
-		local step = steps[s]
-		if stepApplies(step) and not isSkipped(s) then
-			for _, goal in ipairs(step.goals) do
-				if goal.quest == q and (Own.HERE_VERBS[goal.t] or goal.t == "complete") and goalApplies(goal) then return true end
-			end
+	-- A log change used to walk the route once per held quest. Only the
+	-- locations are fixed: check the live conditions and skips each time.
+	if not Own.hereIndex[guide] then Own.hereGoalsOn(nil) end
+	local work = Own.hereIndex[guide].workAt[q]
+	for i = 1, work and #work or 0, 2 do
+		local s = work[i]
+		if s >= live then
+			local step = guide.steps[s]
+			if stepApplies(step) and not isSkipped(s) and goalApplies(step.goals[work[i + 1]]) then return true end
 		end
 	end
 	return false
