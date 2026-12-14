@@ -360,17 +360,23 @@ local function vendorFor(itemId, from, direct)
 	local C, K = Codex(), ns.Compat
 	local item = C.Item(itemId)
 	local p = Lookup.PlayerInfo()
-	local best
+	local best, fallback
 	for _, src in ipairs(item and item.sources or {}) do
 		local npc = src.type == "vendor" and src.npc and C.Npc(src.npc)
 		if npc and Lookup.SideOK(npc.faction, p) and not (npc.vendorAfter and not K.IsQuestCompleted(npc.vendorAfter)) then
 			local s, t = Lookup.Nearest(npc.spawns, from, direct)
-			if s and (not best or (t and (not best.t or t < best.t))) then
-				best = { id = src.npc, name = npc.name or npcName(src.npc), spawn = s, t = t }
+			if s then
+				local cand = { id = src.npc, name = npc.name or npcName(src.npc), spawn = s, t = t }
+				-- Desolace's Gizelton Caravan vendors (12245, 12246) despawn on the road (#5213): only fall back to them.
+				if src.npc == 12245 or src.npc == 12246 then
+					if not fallback or (t and (not fallback.t or t < fallback.t)) then fallback = cand end
+				elseif not best or (t and (not best.t or t < best.t)) then
+					best = cand
+				end
 			end
 		end
 	end
-	return best
+	return best or fallback
 end
 
 -- Who gives a quest item, on its collect goal (`from`, `fromId`, `fromKind`,
