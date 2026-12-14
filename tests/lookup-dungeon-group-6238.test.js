@@ -36,11 +36,9 @@ local ENTRANCE = {
 local D = Polestar.Dungeons
 D.IsEnabled = function() return true end
 D.Load = function() return true end
-D.Get = function(key)
-	if key == "stratholme" then
-		return { key = "stratholme", name = "Stratholme", kind = "dungeon", map = 329, entrance = ENTRANCE }
-	end
-end
+local STRAT = { key = "stratholme", name = "Stratholme", kind = "dungeon", map = 329, entrance = ENTRANCE }
+D.Register("dungeon", { stratholme = STRAT })
+D.Get = function(key) if key == "stratholme" then return STRAT end end
 
 local NPCS = {
 	[1855] = { id = 1855, name = "Tirion Fordring", faction = "A", spawns = { { map = 1423, x = 5.0, y = 35.5 } } },
@@ -93,7 +91,7 @@ emit({
 	finderLine = plain(Polestar.UI.FinderLine(view)),
 })
 `,
-	});
+	}).emitted;
 	assert.deepEqual(out.inside, { map: 1423, x: 26.6, y: 10.6, name: 'Stratholme', kind: 'dungeon', instanceMap: 329 });
 	assert.deepEqual(out.goalGroup, { kind: 'dungeon', name: 'Stratholme', map: 329, finder: true });
 	assert.equal(out.map, 1423);
