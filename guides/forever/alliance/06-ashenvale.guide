@@ -116,7 +116,7 @@ step The Ruins of Stardust
   collect 5494 quest 1034 @33.3,67.7      -- Handful of Stardust
 
 step Ilkrud Magthrull
-  tip From the Ruins of Stardust head north-west to the Fire Scar Shrine and go in from the east side: Ilkrud and his guards hold a hill inside it. Pull his guards first.
+  tip From the Ruins of Stardust head north-west to the Fire Scar Shrine and go in from the east side: Ilkrud and his guards hold a hill inside it. Careful: two Felslayers (22-23) stand right beside Ilkrud (24), a caster who summons voidwalkers once he is below half health. Pull the Felslayers away one at a time first, then interrupt Ilkrud or kill him fast. If your class struggles at this level, bring a friend.
   collect 5533 quest 973                  -- Ilkrud Magthrull's Tome
 
 step Shrine of Aessina
@@ -152,6 +152,7 @@ step Ruuzel
 
 step Blackfathom Deeps
   when dungeon "Blackfathom Deeps"
+  when level>=25.2
   when onquest 1275
   zone Ashenvale
   tip Blackfathom Deeps is a dungeon for a group of five, about levels 22 to 30, and a full run takes about an hour. The way in is the sunken ruins at the north end of the strand: go down the stairs into the pit, swim through the tunnels under the wall, past the blue crystals, to the portal.
@@ -238,6 +239,7 @@ step Stonetalon Peak
   tip North along the road to Stonetalon Peak: Keeper Albagorm stands by the flight master, Innkeeper Faralia in the inn just west of them.
   getfp "Stonetalon Peak"
   turnin 1056                             -- Keeper Albagorm
+  accept 1057                             -- Reclaiming the Charred Vale: cleared on the Desolace guide's pass through the vale
   turnin 86574                            -- Innkeeper Faralia, in the inn
 
 step Fly to Astranaar
