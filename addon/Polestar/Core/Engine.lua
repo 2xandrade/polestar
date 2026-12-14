@@ -19549,11 +19549,12 @@ function Own.hereBuild()
 	local list, n = {}, 0
 	Own.hereAll, Own.hereEscort = list, false
 	local live = computed
-	local active = guide and live and logReady and not (ns.LiteMode and ns.LiteMode()) and ns.Get("behavior.whileHere")
+	local active = guide and live and logReady and ns.Get("behavior.whileHere")
+	local fullPc = active and not (ns.LiteMode and ns.LiteMode()) and pc or nil
 	Own.hereFlyBuild(active and pc or nil)
-	Own.hereGatherBuild(active and pc or nil)
-	Own.hereVendorBuild(active and pc or nil, live)
-	local tabChanged = Own.hereTabBuild(active and pc or nil)
+	Own.hereGatherBuild(fullPc)
+	Own.hereVendorBuild(fullPc, live)
+	local tabChanged = Own.hereTabBuild(fullPc)
 	if active then
 		-- Collected in one go, as a step's view is built: each goal's done
 		-- answer once (Own.doneMemo), however many lines and checks ask it.
@@ -20751,7 +20752,7 @@ ns.On("SETTING_CHANGED", function(path)
 		if all or path == "behavior.whileHereTurninSeconds" or path == "behavior.whileHereFlightSeconds" then
 			for goal in pairs(Own.hereWalked) do Own.hereWalked[goal] = nil end
 		end
-		if (all or path == "behavior.whileHere") and ((ns.LiteMode and ns.LiteMode()) or not ns.Get("behavior.whileHere")) and Own.hereClear(false) then evaluate() end
+		if (all or path == "behavior.whileHere") and not ns.Get("behavior.whileHere") and Own.hereClear(false) then evaluate() end
 		requestUpdate()
 	end
 end)
@@ -20990,7 +20991,7 @@ end
 -- Own.hereGather for continent c (nil: none, Dynamic Questing or its gathering spots off, no guide).
 function Own.hereGatherBuild(c)
 	local list, n, G = Own.hereGather, 0, ns.Gather
-	if c and ns.Get("behavior.whileHereGather") and G and G.KindsOn then
+	if c and not (ns.LiteMode and ns.LiteMode()) and ns.Get("behavior.whileHereGather") and G and G.KindsOn then
 		for _, k in ipairs(G.KindsOn(c, Own.hereGatherKinds)) do
 			n = n + 1
 			list[n] = Own.hereGatherOf(k)
@@ -21178,7 +21179,7 @@ end
 function Own.hereTabBuild(c)
 	local list, n, changed = Own.hereTab, 0, false
 	Own.hereTabsAt = #tabs
-	if c and #tabs > 1 and ns.Get("behavior.whileHereOtherTabs") ~= false then
+	if c and not (ns.LiteMode and ns.LiteMode()) and #tabs > 1 and ns.Get("behavior.whileHereOtherTabs") ~= false then
 		if not player then refreshPlayer() end
 		local top = (player.level or 1) + Own.HERE_MOBS_ABOVE
 		Own.hereTabBuilt = Own.hereTabBuilt + 1
@@ -21400,7 +21401,7 @@ end
 -- Own.hereVendor for continent c from live step `live` (c nil: none, Dynamic Questing off or no guide).
 function Own.hereVendorBuild(c, live)
 	local list, n = Own.hereVendor, 0
-	local near = c and ns.Get("behavior.whileHereVendors") and ns.Nav and ns.Nav.nearby
+	local near = c and not (ns.LiteMode and ns.LiteMode()) and ns.Get("behavior.whileHereVendors") and ns.Nav and ns.Nav.nearby
 	local sell, repair, free, want, worn = false, false, 0, 0, nil
 	if near then sell, repair, free, want, worn = Own.hereVendorNeeds(live) end
 	Own.hereVendorRetry, Own.hereVendorRepair, Own.hereVendorAway = false, repair, false
