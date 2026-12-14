@@ -273,8 +273,31 @@ local function nodeLabel(index, dest)
 	return name:match("^([^,]+),") or name
 end
 
+-- OpenMap Flightmap (1.0.13) leaves the TaxiButtons shown at zero alpha.
+-- Its pin pool shares the flight master's slots. A pin outside the viewport
+-- is hidden, but its child mark will follow it back into view on pan/zoom.
+local function flightmapShown()
+	local view = _G.STBU_OpenMapFlightContainer
+	return view and view.IsVisible and view:IsVisible()
+end
+
+local function flightmapPin(index)
+	local addon = _G.STBU_OpenMapFlightmap
+	local engine = addon and addon.MapEngine
+	if not (engine and type(engine.PinRoot) == "function") then return end
+	local ok, root = pcall(engine.PinRoot)
+	if not (ok and root and root.GetChildren) then return end
+	for _, pin in ipairs({ root:GetChildren() }) do
+		local node = pin.node
+		if type(node) == "table" and node.isTaxiSlot and node.slot == index and node.state == "REACHABLE" then
+			return pin
+		end
+	end
+end
+
 local function nodeFrame(index)
 	if TaxiFrame and TaxiFrame.IsShown and TaxiFrame:IsShown() then
+		if flightmapShown() then return flightmapPin(index), true end
 		local b = _G["TaxiButton" .. index]
 		if b and b:IsShown() then return b end
 	end
@@ -377,20 +400,14 @@ Flight.destination, Flight.node = nil, nil
 -- not again on every replan while it stays open.
 local told = false
 
-local function markNode()
-	Flight.destination, Flight.node = nil, nil
+local function drawMark()
 	if mark then mark:Hide() end
 	hideLines()
-	if not QoL.On("flightHighlight") then return end
-	local dest, nodeID = Flight.Destination()
-	local index, listed
-	if nodeID then index, listed = Flight.SlotOf(nodeID) end
-	if not index and not listed then index = Flight.FindNode(dest) end
-	if not index then return end
-	Flight.destination, Flight.node = dest or (TaxiNodeName and TaxiNodeName(index)), index
+	drawnSlot = nil
+	local index, dest = Flight.node, Flight.destination
 	-- While Polestar is hidden the step key still flies there; nothing is drawn.
-	if ns.Hidden() then return end
-	local anchor = nodeFrame(index)
+	if not index or ns.Hidden() then return end
+	local anchor, onFlightmap = nodeFrame(index)
 	if anchor then
 		local m = markFrame()
 		m:SetParent(anchor)
@@ -400,8 +417,10 @@ local function markNode()
 		m.Label:SetText(nodeLabel(index, dest))
 		m:Show()
 		animate(m)
-		hookButtons()
-		Flight.DrawRoute(index)
+		if not onFlightmap then
+			hookButtons()
+			Flight.DrawRoute(index)
+		end
 	elseif not told then
 		told = true
 		ns.Notice(format(L["Route: fly to %s."], TaxiNodeName(index) or dest))
@@ -410,7 +429,18 @@ end
 
 -- Mark the node; FLIGHT_MARK_CHANGED(slot or nil) tells the step key.
 function Flight.Highlight()
-	markNode()
+	Flight.destination, Flight.node = nil, nil
+	if QoL.On("flightHighlight") then
+		local dest, nodeID = Flight.Destination()
+		local index, listed
+		if nodeID then index, listed = Flight.SlotOf(nodeID) end
+		if not index and not listed then index = Flight.FindNode(dest) end
+		if index then
+			Flight.destination = dest or (TaxiNodeName and TaxiNodeName(index))
+			Flight.node = index
+		end
+	end
+	drawMark()
 	ns.Fire("FLIGHT_MARK_CHANGED", Flight.node)
 end
 
@@ -455,8 +485,28 @@ function Flight.AutoTake()
 	return Flight.Take()
 end
 
+-- The view switch doesn't reopen the taxi map. Reattach after a pin rebuild
+-- (also on switching to OpenMap), or when returning to the standard map.
+-- Never replay the flight action or do work on each camera update.
+local watchedMap
+local function watchFlightmap()
+	local addon = _G.STBU_OpenMapFlightmap
+	local map = addon and addon.TaxiMap
+	if not (map and hooksecurefunc) or map == watchedMap then return end
+	if type(map.RebuildPins) ~= "function" or type(map.UpdateModeUI) ~= "function" then return end
+	watchedMap = map
+	hooksecurefunc(map, "RebuildPins", ns.Hook("hook RebuildPins Flight", function()
+		if Flight.open and Flight.node and flightmapShown() then drawMark() end
+	end))
+	hooksecurefunc(map, "UpdateModeUI", ns.Hook("hook UpdateModeUI Flight", function()
+		if Flight.open and Flight.node and not flightmapShown() then drawMark() end
+	end))
+end
+
 -- The map's own work on opening: mark the node, then take the flight.
 local function onOpen()
+	if not Flight.open then return end
+	watchFlightmap()
 	Flight.Highlight()
 	Flight.AutoTake()
 end
@@ -487,6 +537,7 @@ ns.On("ROUTE_CHANGED", remark)
 ns.On("POLESTAR_HIDDEN", remark)
 -- ui.reduceMotion stops or restarts the mark's loops at once.
 ns.On("SETTING_CHANGED", function(path)
+	if path == "qol.flightHighlight" and Flight.open then Flight.Highlight() end
 	if path ~= "" and path ~= "ui" and path ~= "ui.reduceMotion" then return end
 	if mark and mark:IsShown() then animate(mark) end
 end)
