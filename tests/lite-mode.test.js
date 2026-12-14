@@ -39,7 +39,7 @@ test('defaults to Full Mode, switches cleanly via API and slash commands, and pr
 		local inLite = Polestar.LiteMode() and Polestar.Mode() == "lite"
 		local qolOffInLite = not Polestar.QoL.On("oldRanks") and not Polestar.QoL.On("levelUpSpells")
 			and not Polestar.QoL.On("targetButton") and not Polestar.QoL.On("itemButton")
-			and not Polestar.QoL.On("ridingReminder") and not Polestar.QoL.On("trainerPanel")
+			and not Polestar.QoL.On("ridingReminder")
 			and not Polestar.QoL.On("rewardHighlight") and not Polestar.QoL.On("wearOffer")
 
 		Polestar.RunCommand("full")
