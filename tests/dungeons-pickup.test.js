@@ -362,7 +362,7 @@ emit(snapshot())
 
 	const mainGate = [1423, 26.6, 10.6];
 	const serviceGate = [1423, 41.6, 16];
-	assert.deepEqual(withoutKey.pickupKey, mainGate, 'without Key to the City, pickup key step routes to Main Gate');
+	assert.equal(withoutKey.pickupKey, false, 'without Key to the City, optional key collect step is omitted from pickup');
 	assert.deepEqual(withoutKey.pickupWay, mainGate, 'without Key to the City, pickup entrance routes to Main Gate');
 	assert.deepEqual(withoutKey.attuneKey, mainGate, 'without Key to the City, attune key step routes to Main Gate');
 	assert.deepEqual(withoutKey.attuneWay, mainGate, 'without Key to the City, attune entrance routes to Main Gate');
