@@ -1898,6 +1898,7 @@ function Guides.Replace(id, g2)
 	if not (guides[id] and type(g2) == "table" and g2.id == id and type(g2.steps) == "table") then return false end
 	guides[id] = g2
 	if headers[id] then headers[id].stepCount = #g2.steps end
+	ns.Fire("GUIDE_REPLACED", id) -- Materials' tracked items, which read the old steps
 	return true
 end
 
