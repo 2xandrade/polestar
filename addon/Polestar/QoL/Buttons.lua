@@ -1880,6 +1880,13 @@ local function arrowFirst(from)
 	return false
 end
 
+-- Dungeon Set 2 banners and braziers list summoning triggers as sources.
+-- The separate kill goals name the bosses players can target.
+TL.summonTriggers = {
+	[16044] = true, [16045] = true, [16046] = true,
+	[16047] = true, [16048] = true, [16079] = true,
+}
+
 -- The mobs of one open kill, collect or use goal (view gv, raw rg) into the
 -- goal newGoal started last. qdb: Polestar.QuestDB when it is loaded.
 local function addGoalNames(gv, rg, qdb)
@@ -1904,7 +1911,10 @@ local function addGoalNames(gv, rg, qdb)
 	if gv.t == "use" then
 		-- The creatures the item works on: those the quest's objective credits
 		-- (Kodo Roundup's Aged, Dying and Ancient Kodos, #1614).
-		for i = 1, type(src) == "table" and #src or 0 do addSource(src[i], rg) end
+		for i = 1, type(src) == "table" and #src or 0 do
+			local e = src[i]
+			if type(e) == "table" and not TL.summonTriggers[e.npc] then addSource(e, rg) end
+		end
 		return
 	end
 	-- The item a row shows, in the client's language where Polestar.Names has it.
