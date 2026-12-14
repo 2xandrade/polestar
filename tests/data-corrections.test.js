@@ -1461,3 +1461,23 @@ test('Lord Banehollow (7623) explains the Shadowy Potion from Gorzeeki Wildeyes 
 	assert.match(step.fact, /Shadowy Potion/);
 	assert.match(step.fact, /Gorzeeki Wildeyes/);
 });
+
+// #5298 (Dorebellious): Orthas (228619) appears near the Undercroft in south-western Eastern Plaguelands when a
+// Slack-Jawed Ghoul (228620) is killed, and his Paladin chain runs Oi! (84318) -> Oh No Ye Don't! (84319) ->
+// A Wee Bit O' Necromancy (84330).
+test('A Wee Bit O\' Necromancy (84330) chains from Oi! (84318) and explains spawning Orthas via Slack-Jawed Ghoul (#5298)', () => {
+	const mp = require('../data/mechanics-public.json').quests;
+	for (const qid of [84318, 84330]) {
+		const [step] = mp[qid].steps;
+		assert.deepEqual([step.action, step.target.type, step.target.id], ['accept', 'npc', 228620]);
+		assert.deepEqual(step.raises, { type: 'npc', id: 228619 });
+		assert.match(step.fact, /Slack-Jawed Ghoul/);
+		assert.match(step.fact, /Orthas/);
+	}
+	const orthas = corrections.npcs[228619].set.spawns['1423'];
+	assert.equal(orthas.f, 'l');
+	assert.ok(orthas.pts.some(([x, y]) => Math.hypot(x - 23.0, y - 73.5) < 1.0), `Orthas placed near Undercroft: ${JSON.stringify(orthas)}`);
+	assert.deepEqual(corrections.quests[84319].set.preAny, [84318]);
+	assert.equal(corrections.quests[84319].set.classes, 2);
+	assert.deepEqual(corrections.quests[84330].set.preAny, [84319]);
+});

@@ -1344,6 +1344,34 @@
 			],
 			"note": "Dreadsteed of Xoroth (7631, Warlocks): the summoning with the Black Lodestone (18629) is its spell 23061 (the client's item effect table), which takes a Soul Shard (6265) as its reagent (the client's spell reagent table), and no objective names the shard. Step 50 names it so Lookup's guides have it in the bags first (#4351's sweep); its number leaves the server's own steps 1-5 as they are."
 		},
+		"84318": {
+			"steps": [
+				{
+					"n": 1,
+					"action": "accept",
+					"target": { "type": "npc", "id": 228620 },
+					"raises": { "type": "npc", "id": 228619 },
+					"place": { "map": 1423, "x": 23.0, "y": 73.5, "f": "l" },
+					"fact": "Kill a Slack-Jawed Ghoul near the Undercroft in south-western Eastern Plaguelands to make Orthas appear and offer the quest.",
+					"confidence": "high"
+				}
+			],
+			"note": "Oi! (84318, start of Orthas's Paladin chain in Eastern Plaguelands leading into Oh No Ye Don't! 84319 and A Wee Bit O' Necromancy 84330): Orthas (228619) is not standing there until a Slack-Jawed Ghoul (228620) near the Undercroft is killed. Source: players' in-game recordings meeting Orthas near the Undercroft among the Slack-Jawed Ghouls and the reporter's in-game confirmation on #5298."
+		},
+		"84330": {
+			"steps": [
+				{
+					"n": 1,
+					"action": "accept",
+					"target": { "type": "npc", "id": 228620 },
+					"raises": { "type": "npc", "id": 228619 },
+					"place": { "map": 1423, "x": 23.0, "y": 73.5, "f": "l" },
+					"fact": "Kill a Slack-Jawed Ghoul near the Undercroft in south-western Eastern Plaguelands to make Orthas appear (or summon him with Orthas' Favorite Gold Tooth from earlier in his chain).",
+					"confidence": "high"
+				}
+			],
+			"note": "A Wee Bit O' Necromancy (84330): third quest in Orthas's (228619) Paladin chain after Oi! (84318) and Oh No Ye Don't! (84319). Orthas appears when you kill a Slack-Jawed Ghoul (228620) near the Undercroft in south-western Eastern Plaguelands (or via Orthas' Favorite Gold Tooth 227687 given by 84318). Source: players' in-game recordings and the reporter's in-game confirmation on #5298."
+		},
 		"99258": {
 			"kinds": [
 				{ "kind": "summon-by-item", "confidence": "high" }
