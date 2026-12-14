@@ -284,7 +284,7 @@ local SKIN_COLS, SKIN_GAP, SKIN_THUMB_H, SKIN_NAME_H = 6, 8, 44, 20
 local SKIN_H = 4 + SKIN_THUMB_H + SKIN_NAME_H
 
 local F
-local openSetting -- forward
+local openSetting, render -- forward
 local pending -- nil | "login" | "asked": waiting for the moment it may open
 local hookedRC
 local section -- the layout section is in this showing (UI/LayoutCard.lua)
@@ -303,6 +303,12 @@ local function loadLooks()
 	looksLoaded = true
 	if UI.LoadOptions then pcall(UI.LoadOptions) end
 	if Theme.LoadInstalledSkins then pcall(Theme.LoadInstalledSkins) end
+end
+
+local function hydrateSkins()
+	if looksLoaded or inCombat() then return end
+	loadLooks()
+	if F and F:IsShown() and render then render(true) end
 end
 
 local function lookInUse()
@@ -446,6 +452,7 @@ local function buildSkinCard(parent, cardW)
 		end
 	end))
 	r:HookScript("OnEnter", function(self)
+		if not looksLoaded then hydrateSkins() end
 		if not self.psLook then return end
 		local info = Theme.SkinInfo and Theme.SkinInfo(self.psLook)
 		local lines = {}
@@ -598,6 +605,9 @@ local function build()
 
 	-- The notes on the 32 edge, in a list that scrolls when they don't fit.
 	local sf = W.Scroll(F)
+	sf:HookScript("OnVerticalScroll", function(_, offset)
+		if not looksLoaded and offset and offset > 12 then hydrateSkins() end
+	end)
 	F.Scroll = sf
 	local p = sf.Child
 	p:SetWidth(K.CW)
@@ -795,69 +805,75 @@ local function layoutSkinSection(K, y)
 	K.place(ss.Sub, 0, sy)
 	sy = sy + floor(ss.Sub:GetStringHeight() + 0.5) + 10
 
-	local choices = Theme.SkinChoices and Theme.SkinChoices() or {}
-	local list = showcaseLooks(choices)
 	local cardW = floor((K.CW - SKIN_GAP * (SKIN_COLS - 1)) / SKIN_COLS)
-	if #list > 0 then
-		for k, ch in ipairs(list) do
-			local r = ss.Cards[k]
-			if not r then
-				r = buildSkinCard(ss, cardW)
-				ss.Cards[k] = r
-			end
-			r.psLook = ch.value
-			r.psLabel = ch.text
-			r.psCardW = cardW
-			r:SetSize(cardW, SKIN_H)
-			local col, row = (k - 1) % SKIN_COLS, floor((k - 1) / SKIN_COLS)
-			K.place(r, col * (cardW + SKIN_GAP), sy + row * (SKIN_H + SKIN_GAP))
-			local drawn = false
-			if Theme.DrawSkinCard then
-				if r.psDrawn ~= ch.value then
-					local ok = pcall(Theme.DrawSkinCard, r.Art, ch.value, nil, true)
-					if ok then
-						r.psDrawn = ch.value
+	if not looksLoaded then
+		for k = 1, #ss.Cards do ss.Cards[k]:Hide() end
+		if rawget(ss, "psMoreCard") then ss.psMoreCard:Hide() end
+		sy = sy + 2 * (SKIN_H + SKIN_GAP) - SKIN_GAP + 8
+	else
+		local choices = Theme.SkinChoices and Theme.SkinChoices() or {}
+		local list = showcaseLooks(choices)
+		if #list > 0 then
+			for k, ch in ipairs(list) do
+				local r = ss.Cards[k]
+				if not r then
+					r = buildSkinCard(ss, cardW)
+					ss.Cards[k] = r
+				end
+				r.psLook = ch.value
+				r.psLabel = ch.text
+				r.psCardW = cardW
+				r:SetSize(cardW, SKIN_H)
+				local col, row = (k - 1) % SKIN_COLS, floor((k - 1) / SKIN_COLS)
+				K.place(r, col * (cardW + SKIN_GAP), sy + row * (SKIN_H + SKIN_GAP))
+				local drawn = false
+				if Theme.DrawSkinCard then
+					if r.psDrawn ~= ch.value then
+						local ok = pcall(Theme.DrawSkinCard, r.Art, ch.value, nil, true)
+						if ok then
+							r.psDrawn = ch.value
+							drawn = true
+						end
+					else
 						drawn = true
 					end
-				else
-					drawn = true
+					if W.DisableMouseTree then W.DisableMouseTree(r.Art) end
 				end
-				if W.DisableMouseTree then W.DisableMouseTree(r.Art) end
+				r.FallbackBg:SetShown(not drawn)
+				r.Fallback:SetShown(not drawn)
+				if not drawn then
+					r.Fallback:SetText(ch.text)
+					W.FitText(r.Fallback, cardW - 14)
+				end
+				r:Show()
+				paintSkinCard(r)
 			end
-			r.FallbackBg:SetShown(not drawn)
-			r.Fallback:SetShown(not drawn)
-			if not drawn then
-				r.Fallback:SetText(ch.text)
-				W.FitText(r.Fallback, cardW - 14)
+			local total = #list
+			local showMore = #choices > #list
+			local m = rawget(ss, "psMoreCard")
+			if showMore then
+				if not m then
+					m = buildMoreSkinCard(ss, cardW)
+					ss.psMoreCard = m
+					F.MoreSkins = m
+				end
+				total = total + 1
+				m.psCardW = cardW
+				m:SetSize(cardW, SKIN_H)
+				m.Art:SetSize(cardW - 8, SKIN_THUMB_H)
+				local col, row = (total - 1) % SKIN_COLS, floor((total - 1) / SKIN_COLS)
+				K.place(m, col * (cardW + SKIN_GAP), sy + row * (SKIN_H + SKIN_GAP))
+				m:Show()
+				paintMoreSkinCard(m)
+			elseif m then
+				m:Hide()
 			end
-			r:Show()
-			paintSkinCard(r)
+			sy = sy + math.ceil(total / SKIN_COLS) * (SKIN_H + SKIN_GAP) - SKIN_GAP + 8
+		elseif rawget(ss, "psMoreCard") then
+			ss.psMoreCard:Hide()
 		end
-		local total = #list
-		local showMore = #choices > #list
-		local m = rawget(ss, "psMoreCard")
-		if showMore then
-			if not m then
-				m = buildMoreSkinCard(ss, cardW)
-				ss.psMoreCard = m
-				F.MoreSkins = m
-			end
-			total = total + 1
-			m.psCardW = cardW
-			m:SetSize(cardW, SKIN_H)
-			m.Art:SetSize(cardW - 8, SKIN_THUMB_H)
-			local col, row = (total - 1) % SKIN_COLS, floor((total - 1) / SKIN_COLS)
-			K.place(m, col * (cardW + SKIN_GAP), sy + row * (SKIN_H + SKIN_GAP))
-			m:Show()
-			paintMoreSkinCard(m)
-		elseif m then
-			m:Hide()
-		end
-		sy = sy + math.ceil(total / SKIN_COLS) * (SKIN_H + SKIN_GAP) - SKIN_GAP + 8
-	elseif rawget(ss, "psMoreCard") then
-		ss.psMoreCard:Hide()
+		for k = #list + 1, #ss.Cards do ss.Cards[k]:Hide() end
 	end
-	for k = #list + 1, #ss.Cards do ss.Cards[k]:Hide() end
 
 	ss.Upgrade:SetWidth(K.CW)
 	K.place(ss.Upgrade, 0, sy)
@@ -868,7 +884,7 @@ end
 
 -- Lays the newest notes out; the window takes their height.
 -- keepScroll: preserve the current scroll position (live skin/theme switch).
-local function render(keepScroll)
+render = function(keepScroll)
 	local K = UI.Welcome.Kit
 	local entry = NOTES[1]
 	local h, p = F.Hero, F.Body
@@ -991,7 +1007,7 @@ local function open(why)
 	end
 	pending = nil
 	ns.DB().whatsNewSeen = WN.LATEST -- shown: a reload or logout from here does not repeat it
-	if NOTES[1] and NOTES[1].interactive then loadLooks() end
+	if NOTES[1] and NOTES[1].interactive and why ~= "login" then loadLooks() end
 	if not F then build() end
 	-- The layout section with Atlas installed (UI/LayoutCard.lua): its setup
 	-- saved as the window opens, put back by the ✕ or Escape.
