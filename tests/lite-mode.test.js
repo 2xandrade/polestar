@@ -422,6 +422,8 @@ test('Settings exposes Mode on Setup > General, trims non-Lite pages/sections in
 	assert.equal(out.guideDynamicKeys['behavior.whileHereVendors'], undefined, 'sell/repair reminders toggle hidden in Lite Mode');
 	assert.equal(out.guideDynamicKeys['behavior.whileHereSellSlots'], undefined, 'sell slot threshold hidden in Lite Mode');
 	assert.equal(out.guideDynamicKeys['behavior.whileHereRepairPercent'], undefined, 'repair threshold hidden in Lite Mode');
+	assert.equal(out.guideDynamicKeys['behavior.whileHereGather'], undefined, 'gathering spots toggle hidden in Lite Mode');
+	assert.equal(out.guideDynamicKeys['behavior.whileHereOtherTabs'], undefined, 'other-guide items toggle hidden in Lite Mode');
 	assert.equal(out.guideDynamicKeys['behavior.whileHereStepKey'], undefined, 'step keybind target toggle hidden in Lite Mode');
 	assert.equal(out.foundMode, true, 'Settings search finds ui.mode');
 	assert.equal(out.foundDungeons, true, 'Settings search finds dungeons.enabled in Lite Mode');
@@ -727,14 +729,28 @@ test('Dynamic Questing works in Lite Mode (suggestions and toast) while sell and
 						spots = { { x = 50.2, y = 50.0, r = 10, n = 1 } } } } },
 				},
 			})
+			Polestar.RegisterGuide({
+				id = "test/lite-cook", pack = "test", title = "Cooking", category = "Professions", minLevel = 1, maxLevel = 60,
+				steps = {
+					{ goals = { { t = "collect", item = 769, count = 4, target = "Chunk of Boar Meat", map = 1429, x = 50.1, y = 50.0,
+						spots = { { x = 50.1, y = 50.0, r = 10, n = 1 } } } } },
+				},
+			})
 			stub.login()
 
-			-- Stub nearby repair vendor right beside the player and low durability / low bag space
+			-- Stub nearby repair vendor, gathering node, and second tab item right beside the player
 			local vc, vx, vy = Polestar.Compat.MapToWorld(1429, 50.1, 50.0)
 			Polestar.Nav = Polestar.Nav or {}
 			Polestar.Nav.nearby = Polestar.Nav.nearby or {}
 			Polestar.Nav.nearby.PlacesOn = function(kind, c)
 				return { { npc = 1234, name = "Brother Danil", map = 1429, x = 50.1, y = 50.0, c = vc, wx = vx, wy = vy } }
+			end
+			Polestar.Gather = Polestar.Gather or {}
+			Polestar.Gather.KindsOn = function(c) return { 1618 } end
+			Polestar.Gather.Kind = function(k) return { id = k, name = "Peacebloom", line = 182 } end
+			Polestar.Gather.Nearest = function(c, px, py, r, ok)
+				if ok and not ok(1618, 1) then return nil end
+				return 1618, 5, 1429, 50.1, 50.0, nil, vx, vy, 1
 			end
 			Polestar.QoL = Polestar.QoL or {}
 			Polestar.QoL.Space = { Count = function() return 0, 16 end }
@@ -743,38 +759,42 @@ test('Dynamic Questing works in Lite Mode (suggestions and toast) while sell and
 			Polestar.SetLiteMode(true)
 			Polestar.Set("behavior.whileHere", true)
 			Polestar.Set("behavior.whileHereVendors", true)
+			Polestar.Set("behavior.whileHereGather", true)
+			Polestar.Set("behavior.whileHereOtherTabs", true)
 			Polestar.Set("behavior.whileHereToast", true)
 			Polestar.Set("behavior.whileHerePopups", true)
 			Polestar.Set("ui.shown", false)
 
 			stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)
 			local E = Polestar.Engine
+			E.OpenTab("test/lite-cook", true)
 			E.OpenTab("test/lite-here", true)
 			for _ = 1, 4 do stub.advance(0.6) end
 
 			local liteList = E.GetWhileHereList()
-			local liteHasQuest, liteHasVendor = false, false
+			local liteHasQuest, liteHasExtra = false, false
 			for _, v in ipairs(liteList) do
 				if v.quest == 9001 then liteHasQuest = true end
-				if v.here == "sell" or v.here == "repair" or v.here == "rune" then liteHasVendor = true end
+				if v.here == "sell" or v.here == "repair" or v.here == "rune" or v.here == "gather" or v.here == "tab" then liteHasExtra = true end
 			end
 			local toastShownInLite = Polestar.UI.WhileHereToast.frame and Polestar.UI.WhileHereToast.frame:IsShown() or false
 			local liteState = E.WhileHereState()
 
-			-- Switching to Full Mode enables vendor reminders; switching back to Lite Mode drops them while keeping quest lines
+			-- Switching to Full Mode enables extra helpers; switching back to Lite Mode drops them while keeping quest lines
 			Polestar.SetLiteMode(false)
 			for _ = 1, 4 do stub.advance(0.6) end
-			local fullHasVendor = false
+			local fullHasVendor, fullHasGather = false, false
 			for _, v in ipairs(E.GetWhileHereList()) do
 				if v.here == "sell" or v.here == "repair" or v.here == "rune" then fullHasVendor = true end
+				if v.here == "gather" then fullHasGather = true end
 			end
 
 			Polestar.SetLiteMode(true)
 			for _ = 1, 4 do stub.advance(0.6) end
-			local backLiteHasQuest, backLiteHasVendor = false, false
+			local backLiteHasQuest, backLiteHasExtra = false, false
 			for _, v in ipairs(E.GetWhileHereList()) do
 				if v.quest == 9001 then backLiteHasQuest = true end
-				if v.here == "sell" or v.here == "repair" or v.here == "rune" then backLiteHasVendor = true end
+				if v.here == "sell" or v.here == "repair" or v.here == "rune" or v.here == "gather" or v.here == "tab" then backLiteHasExtra = true end
 			end
 
 			-- Turning Dynamic Questing off in Lite Mode clears suggestions
@@ -784,11 +804,12 @@ test('Dynamic Questing works in Lite Mode (suggestions and toast) while sell and
 
 			emit({
 				liteHasQuest = liteHasQuest,
-				liteHasVendor = liteHasVendor,
+				liteHasExtra = liteHasExtra,
 				toastShownInLite = toastShownInLite,
 				fullHasVendor = fullHasVendor,
+				fullHasGather = fullHasGather,
 				backLiteHasQuest = backLiteHasQuest,
-				backLiteHasVendor = backLiteHasVendor,
+				backLiteHasExtra = backLiteHasExtra,
 				offCount = offCount,
 				liteWhy = liteState.why or false,
 				liteCands = liteState.candidates or -1,
@@ -796,10 +817,11 @@ test('Dynamic Questing works in Lite Mode (suggestions and toast) while sell and
 		`,
 	}).emitted;
 	assert.equal(out.liteHasQuest, true, `Dynamic Questing quest suggestions appear in Lite Mode (cands=${out.liteCands}, why=${out.liteWhy})`);
-	assert.equal(out.liteHasVendor, false, 'sell/repair vendor reminders stay off in Lite Mode');
+	assert.equal(out.liteHasExtra, false, 'sell/repair, gathering spots, and other-tab items stay off in Lite Mode');
 	assert.equal(out.toastShownInLite, true, 'While-you\'re-here toast shows in Lite Mode when guide window is hidden');
 	assert.equal(out.fullHasVendor, true, 'sell/repair vendor reminders still appear in Full Mode');
+	assert.equal(out.fullHasGather, true, 'gathering spots still appear in Full Mode');
 	assert.equal(out.backLiteHasQuest, true, 'quest suggestions survive switching back to Lite Mode');
-	assert.equal(out.backLiteHasVendor, false, 'sell/repair reminders clear when switching back to Lite Mode');
+	assert.equal(out.backLiteHasExtra, false, 'extra helpers clear when switching back to Lite Mode');
 	assert.equal(out.offCount, 0, 'turning behavior.whileHere off clears suggestions in Lite Mode');
 });
