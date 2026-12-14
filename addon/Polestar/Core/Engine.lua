@@ -6364,12 +6364,12 @@ function Own.goalDoneLive(s, g, goal)
 		local goals = guide.steps[s].goals
 		local leads = true -- nothing but gotos after it: it leads into the next step
 		local gone = false -- quest work after it that is no longer this character's
-		local anyDone, anyOpen = false, false
+		local anyDone = false
 		for j = g + 1, #goals do
 			local later = goals[j]
 			if later.t == "goto" then
 				if goalApplies(later) then
-					if not anyOpen and (arrived[later] or checked(s, j)) then return true end
+					if arrived[later] or checked(s, j) then return true end
 					if not leads then break end
 				end
 			elseif later.t ~= "note" and goalApplies(later) then
@@ -6377,14 +6377,14 @@ function Own.goalDoneLive(s, g, goal)
 				if d then
 					anyDone = true
 				elseif not later.optional and not Own.goalSkipped(s, j) then
-					anyOpen = true
+					return false
 				end
 				leads = false
 			elseif later.quest and not later.optional and Guides.Matches(later.only, player) and layoutOf(guide).accepts[later.quest] then
 				gone = true
 			end
 		end
-		if anyDone and not anyOpen then return true end
+		if anyDone then return true end
 		-- The way to quest work that left the route (a grey quest's objectives
 		-- left out with its accept, an escort the player chose to skip, a
 		-- profession quest without the profession) leads nowhere: done, so the
