@@ -412,7 +412,7 @@ local function questRow(q, from, p, details)
 		end
 		return D.InsideEntrance(kind, id)
 	end
-	local built = rec and Lookup.QuestStep(rec, from, { direct = true, inside = inside, entrances = inside and true or nil })
+	local built = rec and Lookup.QuestStep(rec, from, { direct = true, inLog = true, inside = inside, entrances = inside and true or nil })
 	for _, g in ipairs(built and built.goals or {}) do
 		if g.t ~= "accept" and g.t ~= "note" then
 			g.title = title
