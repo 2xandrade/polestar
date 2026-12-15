@@ -60,6 +60,13 @@ test('Imp Delivery sends the jar to the alchemy lab in Scholomance (#6110)', () 
 	assert.match(step.fact, /alchemy lab inside Scholomance/);
 });
 
+test('Of Lost Honor says the symbol lies on the lake floor and is clicked, not dropped (#6231)', () => {
+	const { steps: [step] } = require('../data/mechanics-public.json').quests[5845];
+	assert.deepEqual([step.action, step.target.type, step.target.id, step.item], ['collect-object', 'object', 177264, 14625]);
+	assert.match(step.fact, /floor of the lake/);
+	assert.match(step.fact, /click it/);
+});
+
 test('Of Forgotten Memories says the dirt mound calls Mercutio up and that his adds come with him (#6226)', () => {
 	const { steps: [step] } = require('../data/mechanics-public.json').quests[5781];
 	assert.equal(step.action, 'interact');
