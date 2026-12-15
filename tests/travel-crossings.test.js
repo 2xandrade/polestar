@@ -421,6 +421,29 @@ test('shipped crossings: from north Mulgore to Grimtotem Post the walk goes thro
 	assert.ok(legs.every((l) => l.kind === 'walk' && (l.to.map === 1412 || l.to.map === 1442)), legText(legs));
 });
 
+// Mulgore 41.13,12.75 live, on the trail to the Cozy Sleeping Bag's path into the hills.
+// The old pass is still useful farther south, but walking back to it here costs a detour.
+test('walkers on the northern trail between Mulgore and Stonetalon keep going in both directions (#6498)', () => {
+	const { emitted } = runAddon({ script: plannerLua() + `
+		local function cross(map, wx, wy, target, tx, ty)
+			local legs = ns.Nav.PlanRoute({
+				c = 1, wx = wx, wy = wy, map = map, faction = 2, speed = 7,
+				target = { c = 1, wx = tx, wy = ty, map = target },
+			})
+			local first = legs[1]
+			emit({ first.kind, first.to.map, first.to.wx, first.to.wy })
+		end
+		cross(1412, -256.35, -52.04, 1442, 1213.65, 760.22)
+		cross(1442, -257.9, -79.7, 1412, -305.2, 100)
+	` });
+	assert.equal(emitted.length, 2);
+	for (const [i, [kind, map, wx, wy]] of emitted.entries()) {
+		assert.equal(kind, 'walk');
+		assert.equal(map, i === 0 ? 1442 : 1412, 'head straight to the far side');
+		assert.ok(Math.abs(wx + 260) < 30 && (i === 0 ? wy < -66 : wy > -66), 'stay on the trail across the border');
+	}
+});
+
 // #5993: Blackmaw Hold's entrance in northern Azshara (1447 @35.0,23.5) lies under a ridge whose 2D walking-map
 // chunk ZoneAt tags as Winterspring (1452). No crossing or open border connects Azshara and Winterspring, so
 // mapZoneOf must keep the target in Azshara instead of letting an unpriced walk from the Winterspring-Hyjal

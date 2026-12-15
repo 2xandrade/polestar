@@ -1359,6 +1359,7 @@ N.RegisterCrossings({
 		{ id = "westfall--stranglethorn-vale-river", a = { map = 1436, c = 0, wx = -11199, wy = 462, r = 30 }, b = { map = 1434, c = 0, wx = -11204.9, wy = 430.3, r = 30 } },
 		{ id = "alterac-mountains--silverpine-forest-lake", a = { map = 1416, c = 0, wx = 699, wy = -0.9, r = 30 }, b = { map = 1421, c = 0, wx = 648.9, wy = 53, r = 30 } },
 		{ id = "mulgore--stonetalon-mountains-north-pass", a = { map = 1412, c = 1, wx = -403.1, wy = -88.8, r = 30 }, b = { map = 1442, c = 1, wx = -357.2, wy = -134.9, r = 30 } },
+		{ id = "mulgore--stonetalon-mountains-north-trail", a = { map = 1412, c = 1, wx = -257.2, wy = -28.1, r = 15 }, b = { map = 1442, c = 1, wx = -252, wy = -98.3, r = 15 } },
 		{ id = "swamp-of-sorrows--blasted-lands-misty-reed-strand", a = { map = 1435, c = 0, wx = -10894.6, wy = -3700.1, r = 30 }, b = { map = 1419, c = 0, wx = -10894.5, wy = -3639.9, r = 30 } },
 		{ id = "winterspring--mount-hyjal", a = { map = 1452, c = 1, wx = 4572, wy = -3951.9, r = 30 }, b = { map = 2482, c = 1, wx = 4604.1, wy = -3879.1, r = 30 } },
 		{ id = "desolace--shendralas-north", a = { map = 1443, c = 1, wx = -1957.9, wy = 1352, r = 30 }, b = { map = 2652, c = 1, wx = -1979.9, wy = 1348.9, r = 30 } },

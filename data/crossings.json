@@ -977,6 +977,23 @@
 			}
 		},
 		{
+			"id": "mulgore--stonetalon-mountains-north-trail",
+			"source": "The trail north of the pass (#6498). In recordings, 25 people crossed into Stonetalon here and 42 returned. A walk crosses from world -257.2,-28 to -252,-98.3, a straight walk both ways on the walking maps. The Mulgore end is just north of its Era frame.",
+			"a": {
+				"map": 1412,
+				"x": 40.41,
+				"y": -0.46,
+				"offMap": true,
+				"radius": 15
+			},
+			"b": {
+				"map": 1442,
+				"x": 68.48,
+				"y": 97.31,
+				"radius": 15
+			}
+		},
+		{
 			"id": "swamp-of-sorrows--blasted-lands-misty-reed-strand",
 			"source": "The west end of the Misty Reed Strand, where the walking maps' zone field turns from the Swamp of Sorrows to the Blasted Lands along the shore (sampled every 20 yd: the border runs north-south about 25-40 yd east of the Marsh Flesheaters' spot, Swamp of Sorrows 62.00,83.30); the ends are its two sides on the strand (world -10894.6,-3700.1 in the Swamp; -10894.5,-3639.9 on the Blasted Lands side, #4515)",
 			"a": {
