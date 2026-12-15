@@ -77,7 +77,7 @@ return {
 	["The dig site"] = "挖掘场",
 	-- {item:2636} Carved Stone Idol · {quest:86613} Excavation Tools
 	-- plural, as words: Stonesplinter Diggers = {npc:1167} Stonesplinter Digger · Berserk Troggs = {npc:1393} Berserk Trogg
-	["Stonesplinter Diggers, Geomancers and Berserk Troggs hold the dig east of Ironband; any of them can drop a {item:2636}. Piles of Excavation Tools lie around the dig: open one and right-click the tools to start {quest:86613}, then gather six.\nCareful: Berserk Troggs (19-20) enrage below 40% health."] = "铁环挖掘场里到处是碎石怪掘地工、碎石怪地卜师和狂暴穴居人，三种怪都可能掉{item:2636}。地上到处是工具堆：先打开一堆捡一个工具，在背包里右键点击它接受{quest:86613}，一共要收集六个。\n小心：狂暴穴居人（19-20级）血量低于40%时会狂暴。",
+	["Stonesplinter Diggers, Geomancers and Berserk Troggs hold the dig east of Ironband; any of them can drop a {item:2636}. Piles of Excavation Tools lie around the dig: open one and right-click the tools to start {quest:86613}, then gather six.\nCareful: Berserk Troggs (19-20) enrage below 40% health."] = "铁环挖掘场里到处是碎石怪掘地工、碎石怪地卜师和狂暴穴居人，三种怪都可能掉{item:2636}。地上到处是工具堆：打开一堆，拾取一件挖掘工具，在背包里右键点击它接受{quest:86613}，一共要收集六个。\n小心：狂暴穴居人（19-20级）血量低于40%时会狂暴。",
 	-- {quest:86613} Excavation Tools
 	["{quest:86613}: open a pile at the dig"] = "{quest:86613}：打开挖掘场的一堆工具",
 	-- {quest:86613} Excavation Tools

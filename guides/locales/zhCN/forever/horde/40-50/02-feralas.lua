@@ -395,7 +395,7 @@ return {
 
 	-- Step 93: Gadgetzan
 	-- {area:978} Zul'Farrak · {quest:2864} Tran'rek · {npc:7804} Trenton Lighthammer · {quest:3042} Troll Temper
-	["For your {area:978} run, in the next guide: {quest:2864} wants scarab shells, and {npc:7804}, a short walk from the flight master, {quest:3042} from the Sandfury trolls."] = "为下一份指南的{area:978}之行做准备：{quest:2864}要圣甲虫壳，飞行管理员附近不远处的{npc:7804}要沙怒巨魔的{quest:3042}。",
+	["For your {area:978} run, in the next guide: {quest:2864} wants scarab shells, and {npc:7804}, a short walk from the flight master, {quest:3042} from the Sandfury trolls."] = "为下一份指南的{area:978}之行做准备：{quest:2864}要完整的圣甲虫壳，飞行管理员附近不远处的{npc:7804}要沙怒巨魔的{quest:3042}。",
 
 	-- Step 94: Mirage Raceway
 	-- {area:976} Gadgetzan · {zone:1446} Tanaris · {area:484} Freewind Post · {area:2240} Mirage Raceway · {area:439} Shimmering Flats · {npc:4454} Fizzle Brassbolts · {npc:4630} Pozzik · {npc:4709} Zamek

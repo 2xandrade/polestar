@@ -104,7 +104,7 @@ return {
 
 	-- Step 23: Raptor Heads as you go
 	-- plural, as words: Raptor Heads = {item:5062} Raptor Head
-	["Raptor Heads as you go"] = "顺路收集迅猛龙头",
+	["Raptor Heads as you go"] = "顺路收集迅猛龙的头颅",
 	-- plural, as words: Sunscale Screechers = {npc:3255} Sunscale Screecher
 	["Sunscale raptors roam the plains north and east of the Crossroads, and about three in four drop a head: kill the ones you pass on the way. Careful: Sunscale Screechers call nearby allies within 30 yd once below 30% health."] = "赤鳞迅猛龙在十字路口北边和东边的平原上游荡，大约每四只中有三只掉落头颅：沿途遇到就击杀。小心：赤鳞尖啸龙生命值低于30%时，会呼叫30码内的同伴。",
 
@@ -239,7 +239,7 @@ return {
 
 	-- Step 54: Finish the Raptor Heads
 	-- plural, as words: Raptor Heads = {item:5062} Raptor Head
-	["Finish the Raptor Heads"] = "收集完迅猛龙头",
+	["Finish the Raptor Heads"] = "收集完迅猛龙的头颅",
 	-- {quest:881} Echeyakee
 	-- plural, as words: Sunscale Screechers = {npc:3255} Sunscale Screecher
 	["Still short of twelve? Sunscale Screechers are thickest on the open plains just north of {quest:881}'s lair: finish there, then head back south-west to the Crossroads, keeping west of the Razormane camp."] = "还差十二个？日鳞尖啸者（{npc:3255}）在{quest:881}巢穴以北的开阔平原上最多：在那里补齐，然后向西南回到十字路口，保持在钢鬃营地以西。",

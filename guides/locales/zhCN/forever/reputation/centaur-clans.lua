@@ -236,7 +236,7 @@ return {
 	-- plural, as words: Undead Ravagers = {npc:11561} Undead Ravager
 	["From the quest data: the Undead Ravagers and the {quest:92846} fill the valley from {npc:253136} south-west to {npc:253177}'s post at its western mouth; players have met them all along it. {npc:253177} is a Gelkis scout. Corpsefeeders, elite and level 45, walk the valley and attack anyone."] = "根据任务数据：亡灵劫掠者和{quest:92846}遍布山谷，从{npc:253136}向西南一直到山谷西侧入口{npc:253177}的哨点；玩家在沿途都遇到过它们。{npc:253177}是一名吉尔吉斯斥候。食尸者（45级，精英）在山谷中走动，会攻击任何人。",
 	-- plural, as words: Gently Cursed Bones = {item:254663} Gently Cursed Bone · Undead Ravagers = {npc:11561} Undead Ravager
-	["Gently Cursed Bones: Undead Ravagers"] = "轻度诅咒的骨头：亡灵劫掠者",
+	["Gently Cursed Bones: Undead Ravagers"] = "被轻微诅咒的骨头：亡灵劫掠者",
 
 	-- Step 32: Magram: Corrupting Tears
 	-- {quest:92847} Corrupting Tears
@@ -251,11 +251,11 @@ return {
 	["Magram: {quest:92873}"] = "玛格拉姆：{quest:92873}",
 	-- {npc:253136} Orgrul · {item:254870} Rudimentary Necromancy Staff
 	-- plural, as words: Nascent Undead Ravagers = {npc:253360} Nascent Undead Ravager · Well Cursed Bones = {item:254842} Well Cursed Bone
-	["From the quest data: {npc:253136}'s {item:254870} raises the two skeletons he laid out on the hill just east of his post, and the Nascent Undead Ravagers give the Well Cursed Bones."] = "根据任务数据，用 {npc:253136} 的 {item:254870} 唤起他摆在哨点正东边不远的山丘上的两具骷髅。从新生的亡灵劫掠者身上获取被强力诅咒的骨头。",
+	["From the quest data: {npc:253136}'s {item:254870} raises the two skeletons he laid out on the hill just east of his post, and the Nascent Undead Ravagers give the Well Cursed Bones."] = "根据任务数据，用 {npc:253136} 的 {item:254870} 唤起他摆在哨点正东边不远的山丘上的两具骷髅。从初生的亡灵劫掠者身上获取被强力诅咒的骨头。",
 	-- {npc:253136} Orgrul
 	["on the hill just east of {npc:253136}'s post"] = "",
 	-- plural, as words: Well Cursed Bones = {item:254842} Well Cursed Bone · Nascent Undead Ravagers = {npc:253360} Nascent Undead Ravager
-	["Well Cursed Bones: Nascent Undead Ravagers"] = "精心诅咒的骨头：新生的亡灵劫掠者",
+	["Well Cursed Bones: Nascent Undead Ravagers"] = "被强力诅咒的骨头：初生的亡灵劫掠者",
 
 	-- Step 34: Magram: Orgrul's next tasks
 	-- {npc:253136} Orgrul

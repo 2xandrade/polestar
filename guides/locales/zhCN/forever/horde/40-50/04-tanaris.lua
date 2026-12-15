@@ -41,7 +41,7 @@ return {
 
 	-- Step 8: Gadgetzan
 	-- {area:978} Zul'Farrak · {area:979} Sandsorrow Watch · {npc:7407} Chief Engineer Bilgewhizzle · {quest:2768} Divino-matic Rod · {quest:2864} Tran'rek
-	["For your {area:978} run, after {area:979}: {npc:7407}, by the water tower, wants his {quest:2768} back; {quest:2864} his scarab shells and Trenton Lighthammer Troll Temper, if you have not taken those yet."] = "为{area:979}之后的{area:978}之行做准备：水塔旁的{npc:7407}要回他的{quest:2768}；{quest:2864}要他的圣甲虫壳，特伦顿·轻锤要巨魔淬火剂，如果你还没接这些任务的话。",
+	["For your {area:978} run, after {area:979}: {npc:7407}, by the water tower, wants his {quest:2768} back; {quest:2864} his scarab shells and Trenton Lighthammer Troll Temper, if you have not taken those yet."] = "为{area:979}之后的{area:978}之行做准备：水塔旁的{npc:7407}要回他的{quest:2768}；{quest:2864}要他的完整的圣甲虫壳，特伦顿·轻锤要巨魔调和剂，如果你还没接这些任务的话。",
 
 	-- Step 10: Sandsorrow Watch
 	-- {area:976} Gadgetzan
@@ -95,7 +95,7 @@ return {
 
 	-- Step 23: Tran'rek
 	-- {area:978} Zul'Farrak · {npc:7876} Tran'rek
-	["Your {area:978} scarab shells: {npc:7876}, beside the wind rider master."] = "{area:978}的圣甲虫壳：{npc:7876}，在双足飞龙管理员旁边。",
+	["Your {area:978} scarab shells: {npc:7876}, beside the wind rider master."] = "{area:978}的完整的圣甲虫壳：{npc:7876}，在双足飞龙管理员旁边。",
 
 	-- Step 24: Chief Engineer Bilgewhizzle
 	-- {quest:2768} Divino-matic Rod · {npc:7407} Chief Engineer Bilgewhizzle
