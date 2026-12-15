@@ -160,7 +160,7 @@ return {
 	-- was: ["Careful: {npc:10411} goes invisible when out of combat and calls Rockwing Gargoyles once a fight starts. Only 3 exist and they respawn every 15 min."] = "小心：{npc:10411}脱离战斗时会隐形，战斗开始后会召唤岩翼石像鬼。它们只有3只，每15分钟刷新一次。"
 	["The skull sits in the {area:2622}, among Blighted Horrors and Plague Monstrosities.\nCareful: {npc:10411} goes invisible when out of combat and calls Rockwing Gargoyles once a fight starts. Only 3 exist and they respawn every 15 min."] = "",
 	["Underwater"] = "在水下",
-	["Scourgestones drop only while you wear it"] = "",
+	["Scourgestones drop only while you wear it"] = "只有佩戴银色黎明委任徽章时才会掉落天灾石",
 	-- {item:12840} Minion's Scourgestone · {object:92525} Argent Dawn
 	["{item:12840} (optional {object:92525} rep while wearing the Commission)"] = "",
 
