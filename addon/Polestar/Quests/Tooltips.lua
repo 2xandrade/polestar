@@ -106,7 +106,8 @@ end
 function Q.UseWords(o)
 	local X = ns.Codex
 	local rec = X and X.Quest and o.q and X.Quest(o.q)
-	for _, c in ipairs(rec and rec.objectives or {}) do
+	if not (rec and rec.objectives) then return nil end
+	for _, c in ipairs(rec.objectives) do
 		if c.id == o.id and type(c.useItem) == "number" then
 			local item = X.Name and X.Name("item", c.useItem)
 			if item then return L["Use %s on %s"]:format(item, o.name) end
