@@ -861,7 +861,7 @@ local function questStep(q, from, isTarget, opts)
 	-- A hostile fallback describes the quest in Lookup, but is no stop.
 	-- Keep it out of the entrance and unplaced NPC fallbacks above too.
 	if giver and giver.hostile then giver = nil end
-	if not finish or finish.hostile or not (giver or startItem) then
+	if not finish or finish.hostile or not (giver or startItem or (opts and opts.inLog)) then
 		if isTarget then return nil, "nolocation" end
 		return { title = q.title, goals = { { t = "note", text = L["First do the quest"] .. " " .. ns.Quoted(q.title) } } }
 	end
@@ -871,7 +871,7 @@ local function questStep(q, from, isTarget, opts)
 		accept = endGoal("accept", q, giver, opts and opts.needed)
 		if giver.npc then accept.candidates = Lookup.GiverCandidates(q.start, from, direct) end
 	else
-		accept = { t = "accept", quest = q.id, title = q.title, item = startItem, itemName = itemName(startItem) }
+		accept = { t = "accept", quest = q.id, title = q.title, item = startItem, itemName = startItem and itemName(startItem) }
 	end
 	accept.minLevel = q.minLevel
 	Lookup.AcceptPre(accept, q)
@@ -881,7 +881,7 @@ local function questStep(q, from, isTarget, opts)
 	-- prerequisites (#4581: Ealaane offers Eluvi'ana only once the Ancient
 	-- Skyborne Blade is in the bags, and takes it at once).
 	local handIn = q.direct and giver and giver.npc and true or false
-	if not handIn then goals[1] = accept end
+	if not handIn and not (opts and opts.inLog) then goals[1] = accept end
 	-- What the quest needs in the bags that it does not give (the Codex's `bring`, from our public mechanics:
 	-- Fire Plume Forged's 2 Thorium Bars, #5218): a goal each before its work, counted in the bags, so the
 	-- arrow does not lead to the lava lake without them.

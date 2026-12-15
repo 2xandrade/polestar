@@ -10,6 +10,9 @@
 		"4164": { "tests": [
 			{ "cargo": "forge-addontest", "target": "addontest", "file": "rust/crates/forge-addontest/tests/addontest/dungeons-sides.rs", "test": "every_class_at_58_and_60_sees_each_dungeon_pick_up_quest_once_and_only_its_own_class_copy" }
 		] },
+		"6427": { "tests": [
+			{ "node": "tests/free-mode-stops.test.js", "test": "Free mode keeps a placed objective when the giver has no known location (#6427)" }
+		] },
 		"4167": { "tests": [
 			{ "node": "tests/class-quest-alerts.test.js", "test": "per class: the chains alerted for and the optional ones, every Class guide in one of them" }
 		] },
