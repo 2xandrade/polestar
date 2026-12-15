@@ -462,7 +462,7 @@ function Mode.Create(parent, opts)
 	end
 
 	host:SetScript("OnShow", function(self)
-		if Theme.RetextLater then Theme.RetextLater(self) end
+		if Theme.RetextOnce then Theme.RetextOnce(self) end
 	end)
 	W.Painter(host, function(self) self:Refresh() end)
 	return host

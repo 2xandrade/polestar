@@ -2105,6 +2105,7 @@ Fonts.retextShown = setmetatable({}, Fonts.WEAK_K)
 Fonts.retextSettled = setmetatable({}, Fonts.WEAK_K)
 Fonts.retextQueued = false
 Fonts.settleQueued = false
+Fonts.gen = 0
 function Fonts.faceReady(path, size, flags)
 	local byPath = Fonts.ready[path]
 	local bySize = byPath and byPath[size or false]
@@ -2168,29 +2169,57 @@ end
 -- Theme.Skin(frame, "window") watches its Show/Hide transitions automatically
 -- (via hooksecurefunc so a later SetScript("OnShow") never drops it) and runs
 -- one post-fade settle pass on its first showing.
+function Fonts.retextRegion(r)
+	if not (fonted[r] and r.GetObjectType and r:GetObjectType() == "FontString") then return end
+	if r.IsVisible and not r:IsVisible() then return end
+	local text = r.GetText and r:GetText()
+	if not (text and text ~= "") then return end
+	local face = Fonts.strings[r]
+	if face then
+		Fonts.strings[r] = nil
+		if not Fonts.loading then Fonts.markFaceReady(face) end
+	end
+	textAgain(r)
+end
+function Fonts.retextRegions(...)
+	for i = 1, select("#", ...) do
+		local r = select(i, ...)
+		if r then Fonts.retextRegion(r) end
+	end
+end
+function Fonts.retextChildren(...)
+	for i = 1, select("#", ...) do
+		local c = select(i, ...)
+		if c then Fonts.retextTree(c) end
+	end
+end
+function Fonts.retextTree(obj)
+	if type(obj) ~= "table" or (obj.IsVisible and not obj:IsVisible()) then return end
+	if obj.GetRegions then Fonts.retextRegions(obj:GetRegions()) end
+	if obj.GetChildren then Fonts.retextChildren(obj:GetChildren()) end
+end
 function Fonts.retextFlush()
 	Fonts.retextQueued = false
 	local targets = Fonts.retextFrames
 	Fonts.retextFrames, Fonts.retextBuf = Fonts.retextBuf, targets
-	local hasAny = false
+	local fallback
 	for frame in pairs(targets) do
-		if frame.IsVisible and frame:IsVisible() then hasAny = true else targets[frame] = nil end
+		if frame.IsVisible and not frame:IsVisible() then
+			targets[frame] = nil
+		elseif frame.GetRegions or frame.GetChildren then
+			targets[frame] = nil
+			Fonts.retextTree(frame)
+		else
+			fallback = true
+		end
 	end
-	if not hasAny then return end
+	if not fallback then return end
 	for fs in pairs(fonted) do
 		if fs.GetObjectType and fs:GetObjectType() == "FontString" and (not fs.IsVisible or fs:IsVisible()) then
 			local p = fs.GetParent and fs:GetParent()
 			while p do
 				if targets[p] then
-					local text = fs.GetText and fs:GetText()
-					if text and text ~= "" then
-						local face = Fonts.strings[fs]
-						if face then
-							Fonts.strings[fs] = nil
-							if not Fonts.loading then Fonts.markFaceReady(face) end
-						end
-						textAgain(fs)
-					end
+					Fonts.retextRegion(fs)
 					break
 				end
 				p = p.GetParent and p:GetParent()
@@ -2216,13 +2245,19 @@ function Theme.RetextLater(frame)
 		ns.After(0, Fonts.retextFlush)
 	end
 end
+function Theme.RetextOnce(frame)
+	if type(frame) ~= "table" then return end
+	if Fonts.retextSettled[frame] == Fonts.gen and next(Fonts.strings) == nil then return end
+	Fonts.retextSettled[frame] = Fonts.gen
+	Theme.RetextLater(frame)
+end
 function Fonts.onWindowShow(self)
 	if Fonts.retextShown[self] then return end
 	Fonts.retextShown[self] = true
-	if Fonts.retextSettled[self] and not Fonts.loading and next(Fonts.strings) == nil then return end
+	if Fonts.retextSettled[self] == Fonts.gen and next(Fonts.strings) == nil then return end
 	Theme.RetextLater(self)
-	if not Fonts.retextSettled[self] and C_Timer and C_Timer.After then
-		Fonts.retextSettled[self] = true
+	if Fonts.retextSettled[self] ~= Fonts.gen and C_Timer and C_Timer.After then
+		Fonts.retextSettled[self] = Fonts.gen
 		Fonts.settleFrames[self] = true
 		if not Fonts.settleQueued then
 			Fonts.settleQueued = true
@@ -2238,6 +2273,7 @@ function Fonts.watchWindow(frame)
 	Fonts.retextHooked[frame] = true
 	if frame.IsShown and frame:IsShown() then
 		Fonts.retextShown[frame] = true
+		Fonts.retextSettled[frame] = Fonts.gen
 		Theme.RetextLater(frame)
 	end
 	hooksecurefunc(frame, "Show", Fonts.onWindowShow)
@@ -2266,6 +2302,7 @@ end
 function Fonts.loaded()
 	if not Fonts.loading then return end
 	Fonts.loading = false
+	Fonts.gen = Fonts.gen + 1
 	if not (C_Timer and C_Timer.After) then return end
 	ns.After(0, Fonts.afterLoading)
 	ns.After(Fonts.SETTLE, Fonts.afterLoading)
