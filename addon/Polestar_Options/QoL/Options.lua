@@ -268,14 +268,7 @@ register(QUESTING, L["Quests"], L["Quest items"], {
 		search = "auction house, ah, auctioneer, buy, materials, shopping list, quest items, reagents" },
 })
 
--- References to the questing helpers' rows on Questing and Game, on Quality of Life's Quests tab.
-register(QOL, L["Quests"], L["Faster questing"], {
-	Ref("toggle", "behavior.autoAccept"), Ref("toggle", "behavior.autoTurnin"), Ref("toggle", "qol.skipGossip"),
-})
-register(QOL, L["Quests"], L["Rewards, buttons and tracker"], {
-	Ref("toggle", "qol.rewardAutoPick"), Ref("toggle", "qol.rewardEquip"), Ref("toggle", "qol.itemButton"),
-	Ref("toggle", "qol.questLoot", { child = true }), Ref("toggle", "qol.stepInteract"), Ref("toggle", "qol.instanceTrack"),
-})
+-- (QoL > Quests duplicate tab removed: all questing toggles live cleanly on Guiding > Questing.)
 
 -- Tooltips: a reference to every setting that adds a line to a game tooltip,
 -- by what the tooltip is of, each with the link to its home (`essentials`,
@@ -416,6 +409,7 @@ register(QOL, L["Vendors"], L["Merchants"], {
 local function restockSlider(kind, label, step, help)
 	local R = QoL.Restock
 	return { kind = "slider", label = label, min = 0, max = R.LIMITS[kind], step = step,
+		search = "restock, buy, vendor, supplies, water, drinks, food, arrows, bullets, ammo, consumables",
 		format = function(v) return v > 0 and tostring(math.floor(v + 0.5)) or L["Off"] end,
 		get = function() return R.Get(kind) end, set = function(v) R.Set(kind, v) end,
 		disabled = function() return not QoL.On("restock") end, help = help }
@@ -464,13 +458,6 @@ register(QOL, L["Leveling"], L["Trainers"], {
 	{ kind = "toggle", key = "qol.ridingReminder", label = L["Riding reminder"],
 		help = L["At level 40 and 60, if you have not learned riding yet, says the cost in chat (with any Honored discount) and points the arrow at your race's riding trainer when you can afford it. Warlocks and Alliance Paladins are sent to their free-mount quest NPC instead. Once per tier per character."],
 		search = "mount, riding, horse, epic mount, level 40, level 60" },
-	{ kind = "toggle", key = "qol.trainerPanel", label = L["Class trainer panel"],
-		help = L["Beside your class trainer's window, lists what to buy now and what to skip at this level, this visit's total, the next visits' costs and a warning when you won't have enough gold for the next visit."],
-		search = "class trainer, trainer panel, spells, buy, skip, cost, gold, next visit" },
-	{ kind = "toggle", key = "qol.trainerSaveRiding", label = L["Set aside gold for riding"], child = true,
-		disabled = function() return not QoL.On("trainerPanel") end,
-		help = L["In the class trainer panel, tracks your gold against riding training (100g at 40, 1,000g at 60). The first mount is free after training."],
-		search = "riding, mount, save, savings, gold, 100g, 1000g, level 40, level 60, trainer" },
 	{ kind = "toggle", key = "qol.levelUpSpells", label = L["New spells at level-up"],
 		help = L["When you level up, a card on the guide window shows the class spells you can now train, what they cost together and the nearest class trainer, with a button for the arrow. Not in combat or instances, and not on levels with nothing new."],
 		search = "level up, ding, new spells, trainer, train, ranks, abilities, cost" },
