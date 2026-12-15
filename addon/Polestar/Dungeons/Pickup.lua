@@ -260,7 +260,7 @@ end
 
 -- Lookup.QuestEnd's { npc|object, name, spawn } -> a point.
 local function endPoint(e)
-	if not (e and e.spawn) then return nil end
+	if not (e and not e.hostile and e.spawn) then return nil end
 	local s = e.spawn
 	return { kind = e.npc and "npc" or "object", id = e.npc or e.object, name = e.name, map = s.map, x = s.x, y = s.y, f = s.f }
 end
@@ -324,8 +324,7 @@ function Dungeons.Ender(pq, from, rec)
 	if page and sideOK(page, p) then return page end
 	rec = rec or (ns.Codex and ns.Codex.Quest(pq.id))
 	local e = rec and Lk.QuestEnd(rec["end"], from, p)
-	if e and not e.hostile then return endPoint(e) end
-	return page or endPoint(e)
+	return endPoint(e)
 end
 
 -- The item that starts a page quest -> item id | nil.
@@ -521,8 +520,9 @@ local function startable(r, before, from, p)
 	local Lk = LK()
 	local st = r.start
 	local g = Lk.QuestEnd(st, from, p)
+	if g and g.hostile then g = nil end
 	local e = Lk.QuestEnd(r["end"], g and g.spawn or from, p)
-	if not (e and e.spawn) then return false end
+	if not (e and not e.hostile and e.spawn) then return false end
 	if g and g.spawn then return true end
 	local item = st and st.item and st.item[1]
 	if not item then return false end
@@ -802,7 +802,7 @@ local function dropDetours(plan, from, p)
 		add(t.quest.id, t.rec or C.Quest(t.quest.id), t.giver)
 		for _, q in ipairs(t.pre) do
 			local g = Lk.QuestEnd(q.start, from, p)
-			add(q.id, q, g and g.spawn)
+			add(q.id, q, g and not g.hostile and g.spawn)
 		end
 	end
 	table.sort(ids)
@@ -833,7 +833,7 @@ local function dropDetours(plan, from, p)
 		if not crumbs[id] then
 			stop(at[id])
 			local e = Lk.QuestEnd(recs[id]["end"], at[id] or from, p)
-			stop(e and e.spawn)
+			stop(e and not e.hostile and e.spawn)
 		end
 	end
 	-- A breadcrumb with a prerequisite of its own in the plan opens only once
@@ -849,7 +849,7 @@ local function dropDetours(plan, from, p)
 			for _, pid in ipairs(r[k] or {}) do
 				if recs[pid] then
 					local e = Lk.QuestEnd(recs[pid]["end"], at[pid] or from, p)
-					if e and located(e.spawn) then
+					if e and not e.hostile and located(e.spawn) then
 						list = list or {}
 						list[#list + 1] = e.spawn
 					end
