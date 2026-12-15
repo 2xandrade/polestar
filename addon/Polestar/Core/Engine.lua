@@ -2507,7 +2507,11 @@ function Own.goneIn(g, j, goal)
 	local all = ns.CharState().gone
 	local mine = type(all) == "table" and all[g.id]
 	if not mine then return false end
-	local e = mine[Own.stepKeys(g)[j]]
+	local e = mine[Own.passKeys(g)[j]]
+	if not e then
+		local base = Own.baseKey(g, j)
+		e = base and mine[base]
+	end
 	if e == true then return true end
 	return type(e) == "table" and e[Own.goalId(goal)] == true
 end
@@ -10322,6 +10326,84 @@ function Own.stepKeys(g)
 	return keys
 end
 
+-- Added and passed work belongs to the character's faction. Two steps with the same
+-- goals, one for each faction, have one historical shape key. A pass recorded under
+-- that ambiguous key could have come from the other copy (#5655). Keep future passes
+-- for each copy separately, without changing the keys that existing saves match by.
+Own.passKeysCache = setmetatable({}, { __mode = "k" })
+function Own.passKeys(g)
+	local cached = Own.passKeysCache[g]
+	if cached then return cached end
+	local keys = Own.stepKeys(g)
+	local first, sides = {}, {}
+	for j, key in ipairs(keys) do
+		local factions = g.steps[j].only and g.steps[j].only.factions
+		local side = factions and #factions == 1 and factions[1]
+		if first[key] == nil then
+			first[key] = side and j or false
+		elseif first[key] and side and g.steps[first[key]].only.factions[1] ~= side then
+			sides[key] = true
+			first[key] = false
+		else
+			first[key], sides[key] = false, nil
+		end
+	end
+	local result = keys
+	local function qualify(j, side)
+		if result == keys then
+			result = {}
+			for i, key in ipairs(keys) do result[i] = key end
+		end
+		result[j] = keys[j] .. ":" .. side
+	end
+	for j, key in ipairs(keys) do
+		if sides[key] then qualify(j, g.steps[j].only.factions[1]) end
+	end
+	-- Planning can omit one copy, or remove some of its goals. Its pass still
+	-- belongs to the same faction as its original step's.
+	if g.base and g.fromBase then
+		local base, passes = Own.stepKeys(g.base), Own.passKeys(g.base)
+		if passes ~= base then
+			for b, j in pairs(g.fromBase) do
+				if passes[b] ~= base[b] then qualify(j, g.base.steps[b].only.factions[1]) end
+			end
+		end
+	end
+	Own.passKeysCache[g] = result
+	return result
+end
+
+-- Move passes from a single old step to its two faction variants. An older
+-- save already containing both variants may instead hold the pass assigned
+-- to the wrong copy: neither side can safely use that unqualified mark.
+-- A later guide can also turn a pair back into a single shared step.
+function Own.restoreFactionPasses(g, old, set)
+	if type(set) ~= "table" or not next(set) or type(old) ~= "table" then return end
+	local keys, passes = Own.stepKeys(g), Own.passKeys(g)
+	local side = (player or Compat().GetPlayerInfo()).faction
+	if not side then return end
+	local scoped = false
+	for key in pairs(set) do
+		if type(key) == "string" and key:match("^%d+:") then scoped = true break end
+	end
+	if not scoped and keys == passes then return end
+	local changed = false
+	for j, key in ipairs(keys) do
+		if passes[j] ~= key and set[key] then
+			local count = 0
+			for _, previous in ipairs(old) do if previous == key then count = count + 1 end end
+			if count == 1 then set[key .. ":" .. side] = set[key] end
+			set[key] = nil
+			changed = true
+		elseif passes[j] == key and scoped and set[key .. ":" .. side] then
+			set[key] = set[key .. ":" .. side]
+			set[key .. ":" .. side] = nil
+			changed = true
+		end
+	end
+	return changed
+end
+
 -- Saves from before training details were recorded still match by key alone.
 function Own.trainingMatches(old, new, i, j)
 	return not old or not new or not old[i] or not new[j] or old[i] == new[j]
@@ -11005,6 +11087,11 @@ local function checkShape(g)
 	if type(s.ownShapes) ~= "table" then s.ownShapes = {} end
 	local h = shapeOf(g)
 	local stored = s.shapes[g.id]
+	local oldKeys = s.stepKeys[g.id]
+	if Own.restoreFactionPasses(g, oldKeys, type(s.gone) == "table" and s.gone[g.id]) then Own.goneGen = Own.goneGen + 1 end
+	Own.restoreFactionPasses(g, oldKeys, type(s.added) == "table" and s.added[g.id])
+	local before = type(s.passedBefore) == "table" and s.passedBefore[g.id]
+	if type(before) == "table" then Own.restoreFactionPasses(g, oldKeys, before.gone) end
 	local oldTraining = type(s.trainDetails) == "table" and s.trainDetails[g.id]
 	local training = Own.trainingCache[g]
 	-- Replacing one rank with another can leave the old shape and keys identical.
@@ -11192,7 +11279,19 @@ function Own.noteAdded(g, map, old)
 	end
 	Own.carryGone(g, s.passedBefore[g.id], old, changed, parts)
 	local mine = s.added[g.id] or {}
-	local keys = Own.stepKeys(g)
+	local keys = Own.passKeys(g)
+	-- Splitting a retained step by faction keeps its work for both sides, even
+	-- though only one copy pairs with the save's single step in the sequence.
+	local shapeKeys = Own.stepKeys(g)
+	if keys ~= shapeKeys then
+		local retained = {}
+		for j in pairs(kept) do
+			if keys[j] ~= shapeKeys[j] then retained[shapeKeys[j]] = true end
+		end
+		for j, key in ipairs(shapeKeys) do
+			if keys[j] ~= key and retained[key] then kept[j] = true end
+		end
+	end
 	-- Quest goals an earlier release had optional only that block now
 	-- (forge guide legacy-steps' `required`): a player may have passed them, so in
 	-- a kept step too they count as added (Wetlands 98216, Hillsbrad 98283).
@@ -11272,10 +11371,10 @@ end
 function Own.carryGone(g, before, old, changed, parts)
 	local gone = before and before.gone
 	if type(gone) ~= "table" then return end
-	local keys, kept = Own.stepKeys(g), {}
-	for j, key in ipairs(keys) do kept[key] = true end
+	local keys, kept = Own.passKeys(g), {}
+	for _, key in ipairs(Own.stepKeys(g)) do kept[key] = true end
 	for k, c in pairs(changed) do
-		local e = gone[old[k]]
+		local e = gone[old[k]] or (player and player.faction and gone[old[k] .. ":" .. player.faction])
 		if e ~= nil and not kept[old[k]] then
 			local passed = {}
 			if e == true then
@@ -11318,14 +11417,14 @@ function Own.baseKey(g, j)
 		Own.baseIndexCache[g] = inv
 	end
 	local b = inv[j]
-	return b and Own.stepKeys(g.base)[b] or nil
+	return b and Own.passKeys(g.base)[b] or nil
 end
 
 -- Step j of the loaded guide in set `set` (step key -> true | { goal id =
 -- true }): its entry by its own key or its guide-as-registered step's, or nil.
 function Own.stepIn(set, j)
 	if not set then return nil end
-	local e = set[Own.stepKeys(guide)[j]]
+	local e = set[Own.passKeys(guide)[j]]
 	if e then return e end
 	local bk = Own.baseKey(guide, j)
 	return bk and set[bk] or nil
@@ -11480,7 +11579,7 @@ function Own.passAdded()
 		return goal.t ~= "accept" and isQuestGoal(goal) and C.IsOnQuest(goal.quest) and not later[goal.quest] and not goalDone(j, g, goal)
 	end
 	local gone, behind = {}, {}
-	local keys = Own.stepKeys(guide)
+	local keys = Own.passKeys(guide)
 	local function note(j, entry)
 		gone[keys[j]] = entry
 		local bk = Own.baseKey(guide, j)
@@ -24572,7 +24671,7 @@ function Own.noteMovedBehind(anchor)
 	local s = ns.CharState()
 	if type(s.added) ~= "table" then s.added = {} end
 	local mine = s.added[guide.id] or {}
-	local keys = Own.stepKeys(guide)
+	local keys = Own.passKeys(guide)
 	for j = 1, anchor - 1 do
 		if not guide.steps[j].feeder then
 			mine[keys[j]] = true
