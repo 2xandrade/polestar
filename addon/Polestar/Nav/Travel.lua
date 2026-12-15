@@ -413,7 +413,7 @@ function Nav.RegisterCrossings(d)
 			areasIn[a.map] = list
 			local e = { id = a.id, c = a.c, top = a.top, bottom = a.bottom, left = a.left, right = a.right }
 			if type(a.zmin) == "number" and type(a.zmax) == "number" then
-				e.zmin, e.zmax, e.subzone = a.zmin, a.zmax, a.subzone
+				e.zmin, e.zmax, e.subzone, e.target = a.zmin, a.zmax, a.subzone, a.target == true or nil
 				Travel.places[a.id] = e
 			end
 			list[#list + 1] = e
@@ -766,7 +766,7 @@ function Travel.ZoneOf(map, c, wx, wy, target, z, area, sideZ)
 		for _, a in ipairs(list) do
 			if a.c == c and Travel.InBox(a, wx, wy) then
 				if not a.zmin or (z and z >= a.zmin and z <= a.zmax) then return a.id end
-				if not z and a.subzone and (target or area == a.subzone) then return a.id end
+				if not z and ((target and a.target) or (a.subzone and (target or area == a.subzone))) then return a.id end
 			end
 		end
 	end
