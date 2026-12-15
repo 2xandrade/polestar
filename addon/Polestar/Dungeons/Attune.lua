@@ -275,7 +275,7 @@ local function entranceOf(key, wing)
 	local inst = key and Dungeons.Get(key)
 	local e = inst and Dungeons.EntranceFor(key, wing)
 	if not located(e) then return nil end
-	return { map = e.map, x = e.x, y = e.y, f = e.f, name = inst.name }
+	return { map = e.map, x = e.x, y = e.y, f = e.f, name = inst.name, kind = inst.kind, instanceMap = inst.map }
 end
 
 -- Dungeons.InsideEntrance(kind, id) -> point | nil: where an NPC or object
