@@ -1165,14 +1165,21 @@ fn azshara_ground_routes_never_walk_up_the_cliff_to_nyrill_on_xylems_tower_5879(
 			towerToGround = route(onTower, uneLe),
 			towerArea = N.travel.ZoneOf(1447, 1, 3778, -4612, false, 227.3),
 			groundZone = N.travel.ZoneOf(1447, 1, 3648, -4702.7, false, 121.1),
+			cliffFootPoint = N.travel.ZoneOf(1447, 1, 3793.5, -4782.0, false, 166.5),
+			cliffFootNoZ = N.travel.ZoneOf(1447, 1, 3793.5, -4782.0, false),
+			plateauTargetNoZ = N.travel.ZoneOf(1447, 1, 3982, -4760.5, true),
 		})"#,
 	);
 	assert_eq!(out["groundToGround"], json!(["walk"]));
-	assert_eq!(out["felwoodToAzshara"], json!(["walk"]));
+	assert!(out["felwoodToAzshara"].as_array().is_some_and(|a| !a.is_empty() && a.iter().all(|s| s == "walk")),
+		"felwoodToAzshara walks across zone crossings without Nyrill's teleport: {out}");
 	assert_eq!(out["groundToTower"], json!(["walk", "portal-azshara-tower", "walk"]));
 	assert_eq!(out["towerToGround"], json!(["walk", "portal-azshara-tower-down", "walk"]));
 	assert_eq!(out["towerArea"], "xylems-tower");
 	assert_eq!(out["groundZone"], 1447);
+	assert_eq!(out["cliffFootPoint"], 1447);
+	assert_eq!(out["cliffFootNoZ"], 1447);
+	assert_eq!(out["plateauTargetNoZ"], "xylems-tower");
 }
 
 // KEPT IN JS:

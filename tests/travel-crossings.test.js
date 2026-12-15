@@ -465,6 +465,42 @@ test('a target whose walking-map chunk lies in an unconnected neighbouring zone 
 	assert.deepEqual([out.kargathN, out.kargathKind], [1, 'walk']);
 });
 
+// #6210: from inside Azshara, both alive (with Sanath/Azshara Tower cached and start unmeasured) and ghost
+// (returning to Blackmaw Hold) must walk directly to the entrance in Azshara instead of routing through Sanath
+// Lim-yo or out through Ashenvale, Felwood, and Winterspring.
+test('Blackmaw Hold entrance route stays a direct walk from Azshara alive and as a ghost (#6210)', () => {
+	const { emitted: [out] } = runAddon({ script: plannerLua() + `
+		local N = Polestar.Nav
+		local bwx, bwy = 4547.07, -5051.87
+		N.danger = {
+			ZoneAt = function(c, wx, wy)
+				if c == 1 and math.abs(wx - bwx) < 100 and math.abs(wy - bwy) < 100 then return 1452 end
+				return 1447
+			end,
+		}
+		local target = { c = 1, map = 1447, wx = bwx, wy = bwy, z = 166, x = 35, y = 23.5, label = "Blackmaw Hold", kind = "goto" }
+		local alive = N.PlanRoute({
+			c = 1, map = 1447, wx = 4046.65, wy = -5533.60, z = 108,
+			target = target, faction = 1, level = 59, speed = 11.2, known = { [64] = true },
+			walkCost = function(_, wx, wy)
+				if math.abs(wx - 3778) < 5 and math.abs(wy + 4612) < 5 then return 2254.8, 1507.7, true end
+			end,
+		})
+		local ghost = N.PlanRoute({
+			c = 1, map = 1447, wx = 4530.17, wy = -6035.62, z = 102,
+			target = target, faction = 1, level = 59, speed = 7, walkOnly = true, known = { [64] = true },
+		})
+		local function kinds(legs)
+			local t = {}
+			for _, l in ipairs(legs or {}) do t[#t + 1] = l.kind .. ":" .. (l.to and l.to.map or "") end
+			return t
+		end
+		emit({ alive = kinds(alive), ghost = kinds(ghost) })
+	` });
+	assert.deepEqual(out.alive, ['walk:1447']);
+	assert.deepEqual(out.ghost, ['walk:1447']);
+});
+
 test('Azshara Xylem\'s Tower crossing area matches TravelData.lua (#5879)', () => {
 	const azshara = { c: 1, top: 5341.667, bottom: 1960.417, left: -3277.083, right: -8347.916 };
 	const tower = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'crossings.json'), 'utf8')).areas.find((a) => a.id === 'xylems-tower');
@@ -472,6 +508,10 @@ test('Azshara Xylem\'s Tower crossing area matches TravelData.lua (#5879)', () =
 	const azFrames = new Frames({ ...readFix('map-frames.json').era, 1447: azshara }, { ...readFix('zones.json'), 1447: { name: 'Azshara', type: 3 } });
 	const set = validateCrossings({ schema: 1, areas: [tower] }, azFrames);
 	assert.deepEqual(set.errors, []);
+	assert.deepEqual(
+		validateCrossings({ schema: 1, areas: [{ ...tower, z: undefined }] }, azFrames).errors,
+		['areas[0] (xylems-tower): target must be true or false and requires z'],
+	);
 	const generated = crossingsLua(set, azFrames, { complete: true, live: {} }).find((line) => line.includes('id = "xylems-tower"'));
 	assert.ok(generated, 'crossingsLua generates the xylems-tower line');
 	assert.ok(fs.readFileSync(path.join(ROOT, 'addon', 'Polestar', 'Nav', 'TravelData.lua'), 'utf8').includes(generated));
@@ -498,6 +538,9 @@ test('Azshara ground routes cannot walk up the cliff to Nyrill on Xylem\'s Tower
 			towerToGround = route(onTower, uneLe),
 			towerArea = N.travel.ZoneOf(1447, 1, 3778, -4612, false, 227.3),
 			groundZone = N.travel.ZoneOf(1447, 1, 3648, -4702.7, false, 121.1),
+			cliffFootPoint = N.travel.ZoneOf(1447, 1, 3793.5, -4782.0, false, 166.5),
+			cliffFootNoZ = N.travel.ZoneOf(1447, 1, 3793.5, -4782.0, false),
+			plateauTargetNoZ = N.travel.ZoneOf(1447, 1, 3982, -4760.5, true),
 		})
 	` });
 	assert.deepEqual(routes.groundToGround, ['walk']);
@@ -505,4 +548,7 @@ test('Azshara ground routes cannot walk up the cliff to Nyrill on Xylem\'s Tower
 	assert.deepEqual(routes.towerToGround, ['walk', 'portal-azshara-tower-down', 'walk']);
 	assert.equal(routes.towerArea, 'xylems-tower');
 	assert.equal(routes.groundZone, 1447);
+	assert.equal(routes.cliffFootPoint, 1447);
+	assert.equal(routes.cliffFootNoZ, 1447);
+	assert.equal(routes.plateauTargetNoZ, 'xylems-tower');
 });
