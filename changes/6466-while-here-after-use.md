@@ -2,6 +2,6 @@
 section: players
 ---
 
-- While you're here waits for the Etched Phial before suggesting a visit
-  to the moonwell and shows Marla's Grave once you have Samuel's Remains
-  (#6491, thanks diegopzz, Meta and Donkeyman).
+- While you're here waits until you have the Etched Phial before suggesting
+  the moonwell and shows the use step before the filled phial
+  (#6491, thanks diegopzz and Meta).
