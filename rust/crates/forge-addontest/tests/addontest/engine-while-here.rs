@@ -2376,8 +2376,8 @@ Polestar.RegisterGuide({
 		..Default::default()
 	});
 	// Without Samuel's Remains: only the clam bed shows (interact before use still works); Marla's Grave waits.
-	// With Samuel's Remains: Marla's Grave's use goal shows; removing the item hides it again.
-	assert_eq!(out, vec![json!("4:1:work:1"), json!("3:1:work:1 4:1:work:1"), json!("4:1:work:1")]);
+	// With Samuel's Remains: Marla's Grave's click goal (3:2) shows; removing the item hides it again.
+	assert_eq!(out, vec![json!("4:1:work:1"), json!("3:2:work:1 4:1:work:1"), json!("4:1:work:1")]);
 }
 
 // #2330 (HumiD, Goblin Sponsorship): Cozzle's footlocker opens only with Cozzle's Key, which the same step takes from
