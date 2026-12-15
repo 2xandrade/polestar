@@ -5064,18 +5064,25 @@ GF.Part(function(GF)
 			for i = 1, #off do ids[i] = tostring(off[i].quest or "") end
 			return table.concat(ids, ",")
 		end
+		-- Quest progress also fires QUEST_LOG_UPDATE. Only a change of
+		-- membership needs another walk over the log for the off-route line.
+		local logChanged = false
+		local function membershipChanged() logChanged = true end
+		for _, event in ipairs({ "QUEST_ACCEPTED", "QUEST_REMOVED", "QUEST_TURNED_IN" }) do
+			ns.RegisterEvent(event, membershipChanged)
+		end
 		ns.On("QUEST_LOG_REFRESH", function()
-			model.offRoute = nil
+			local changed = logChanged
+			logChanged = false
+			if changed then model.offRoute = nil end
 			if not (F and F:IsShown() and ns.IsLoggedIn()) then return end
 			if state == "complete" then
 				GF.Render()
-			elseif state == "steps" and GF.live and GF.On("leftOut") and GF.On("questLogNotices") then
+			elseif changed and state == "steps" and GF.live and GF.On("leftOut") and GF.On("questLogNotices") then
 				local P = ns.RoutePlan
 				local cur = P and P.OffRoute and P.OffRoute() or false
 				model.offRoute = cur
-				if GF.OffRouteSig(cur) ~= model.offRouteSig then
-					GF.Refill()
-				end
+				if GF.OffRouteSig(cur) ~= model.offRouteSig then GF.Refill() end
 			end
 		end)
 		-- Into or out of the zone of the guide the complete page offers next: its heading follows ("You're in

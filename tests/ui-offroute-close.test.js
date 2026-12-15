@@ -65,8 +65,8 @@ Polestar.RegisterGuide({ id = "test/off2", pack = "test", title = "Off2", minLev
 stub.login()
 stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)
 Polestar.Set("ui.shown", true)
-local off = { { quest = 101, title = "A" }, { quest = 102, title = "B" }, { quest = 103, title = "C" }, { quest = 104, title = "D" } }
-Polestar.RoutePlan.OffRoute = function() return off end
+for q = 101, 104 do w.accept(q, { 5 }, "Quest " .. q) end
+stub.advance(0.6)
 local GF = Polestar.UI.GuideFrame
 local F = _G.PolestarGuideFrame
 local function lineText()
@@ -87,18 +87,18 @@ local initial = lineText()
 local refills = 0
 local origRefill = GF.Refill
 GF.Refill = function(...) refills = refills + 1; return origRefill(...) end
-stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.5)
+w.progress(101, 1, 2); stub.advance(0.5)
 local unchangedRefills = refills
 GF.Refill = origRefill
-table.remove(off, 4)
-stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.5)
+w.abandon(104); stub.advance(0.5)
 local afterAbandon = lineText()
-table.remove(off, 3)
-stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.5)
+w.turnIn(103); stub.advance(0.5)
 local belowNudge = lineText()
-emit({ initial = initial, unchangedRefills = unchangedRefills, afterAbandon = afterAbandon, belowNudge = belowNudge })` }).emitted;
+w.accept(105, { 5 }, "Another quest"); stub.advance(0.5)
+emit({ initial = initial, unchangedRefills = unchangedRefills, afterAbandon = afterAbandon, belowNudge = belowNudge, afterAccept = lineText() })` }).emitted;
 	assert.equal(out.unchangedRefills, 0, 'routine QUEST_LOG_UPDATE without off-route change must not call GF.Refill');
 	assert.equal(out.initial, "4 quests aren't part of your route");
 	assert.equal(out.afterAbandon, "3 quests aren't part of your route");
 	assert.equal(out.belowNudge, undefined);
+	assert.equal(out.afterAccept, "3 quests aren't part of your route");
 });
