@@ -443,25 +443,34 @@ f:Show()
 stub.advance(0.3)
 local afterRedundantShow = sets
 
--- Hiding and showing again triggers a fresh next-frame retext.
+-- Once settled after loading with all faces ready, hiding and showing again does zero extra work.
 f:Hide()
 f:Show()
 stub.advance(0.1)
-local afterReopen = sets
+local afterReopenSettled = sets
+
+-- If a new unready face is queued before reopen, Show retexts cleanly again.
+T.SetFace(label, "Interface\\\\AddOns\\\\Polestar\\\\Media\\\\Fonts\\\\OpenSans-Bold.ttf", 22, "")
+f:Hide()
+f:Show()
+stub.advance(0.1)
+local afterReopenPending = sets
 
 emit({
 	onShowRan = onShowRan,
 	afterFirstFrame = afterFirstFrame,
 	afterFirstSettle = afterFirstSettle,
 	afterRedundantShow = afterRedundantShow,
-	afterReopen = afterReopen,
+	afterReopenSettled = afterReopenSettled,
+	afterReopenPending = afterReopenPending,
 })`,
 	}).emitted;
-	assert.equal(out.onShowRan, 2, 'frame own OnShow still runs on both opens');
+	assert.equal(out.onShowRan, 3, 'frame own OnShow still runs on every open');
 	assert.ok(out.afterFirstFrame >= 2, 'first Show re-sets visible strings on the next frame');
 	assert.ok(out.afterFirstSettle >= out.afterFirstFrame, 'first Show settle completes cleanly');
 	assert.equal(out.afterRedundantShow, out.afterFirstSettle, 'redundant Show while already shown does not retext again');
-	assert.ok(out.afterReopen > out.afterRedundantShow, 'Hide then Show triggers a fresh next-frame retext');
+	assert.equal(out.afterReopenSettled, out.afterRedundantShow, 'settled reopen with ready faces does zero extra retext work');
+	assert.ok(out.afterReopenPending > out.afterReopenSettled, 'reopen with a newly queued unready face triggers a fresh next-frame retext');
 });
 
 test('Whole-class: Install (Welcome) and its Mode page re-set strings on Show and page switches', () => {
