@@ -19575,17 +19575,15 @@ function Own.hereBuild()
 	Own.hereFlyBuild(active and pc or nil)
 	Own.hereGatherBuild(fullPc)
 	Own.hereVendorBuild(fullPc, live)
-	local tabChanged = Own.hereTabBuild(fullPc)
-	if active then
-		-- Collected in one go, as a step's view is built: each goal's done
-		-- answer once (Own.doneMemo), however many lines and checks ask it.
-		local fresh = not Own.doneMemo
-		if fresh then Own.doneMemo = {} end
-		local ok, got = pcall(Own.hereCollect, list, live, pc)
-		if fresh then Own.doneMemo = nil end
-		if not ok then error(got, 0) end
-		n = got
-	end
+	local fresh = not Own.doneMemo
+	if fresh then Own.doneMemo = {} end
+	local ok, tabChanged, got = pcall(function()
+		local tc = Own.hereTabBuild(fullPc)
+		return tc, active and Own.hereCollect(list, live, pc) or 0
+	end)
+	if fresh then Own.doneMemo = nil end
+	if not ok then error(tabChanged, 0) end
+	n = got
 	Own.hereAllN = n
 	local hq = Own.hereQuests
 	for k in pairs(hq) do hq[k] = nil end
@@ -19934,6 +19932,39 @@ function Own.hereDistance(e, c, px, py)
 		end
 		e.seen = seen
 		if seen and not (best and best <= Own.HERE_SEEN) then best = Own.HERE_SEEN end
+		return best
+	end
+	if e.kind == "tab" then
+		-- Other-tab item lines can span multiple spots and stay active while a
+		-- dropping creature is seen nearby, matching Own.hereTabTick so they do
+		-- not drop out on the next poll and chime again every few seconds (#6222).
+		local where, at = e.where, nil
+		for i = 1, where and #where or 0 do
+			local gc, gx, gy = goalWorld(where[i])
+			if gc == c then
+				local d = ((gx - px) ^ 2 + (gy - py) ^ 2) ^ 0.5
+				if not best or d < best then best, at = d, where[i] end
+			end
+		end
+		if not best then return nil end
+		if at and (at.map ~= goal.map or at.x ~= goal.x or at.y ~= goal.y or at.f ~= goal.f) then
+			goal.map, goal.x, goal.y, goal.f = at.map, at.x, at.y, at.f
+			worldOf[goal] = nil
+			local N = ns.Names
+			local npc = (N and N.Npc and N.Npc(at.npc)) or at.npcName or false
+			if npc ~= e.npc then e.npc, e.view = npc, false end
+		end
+		local npcs, seen = e.npcs, false
+		if npcs and at then
+			for i = 1, #npcs do
+				if Own.hereSaw(npcs[i]) then
+					seen = true
+					break
+				end
+			end
+		end
+		e.seen = seen
+		if seen and best > Own.HERE_SEEN then best = Own.HERE_SEEN end
 		return best
 	end
 	local gc, gx, gy = goalWorld(goal)
@@ -21205,6 +21236,24 @@ function Own.hereTabBuild(c)
 		local top = (player.level or 1) + Own.HERE_MOBS_ABOVE
 		Own.hereTabBuilt = Own.hereTabBuilt + 1
 		local built, was, N = Own.hereTabBuilt, loaded, ns.Names
+		local activeItems
+		local activeTab = was or tabs[activeIndex]
+		local activeLive = activeTab and (activeTab == was and computed or activeTab.computed)
+		if activeTab and activeLive then
+			use(activeTab)
+			activeItems = {}
+			local steps = guide.steps
+			for s = activeLive, #steps do
+				local step = steps[s]
+				if stepApplies(step) and not isSkipped(s) then
+					for g, goal in ipairs(step.goals) do
+						if goal.t == "collect" and goal.item and goalApplies(goal) and not Own.goalSkipped(s, g) and not goalDone(s, g, goal) then
+							activeItems[goal.item] = true
+						end
+					end
+				end
+			end
+		end
 		for i = 1, #tabs do
 			local t = tabs[i]
 			if i ~= activeIndex and t.computed then
@@ -21212,7 +21261,7 @@ function Own.hereTabBuild(c)
 				local s = computed
 				local step = guide.steps[s]
 				for g, goal in ipairs(step and step.goals or NONE) do
-					if goal.t == "collect" and goal.item then
+					if goal.t == "collect" and goal.item and not (activeItems and activeItems[goal.item]) then
 						local status, have, need = goalStatus(s, g, goal, true)
 						local e = status == "active" and Own.hereTabOf(guide.id, goal.item)
 						local where, npcs
