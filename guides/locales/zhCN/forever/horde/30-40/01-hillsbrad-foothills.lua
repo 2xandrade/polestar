@@ -234,7 +234,7 @@ return {
 	-- Step 42: Melisara
 	-- {area:16544} City of Dalaran · {npc:2278} Melisara · {area:272} Tarren Mill · {npc:2410} Magus Wordeen Voidglare
 	-- was: ["For your City of Dalaran run, later in this guide: {npc:2278} stands in {area:272}, a short walk east of {npc:2410}."] = "为本指南稍后的达拉然城之行做准备：{npc:2278}站在{area:272}，在{npc:2410}东边不远处。"
-	["For your {area:16544} run, later in this guide: {npc:2278} stands in {area:272}, a short walk east of {npc:2410}."] = "",
+	["For your {area:16544} run, later in this guide: {npc:2278} stands in {area:272}, a short walk east of {npc:2410}."] = "本篇指南稍后会去{area:16544}，先到{area:272}找{npc:2278}。从{npc:2410}处向东走几步就到。",
 
 	-- Step 43: The smithy
 	-- {area:287} Hillsbrad · {npc:2404} Blacksmith Verringtan · {object:1736} Shipment of Iron · {npc:2449} Citizen Wilkes
@@ -336,7 +336,7 @@ return {
 	-- Step 58: City of Dalaran
 	-- {area:16544} City of Dalaran · {item:277507} Dalaran Sewer Key · {npc:247126} Atrexis the Grave Knight · {npc:2278} Melisara · {npc:268743} Rexxie Copperclutch
 	-- was: ["The City of Dalaran is a dungeon for a group of five, about levels 28 to 33, under the violet dome. Without the {item:277507}, go in through the sewer pipe north-west of the crater: the arrow leads there.\nInside: {npc:247126} is {npc:2278}'s. {npc:268743}, in the sewer, gives Opportunistic Education and takes it back there."] = "达拉然城是适合28-33级左右五人小队的地下城，位于紫罗兰穹顶之下。没有{item:277507}的话，就从弹坑西北的下水管道进去：箭头会指引你。\n副本内：{npc:247126}是{npc:2278}要的。下水道里的{npc:268743}会给你“投机教育”，并在原处交还。"
-	["The {area:16544} is a dungeon for a group of five, about levels 28 to 33, under the violet dome. Without the {item:277507}, go in through the sewer pipe north-west of the crater: the arrow leads there.\nInside: {npc:247126} is {npc:2278}'s. {npc:268743}, in the sewer, gives Opportunistic Education and takes it back there."] = "",
+	["The {area:16544} is a dungeon for a group of five, about levels 28 to 33, under the violet dome. Without the {item:277507}, go in through the sewer pipe north-west of the crater: the arrow leads there.\nInside: {npc:247126} is {npc:2278}'s. {npc:268743}, in the sewer, gives Opportunistic Education and takes it back there."] = "{area:16544}是紫罗兰穹顶下的五人副本，适合约28-33级的玩家。没有{item:277507}的话，跟着箭头从巨坑西北边的下水管道进去。\n进本后，为{npc:2278}击杀{npc:247126}。在下水道找{npc:268743}接取“投机教育”，完成后回到原处交任务。",
 	-- {quest:96986} The Grave Knight
 	["{quest:96986}: Atrexis, inside"] = "{quest:96986}：墓穴骑士阿特雷克斯在里面",
 
@@ -349,7 +349,7 @@ return {
 	-- Step 60: Melisara
 	-- {quest:96986} The Grave Knight · {area:16544} City of Dalaran · {npc:2278} Melisara · {npc:2410} Magus Wordeen Voidglare
 	-- was: ["{quest:96986} from your City of Dalaran run: {npc:2278}, a short walk east of {npc:2410}."] = "达拉然城之行得到的{quest:96986}：{npc:2278}，在{npc:2410}东边不远处。"
-	["{quest:96986} from your {area:16544} run: {npc:2278}, a short walk east of {npc:2410}."] = "",
+	["{quest:96986} from your {area:16544} run: {npc:2278}, a short walk east of {npc:2410}."] = "打完{area:16544}，去找{npc:2278}交任务“{quest:96986}”。从{npc:2410}处向东走几步就到。",
 
 	-- Step 61: Battle of Hillsbrad with a group
 	-- {quest:539} Battle of Hillsbrad
