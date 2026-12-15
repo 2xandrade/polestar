@@ -18915,22 +18915,29 @@ function Own.hereCarries(q)
 	return not uses
 end
 
--- Whether goal g of step s (quest q's) waits on its own step (#2330): an
+-- Whether goal g of step s (quest q's) waits on its own step (#2330, #6466): an
 -- earlier goal of the step collects, for no quest, an item q uses without
--- asking for it (QuestDB.UsesOnly), and is not done: the step fetches it
--- for this goal (Foreman Cozzle's key, which opens the footlocker holding
--- Goblin Sponsorship's blueprints). Either signal alone holds nothing back:
--- a drop collected on the way for another reason, or an item the quest
--- names that the guide leaves to the player.
-function Own.hereAfterOwn(s, g, q)
+-- asking for it (QuestDB.UsesOnly), or uses a non-optional item for the quest
+-- (such as filling an Etched Phial at a moonwell), and is not done: the step
+-- needs that earlier goal first. Either signal alone holds nothing back: a
+-- drop collected on the way for another reason, or an item the quest names
+-- that the guide leaves to the player.
+function Own.hereAfterOwn(s, g, goal)
+	local q = goal.quest
 	local Q = ns.QuestDB
-	if not (Q and Q.IsLoaded()) then return false end
+	local loaded = Q and Q.IsLoaded() and true or false
 	local goals = guide.steps[s].goals
 	for i = 1, g - 1 do
 		local other = goals[i]
-		if other.t == "collect" and other.quest == nil and other.item and Q.UsesOnly(q, other.item)
-			and goalApplies(other) and not goalDone(s, i, other) then
-			return true
+		if goalApplies(other) and not goalDone(s, i, other) then
+			if loaded and other.t == "collect" and other.quest == nil and other.item and Q.UsesOnly(q, other.item) then
+				return true
+			end
+			if other.t == "use" and not other.optional and other.item
+				and (other.quest == q or (loaded and Q.UsesOnly(q, other.item)))
+				and (not other.oi or not goal.oi or other.oi == goal.oi) then
+				return true
+			end
 		end
 	end
 	return false
@@ -19129,7 +19136,7 @@ function Own.hereFits(s, g, goal, live, shown, nearTo)
 	end
 	if t == "use" and goal.item and C.GetItemCount(goal.item) < 1 then return nil end
 	if t == "interact" and not Own.hereCarries(q) then return nil end
-	if Own.hereAfterOwn(s, g, q) then return nil end
+	if Own.hereAfterOwn(s, g, goal) then return nil end
 	if not Own.hereLevelOk(goal, Own.hereTop) then return nil end
 	local wait = Own.waitForHuntPartner(s, goal, live, nearTo)
 	if wait == true then return nil end
