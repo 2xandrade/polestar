@@ -21,26 +21,26 @@ local known = {
 	[66] = true, [71] = true, [3276] = true,
 }
 
--- Northern Blasted Lands near the road pass (-10691.7, -2984.7) -> Aerie Peak (The Hinterlands).
--- Straight-line to the road pass crossing is ~110 yd (so overland to Farholde Keep 3276 wins on
--- straight-line), whereas measuring that intermediate walk at 2400 yd switches to flying from
--- Nethergarde Keep (45), independent of Misty Reed Strand isolation (#6488).
-local swx, swy = -10780, -3050
+-- Northern Redridge near the Burning Steppes pass -> Aerie Peak (The Hinterlands).
+-- Straight-line to the Burning Steppes crossing is ~17s (so walking north to Morgan's Vigil 71
+-- wins on straight-line), whereas measuring that intermediate walk at 2600 yd switches to flying
+-- from Lakeshire (5) instead.
+local swx, swy = -8850, -2550
 local dwx, dwy = 289.1, -2085.0
 
 local base = N.PlanRoute({
-	c = 0, map = 1419, wx = swx, wy = swy,
+	c = 0, map = 1433, wx = swx, wy = swy,
 	target = { c = 0, map = 1425, wx = dwx, wy = dwy, label = "Aerie Peak" },
-	faction = 1, level = 51, speed = 11.2, known = known,
+	faction = 1, level = 55, speed = 11.2, known = known,
 })
 
 local firstCross = base and base[1] and base[1].to
 local replanned = firstCross and N.PlanRoute({
-	c = 0, map = 1419, wx = swx, wy = swy,
+	c = 0, map = 1433, wx = swx, wy = swy,
 	target = { c = 0, map = 1425, wx = dwx, wy = dwy, label = "Aerie Peak" },
-	faction = 1, level = 51, speed = 11.2, known = known,
+	faction = 1, level = 55, speed = 11.2, known = known,
 	walkLegs = {
-		{ start = true, c = firstCross.c, tx = firstCross.wx, ty = firstCross.wy, yards = 2400 },
+		{ start = true, c = firstCross.c, tx = firstCross.wx, ty = firstCross.wy, yards = 2600 },
 	},
 })
 
@@ -91,8 +91,8 @@ emit({
 })`,
 	}).emitted;
 
-	assert.equal(out.baseFlyFrom, 3276, `Baseline straight-line plan should route overland to Farholde Keep (3276): ${JSON.stringify(out)}`);
-	assert.equal(out.replannedFlyFrom, 45, `With leg 1 measured at 1400 yd, PlanRoute should fly from Nethergarde Keep (45): ${JSON.stringify(out)}`);
+	assert.equal(out.baseFlyFrom, 71, `Baseline straight-line plan should walk through Burning Steppes to Morgan's Vigil (71): ${JSON.stringify(out)}`);
+	assert.equal(out.replannedFlyFrom, 5, `With leg 1 measured at 2600 yd, PlanRoute should fly from Lakeshire (5): ${JSON.stringify(out)}`);
 	assert.equal(out.walkTried, true, 'WalkMeasured on intermediate leg should mark walkTried and trigger replan');
 	assert.equal(out.startLegCount, 1, 'WalkedLegs should expose measured start-to-crossing walk');
 	assert.equal(out.startLegYards, 1400);
