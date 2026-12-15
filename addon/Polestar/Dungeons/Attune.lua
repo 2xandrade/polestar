@@ -304,7 +304,9 @@ end
 
 -- A quest's giver or turn-in as a point: its nearest spawn, else inside.
 local function questPoint(ends, from, inside)
-	local p = endPoint(LK().QuestEnd(ends, from))
+	local endpoint = LK().QuestEnd(ends, from)
+	if endpoint and endpoint.hostile then return nil end
+	local p = endPoint(endpoint)
 	if p or type(ends) ~= "table" then return p end
 	for _, kind in ipairs({ "npc", "object" }) do
 		for _, id in ipairs(ends[kind] or {}) do
