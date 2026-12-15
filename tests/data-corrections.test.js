@@ -1534,3 +1534,11 @@ test("Centaur Pariah (13717) carries a patrol note on The Pariah's Instructions 
 test('Chunk of Boar Meat (769) includes Mature Paletusk (255851) (#6241)', () => {
 	assert.ok(corrections.items[769].addDrops.npc.includes(255851));
 });
+
+// #5998: Return to Rageroar (86797) requires both Master Feardred (86777) and Thinning Their Forces (86792)
+// (forever-db quest_prereq.jsonl mode all); setting preAny: [86777] dropped Thinning Their Forces in Lookup.
+test('Return to Rageroar (86797) requires both Master Feardred (86777) and Thinning Their Forces (86792) (#5998)', () => {
+	assert.deepEqual(corrections.quests[86797].set.pre, [86777, 86792]);
+	assert.deepEqual(corrections.quests[86797].set.preAll, [86777, 86792]);
+	assert.deepEqual(corrections.quests[86797].set.preAny, []);
+});

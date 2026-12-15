@@ -23966,11 +23966,14 @@
 	"86797": {
 		"set": {
 			"pre": [
-				86777
+				86777,
+				86792
 			],
-			"preAny": [
-				86777
-			]
+			"preAll": [
+				86777,
+				86792
+			],
+			"preAny": []
 		},
 		"source": [
 			{
@@ -23980,9 +23983,13 @@
 			{
 				"kind": "factoruide",
 				"ref": "pre_any 86777"
+			},
+			{
+				"kind": "client",
+				"ref": "forever-db quest_prereq.jsonl (mode all, matching reporter's #5998 in-game observation at Korsa with Thinning Their Forces at 0/3): Return to Rageroar (86797) is not offered until Thinning Their Forces (86792) as well as Master Feardred (86777) is handed in"
 			}
 		],
-		"note": "The Blackmaw chain (Ursolan, Azshara): Return to Rageroar (86797) follows Master Feardred (86777). The merged data had no prerequisite for any quest of the chain."
+		"note": "The Blackmaw chain (Ursolan, Azshara): Return to Rageroar (86797) requires both Master Feardred (86777) and Thinning Their Forces (86792) (#5998; forever-db quest_prereq.jsonl mode all). Setting preAny to 86777 alone dropped Thinning Their Forces in Lookup."
 	},
 	"86798": {
 		"set": {
