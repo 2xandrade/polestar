@@ -9515,6 +9515,28 @@
 			"issue": 4935
 		},
 		{
+			"id": "6021-looking-further-tower-elites",
+			"faction": "Alliance",
+			"at": {
+				"quest": 248,
+				"goal": "turnin",
+				"guide": "forever/alliance/04-redridge-mountains"
+			},
+			"tip": "West to the intact watch tower beside Stonewatch Keep to leave the Glyph in the empty jar at the top. Careful: level 24-27 Blackrock elites guard the keep and the tower stairs — bring a friend or slip past carefully.",
+			"note": "#6021: Looking Further (248, type 1 group quest in quest.jsonl) enters Stonewatch Keep's watch tower, which is guarded outside and inside by level 24-27 elites; the tip only told the player to climb the tower with no elite warning.",
+			"source": [
+				{
+					"kind": "in-game-check",
+					"ref": "#6021: NightElf Druid level 27 died at Stonewatch Keep watchtower (58.23, 49.57)"
+				},
+				{
+					"kind": "client",
+					"ref": "forever-db/data/quest.jsonl: quest 248 Looking Further has type 1"
+				}
+			],
+			"issue": 6021
+		},
+		{
 			"id": "tome-of-divinity-redridge-when",
 			"faction": "Alliance",
 			"at": {
@@ -24465,26 +24487,16 @@
 			"issue": 3917
 		},
 		{
-			"id": "6021-looking-further-tower-elites",
-			"faction": "Alliance",
-			"at": {
-				"quest": 248,
-				"goal": "turnin",
-				"guide": "forever/alliance/04-redridge-mountains"
-			},
-			"tip": "West to the intact watch tower beside Stonewatch Keep to leave the Glyph in the empty jar at the top. Careful: level 24-27 Blackrock elites guard the keep and the tower stairs — bring a friend or slip past carefully.",
-			"note": "#6021: Looking Further (248, type 1 group quest in quest.jsonl) enters Stonewatch Keep's watch tower, which is guarded outside and inside by level 24-27 elites; the tip only told the player to climb the tower with no elite warning.",
+			"id": "6368-hyjal-shroud-of-the-winter-wilds",
+			"faction": "both",
+			"at": { "quest": 92859, "goal": "turnin", "guide": "forever/50-60/mount-hyjal" },
+			"tip": "Darkwhisper Gorge is lined with level 57-61 elite demons. Evie Whirlbrew in Everlook offers Shroud of the Winter Wilds (92859, repeatable 98462) rewarding three Potions of Winterspring Shrouding (281234, buff Winterspring Shroud 1310655), which shrink detection range for 10 minutes in Winterspring while mounted (pets do not get the shroud and must be dismissed).",
+			"note": "#5664, #6368: Mount Hyjal's entry previously sent players straight from Everlook through Darkwhisper Gorge's level 57-61 elite demons with no shrouding steps, and Horde's 50-60 route ran Shroud of the Winter Wilds (92859) only after Mount Hyjal in 07-felwood. Moved Horde's 92859 to 05-eastern-plaguelands' Everlook stop before Hyjal, added keep-potion reminders on both factions' pre-Hyjal turn-ins, added conditional 92859 pickup/collect/turn-in steps and a mouth-of-gorge Drink Potion of Winterspring Shrouding step (use 281234 optional + buff 1310655) to mount-hyjal.guide, and noted Evie Whirlbrew's shroud quest in Kalimdor 45-60 exploration.",
 			"source": [
-				{
-					"kind": "in-game-check",
-					"ref": "#6021: NightElf Druid level 27 died at Stonewatch Keep watchtower (58.23, 49.57)"
-				},
-				{
-					"kind": "client",
-					"ref": "forever-db/data/quest.jsonl: quest 248 Looking Further has type 1"
-				}
+				{ "kind": "client", "ref": "Forever quest data: quest 92859 (minLevel 55, repeatable 98462) from Evie Whirlbrew (11188) rewards 3x Potion of Winterspring Shrouding (281234), ItemEffect SpellID 1310655 (Winterspring Shroud, aura 152)" },
+				{ "kind": "recording", "ref": "players' recordings: 4 of 6 early Alliance Mount Hyjal guide users died crossing Darkwhisper Gorge without shrouding; 76 recorded players took quest 92859" }
 			],
-			"issue": 6021
+			"issue": 6368
 		}
 	]
 }
