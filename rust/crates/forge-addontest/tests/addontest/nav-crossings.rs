@@ -1171,8 +1171,7 @@ fn azshara_ground_routes_never_walk_up_the_cliff_to_nyrill_on_xylems_tower_5879(
 		})"#,
 	);
 	assert_eq!(out["groundToGround"], json!(["walk"]));
-	assert!(out["felwoodToAzshara"].as_array().is_some_and(|a| !a.is_empty() && a.iter().all(|s| s == "walk")),
-		"felwoodToAzshara walks across zone crossings without Nyrill's teleport: {out}");
+	assert!(out["felwoodToAzshara"].as_array().is_some_and(|a| !a.is_empty() && a.iter().all(|s| s == "walk")), "felwoodToAzshara walks across zone crossings without Nyrill's teleport: {out}");
 	assert_eq!(out["groundToTower"], json!(["walk", "portal-azshara-tower", "walk"]));
 	assert_eq!(out["towerToGround"], json!(["walk", "portal-azshara-tower-down", "walk"]));
 	assert_eq!(out["towerArea"], "xylems-tower");
