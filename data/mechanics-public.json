@@ -1487,6 +1487,18 @@
 				{ "n": 1, "action": "interact", "fact": "Click the loose dirt mound in the Undercroft to call up Mercutio Filthgorger (57). Four non-elite adds come with him and walk to the grave instead of appearing on the spot: clear the ghouls nearby first and come ready for a real fight.", "confidence": "medium" }
 			],
 			"note": "Of Forgotten Memories (5781): Taelan's Hammer drops from Mercutio Filthgorger (11886), who has to be called up first. Source: the Alliance 50-60 guide's own Undercroft step (the dirt mound, the four non-elite adds that walk to the grave) and player report #6226, which asked for the warning. The Lookup guide's kill line said nothing about the mound or the adds."
+		},
+		"94481": {
+			"kinds": [
+				{ "kind": "use-item-on-mob", "confidence": "high" }
+			],
+			"params": [
+				{ "kind": "use-item-on-mob", "item": 265066, "npcs": [256749] }
+			],
+			"steps": [
+				{ "n": 1, "action": "use-item", "target": { "type": "npc", "id": 256749 }, "item": 265066, "count": 8, "fact": "Feed the Rog'mar Trainees at the training grounds with Gorg's Hearty Stew: use it on each trainee, don't kill them.", "confidence": "high" }
+			],
+			"note": "A Serving of Strength (94481): the quest's own text is 'Feed 8 Rog'mar Trainees at the training grounds.' and Gorg gives the Hearty Stew (265066) as its start item; the Horde Riverglades guide already has the player use the stew on the trainees (256749). The objective is a kill of the trainee in the data, so the tooltip and the Lookup line read 'Kill Rog'mar Trainee'. Player report #6232."
 		}
 	}
 }
