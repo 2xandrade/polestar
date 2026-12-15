@@ -6,8 +6,8 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { runAddon } = require('./helpers/lua');
 
-test('#6466: While you are here holds collect goals behind an unfinished use goal on the same step', () => {
-	const out = runAddon({
+function candidates(quest, item, goals) {
+	return runAddon({
 		stubs: ['stub_world.lua'],
 		addons: ['Polestar'],
 		script: `
@@ -20,14 +20,13 @@ Polestar.Set("behavior.suggestFrom", "test")
 Polestar.RegisterGuide({ id = "test/phial", pack = "test", title = "Phial", category = "Leveling", minLevel = 1, maxLevel = 60,
 	steps = {
 		{ title = "Live", goals = { { t = "kill", target = "Young Wolf", npc = 299, count = 8, quest = 33, oi = 1, map = 1429, x = 80, y = 80 } } },
-		{ title = "Ashenvale Moonwell", goals = {
-			{ t = "use", item = 5867, itemName = "Etched Phial", quest = 1195, oi = 1, map = 1429, x = 47.6, y = 45.1 },
-			{ t = "collect", item = 5868, itemName = "Filled Etched Phial", quest = 1195, count = 1, map = 1429, x = 47.6, y = 45.1 },
+		{ title = "Nearby", goals = {
+			${goals}
 		} },
 	} })
 stub.login()
 w.accept(33, { 8 }, "Wolves Across the Border")
-w.accept(1195, { 1 }, "The Sacred Flame")
+w.accept(${quest}, { 1 }, "Nearby")
 Polestar.Set("behavior.whileHereRadius", 60)
 Polestar.Set("ui.shown", true)
 stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)
@@ -40,11 +39,27 @@ local function cands()
 	return table.concat(list, " ")
 end
 local before = cands()
-w.addItem(5867, 1)
-stub.fire("BAG_UPDATE"); stub.advance(0.6)
-local withPhial = cands()
-emit({ before = before, withPhial = withPhial })`,
+w.addItem(${item}, 1)
+stub.fire("BAG_UPDATE_DELAYED"); stub.advance(0.6)
+local withItem = cands()
+emit({ before = before, withItem = withItem })`,
 	}).emitted[0];
+}
+
+test('#6466: While you are here holds collect goals behind an unfinished use goal on the same step', () => {
+	const out = candidates(1195, 5867, `
+			{ t = "use", item = 5867, itemName = "Etched Phial", quest = 1195, oi = 1, map = 1429, x = 47.6, y = 45.1 },
+			{ t = "collect", item = 5868, itemName = "Filled Etched Phial", quest = 1195, count = 1, map = 1429, x = 47.6, y = 45.1 },
+	`);
 	assert.equal(out.before, '');
-	assert.equal(out.withPhial, '2:1:work');
+	assert.equal(out.withItem, '2:1:work');
+});
+
+test("#6458: the paired click appears as soon as the use item is in the bags", () => {
+	const out = candidates(6395, 16333, `
+			{ t = "use", item = 16333, itemName = "Samuel's Remains", quest = 6395, oi = 1, map = 1429, x = 47.6, y = 45.1 },
+			{ t = "interact", object = 178090, objName = "Marla's Grave", quest = 6395, oi = 1, map = 1429, x = 47.6, y = 45.1 },
+	`);
+	assert.equal(out.before, '');
+	assert.equal(out.withItem, '2:2:work');
 });

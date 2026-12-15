@@ -18915,29 +18915,23 @@ function Own.hereCarries(q)
 	return not uses
 end
 
--- Whether goal g of step s (quest q's) waits on its own step (#2330, #6466): an
--- earlier goal of the step collects, for no quest, an item q uses without
--- asking for it (QuestDB.UsesOnly), or uses a non-optional item for the quest
--- (such as filling an Etched Phial at a moonwell), and is not done: the step
--- needs that earlier goal first. Either signal alone holds nothing back: a
--- drop collected on the way for another reason, or an item the quest names
--- that the guide leaves to the player.
+-- A quest can need an item the step collects first, such as Foreman
+-- Cozzle's key (#2330), or a use that produces the item to collect, such
+-- as filling an Etched Phial (#6466). A use paired with a field goal is
+-- shown through that goal, so the click on Marla's Grave can appear as
+-- soon as Samuel's Remains are in the bags (#6458).
 function Own.hereAfterOwn(s, g, goal)
-	local q = goal.quest
-	local Q = ns.QuestDB
-	local loaded = Q and Q.IsLoaded() and true or false
+	local q, Q = goal.quest, ns.QuestDB
+	local loaded = Q and Q.IsLoaded()
 	local goals = guide.steps[s].goals
 	for i = 1, g - 1 do
 		local other = goals[i]
-		if goalApplies(other) and not goalDone(s, i, other) then
-			if loaded and other.t == "collect" and other.quest == nil and other.item and Q.UsesOnly(q, other.item) then
-				return true
-			end
-			if other.t == "use" and not other.optional and other.item
-				and (other.quest == q or (loaded and Q.UsesOnly(q, other.item)))
-				and (not other.oi or not goal.oi or other.oi == goal.oi) then
-				return true
-			end
+		local fetch = other.t == "collect" and other.quest == nil and other.item and loaded and Q.UsesOnly(q, other.item)
+		local use = other.t == "use" and not other.optional and other.item
+			and (other.quest == q or (loaded and Q.UsesOnly(q, other.item)))
+			and (not other.oi or not goal.oi or other.oi == goal.oi)
+		if (fetch or use) and goalApplies(other) and not goalDone(s, i, other) then
+			if fetch or Compat().GetItemCount(other.item) < 1 or Own.useCompanion(s, i) ~= g then return true end
 		end
 	end
 	return false
