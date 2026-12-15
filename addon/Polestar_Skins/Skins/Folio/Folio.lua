@@ -735,9 +735,6 @@ local function syncGuideWindow(parts)
 	if parts.band then
 		parts.band:SetAlpha(floating and 0 or 1)
 	end
-	if parts.tabEdge and parts.tabEdge.Add and parts.tabEdge.Add.Edges then
-		for _, t in ipairs(parts.tabEdge.Add.Edges) do t:SetAlpha(0); t:Hide() end
-	end
 	-- Live Transparent toggle sync
 	if parts.nav then
 		local nown = kit.store(parts.nav)
@@ -1251,7 +1248,6 @@ ok, msg = Theme.RegisterSkin("folio", {
 		padSelect    = "#e2b14e26",
 	},
 	media = {
-		medallion = CHROME .. "emblem-compass",
 		arrow3d = CHROME .. "arrow3d",
 		arrow3dSpec = CHROME .. "arrow3d-spec",
 		arrowParticle = CHROME .. "arrow-particle",
