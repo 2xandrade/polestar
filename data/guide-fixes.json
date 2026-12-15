@@ -1522,6 +1522,28 @@
 			"issue": 3529
 		},
 		{
+			"id": "5824-gahzridian-mound-chain-horde",
+			"faction": "Horde",
+			"at": { "quest": 3161, "goal": "objective", "objective": 1, "guide": "forever/horde/40-50/04-tanaris" },
+			"tip": "Gahz'ridian mounds lie around the Broken Pillar and north of the Dunemaul Compound: when one mound is dug, the next appears nearby, with Quinn's Desert Debris along the desert floor to the west.",
+			"note": "#5824 (0.4.5 Beta): players digging Gahz'ridian Ornaments (8443) for Marvon Rivetseeker (3161) asked for the tip to note that digging one mound reveals the next nearby.",
+			"source": [
+				{ "kind": "in-game-check", "ref": "#5824 (Tanaris, Gahz'ridian 3161): digging one sand mound spawns the next mound nearby" }
+			],
+			"issue": 5824
+		},
+		{
+			"id": "5824-gahzridian-mound-chain-alliance",
+			"faction": "Alliance",
+			"at": { "quest": 3161, "goal": "objective", "objective": 1, "guide": "forever/alliance/40-50/04-tanaris" },
+			"tip": "The dig camp is at the Broken Pillar, to the south. Marvon's detector helm reveals the Gahz'ridian mounds around the camp and south-west toward the ogres: when one mound is dug, the next appears nearby.",
+			"note": "#5824: matching Horde 04-tanaris so Alliance players digging Gahz'ridian Ornaments (3161) also know that digging one mound spawns the next nearby.",
+			"source": [
+				{ "kind": "in-game-check", "ref": "#5824 (Tanaris, Gahz'ridian 3161): digging one sand mound spawns the next mound nearby" }
+			],
+			"issue": 5824
+		},
+		{
 			"id": "0430-carried-hand-in-3520-04-tanaris",
 			"faction": "Horde",
 			"at": {
@@ -24465,26 +24487,16 @@
 			"issue": 3917
 		},
 		{
-			"id": "5824-gahzridian-mound-chain-horde",
-			"faction": "Horde",
-			"at": { "quest": 3161, "goal": "objective", "objective": 1, "guide": "forever/horde/40-50/04-tanaris" },
-			"tip": "Gahz'ridian mounds lie around the Broken Pillar and north of the Dunemaul Compound: when one mound is dug, the next appears nearby, with Quinn's Desert Debris along the desert floor to the west.",
-			"note": "#5824 (0.4.5 Beta): players digging Gahz'ridian Ornaments (8443) for Marvon Rivetseeker (3161) asked for the tip to note that digging one mound reveals the next nearby.",
+			"id": "6368-hyjal-shroud-of-the-winter-wilds",
+			"faction": "both",
+			"at": { "quest": 92859, "goal": "turnin", "guide": "forever/50-60/mount-hyjal" },
+			"tip": "Darkwhisper Gorge is lined with level 57-61 elite demons. Evie Whirlbrew in Everlook offers Shroud of the Winter Wilds (92859, repeatable 98462) rewarding three Potions of Winterspring Shrouding (281234, buff Winterspring Shroud 1310655), which shrink detection range for 10 minutes in Winterspring while mounted (pets do not get the shroud and must be dismissed).",
+			"note": "#5664, #6368: Mount Hyjal's entry previously sent players straight from Everlook through Darkwhisper Gorge's level 57-61 elite demons with no shrouding steps, and Horde's 50-60 route ran Shroud of the Winter Wilds (92859) only after Mount Hyjal in 07-felwood. Moved Horde's 92859 to 05-eastern-plaguelands' Everlook stop before Hyjal, added keep-potion reminders on both factions' pre-Hyjal turn-ins, added conditional 92859 pickup/collect/turn-in steps and a mouth-of-gorge Drink Potion of Winterspring Shrouding step (use 281234 optional + buff 1310655) to mount-hyjal.guide, and noted Evie Whirlbrew's shroud quest in Kalimdor 45-60 exploration.",
 			"source": [
-				{ "kind": "in-game-check", "ref": "#5824 (Tanaris, Gahz'ridian 3161): digging one sand mound spawns the next mound nearby" }
+				{ "kind": "client", "ref": "Forever quest data: quest 92859 (minLevel 55, repeatable 98462) from Evie Whirlbrew (11188) rewards 3x Potion of Winterspring Shrouding (281234), ItemEffect SpellID 1310655 (Winterspring Shroud, aura 152)" },
+				{ "kind": "recording", "ref": "players' recordings: 4 of 6 early Alliance Mount Hyjal guide users died crossing Darkwhisper Gorge without shrouding; 76 recorded players took quest 92859" }
 			],
-			"issue": 5824
-		},
-		{
-			"id": "5824-gahzridian-mound-chain-alliance",
-			"faction": "Alliance",
-			"at": { "quest": 3161, "goal": "objective", "objective": 1, "guide": "forever/alliance/40-50/04-tanaris" },
-			"tip": "The dig camp is at the Broken Pillar, to the south. Marvon's detector helm reveals the Gahz'ridian mounds around the camp and south-west toward the ogres: when one mound is dug, the next appears nearby.",
-			"note": "#5824: matching Horde 04-tanaris so Alliance players digging Gahz'ridian Ornaments (3161) also know that digging one mound spawns the next nearby.",
-			"source": [
-				{ "kind": "in-game-check", "ref": "#5824 (Tanaris, Gahz'ridian 3161): digging one sand mound spawns the next mound nearby" }
-			],
-			"issue": 5824
+			"issue": 6368
 		}
 	]
 }
