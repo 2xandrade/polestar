@@ -8,7 +8,7 @@
 return {
 	-- Guide
 	-- {zone:1423} Eastern Plaguelands · {zone:1452} Winterspring · {zone:1448} Felwood
-	["Western & {zone:1423}, {zone:1452} & {zone:1448}"] = "西瘟疫之地、{zone:1423}、{zone:1452}和{zone:1448}",
+	["Western & {zone:1423}, {zone:1452} & {zone:1448}"] = "西瘟疫之地与{zone:1423}、{zone:1452}与{zone:1448}",
 	-- {zone:1452} Winterspring · {zone:1448} Felwood · {zone:2482} Mount Hyjal
 	["Both Plaguelands in one Eastern Kingdoms sweep, then {zone:1452} and {zone:1448} before {zone:2482}."] = "在东部王国一趟跑完东、西瘟疫之地，再去{zone:1452}和{zone:1448}，最后前往{zone:2482}。",
 
@@ -580,8 +580,8 @@ return {
 	["Hand Tinkee's letter to {quest:4808} and pick up {quest:4809} — the Chillwind Chimaeras around {area:2255} carry them."] = "把丁奇的信交给{quest:4808}，再接取“{quest:4809}”。所需的角由{area:2255}周围的冰风奇美拉掉落。",
 
 	-- Step 104: Everlook: Shroud of the Winter Wilds
-	-- {npc:11118} Innkeeper Vizzie · {area:2255} Everlook · {zone:2482} Mount Hyjal · {quest:92859} Shroud of the Winter Wilds · {npc:11188} Evie Whirlbrew
-	["Bind your Hearthstone at {npc:11118} for the {area:2255} and {zone:2482} sweeps ahead, and take {quest:92859} from {npc:11188} before heading east and south."] = "在{npc:11118}处绑定炉石，方便接下来往返{area:2255}和{zone:2482}。向{npc:11188}接取“{quest:92859}”后，再往东、往南走。",
+	-- {npc:11118} Innkeeper Vizzie · {area:2255} Everlook · {zone:2482} Mount Hyjal · {quest:92859} Shroud of the Winter Wilds · {npc:11188} Evie Whirlbrew · {area:2256} Darkwhisper Gorge
+	["Bind your Hearthstone at {npc:11118} for the {area:2255} and {zone:2482} sweeps ahead, and take {quest:92859} from {npc:11188} before heading east and south — it rewards three Potions of Winterspring Shrouding to get past the elite demons in {area:2256} on your way into {zone:2482}."] = "在{npc:11118}处绑定炉石，方便接下来往返{area:2255}和{zone:2482}。向{npc:11188}接取“{quest:92859}”后，再往东、往南走。任务奖励3瓶冬泉隐遁药水，前往{zone:2482}时可用来避开{area:2256}的精英恶魔。",
 
 	-- Step 105: Chillwind Horns and Chimaera Fur
 	-- {quest:4809} Chillwind Horns
@@ -641,6 +641,8 @@ return {
 	-- Step 114: Everlook hand-ins
 	-- {area:2255} Everlook
 	["{area:2255} hand-ins"] = "在{area:2255}交任务",
+	-- {area:2256} Darkwhisper Gorge · {zone:2482} Mount Hyjal
+	["Keep the Potions of Winterspring Shrouding Evie Whirlbrew gives you — you will drink one at the mouth of {area:2256} to ride past the elite demons into {zone:2482}."] = "",
 
 	-- Step 115: Felnok Steelspring: Chillwind Horns hand-in
 	-- {npc:10468} Felnok Steelspring · {quest:4809} Chillwind Horns
