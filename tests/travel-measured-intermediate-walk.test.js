@@ -21,8 +21,11 @@ local known = {
 	[66] = true, [71] = true, [3276] = true,
 }
 
--- Nethergarde Keep (Blasted Lands) -> Aerie Peak (The Hinterlands)
-local swx, swy = -11020.4, -3375.9
+-- Northern Blasted Lands near the road pass (-10691.7, -2984.7) -> Aerie Peak (The Hinterlands).
+-- Straight-line to the road pass crossing is ~110 yd (so overland to Farholde Keep 3276 wins on
+-- straight-line), whereas measuring that intermediate walk at 2400 yd switches to flying from
+-- Nethergarde Keep (45), independent of Misty Reed Strand isolation (#6488).
+local swx, swy = -10780, -3050
 local dwx, dwy = 289.1, -2085.0
 
 local base = N.PlanRoute({
@@ -37,7 +40,7 @@ local replanned = firstCross and N.PlanRoute({
 	target = { c = 0, map = 1425, wx = dwx, wy = dwy, label = "Aerie Peak" },
 	faction = 1, level = 51, speed = 11.2, known = known,
 	walkLegs = {
-		{ start = true, c = firstCross.c, tx = firstCross.wx, ty = firstCross.wy, yards = 1400 },
+		{ start = true, c = firstCross.c, tx = firstCross.wx, ty = firstCross.wy, yards = 2400 },
 	},
 })
 
