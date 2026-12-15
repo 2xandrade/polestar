@@ -66,7 +66,7 @@ local format, lower = string.format, string.lower
 local Travel = { version = 0, dataVersion = 0, zoneOfPoint = {}, dockChain = {} }
 Nav.travel = Travel
 
-ns.RegisterDefaults("nav", { travel = true, detourCaption = false })
+ns.RegisterDefaults("nav", { travel = true, hearth = true, detourCaption = false })
 
 local RUN_SPEED = 7          -- yd/s, unmounted run speed
 local MIN_SPEED, MAX_SPEED = 4, 14
@@ -2599,8 +2599,9 @@ function Travel.GroundSpeed(onFoot)
 end
 
 -- Seconds until the Hearthstone is off cooldown (0: ready now; the global
--- cooldown does not count), or nil: none in the bags.
+-- cooldown does not count), or nil if item travel is disabled or the stone is absent.
 local function hearthWait()
+	if not ns.Get("nav.hearth") then return nil end
 	local C = ns.Compat
 	if not (C and C.GetItemCount) or (C.GetItemCount(HEARTH_ITEM) or 0) < 1 then return nil end
 	local fn = (C_Container and C_Container.GetItemCooldown) or (C_Item and C_Item.GetItemCooldown) or GetItemCooldown
@@ -3206,7 +3207,20 @@ local function plan(target, held)
 		if Travel.corpseProbe.job and W then W.CancelProbe(Travel.corpseProbe.job) end
 		Travel.corpseProbe = nil
 	end
-	local pending = places and W.Measure(tc, twx, twy, ghost, places, tz) or false
+	-- What the plan can ride that it could not before: Walk.Measure asks for a place new with it at once (a flight path
+	-- learned, a new bind, a teleport), not only after the wait it keeps for the places that come and go as the player moves.
+	local news
+	if places then
+		-- By identity, never by count: one scan of a flight map can add a node and drop another.
+		local nodes, seen, spells = {}, {}, {}
+		for id in pairs(knownNodes()) do nodes[#nodes + 1] = tostring(id) end
+		for id in pairs(seenSet()) do seen[#seen + 1] = tostring(id) end
+		for _, u in ipairs(teleports or {}) do spells[#spells + 1] = tostring(u.spell) end
+		table.sort(nodes) table.sort(seen) table.sort(spells)
+		local inn, loc = bindInn()
+		news = table.concat(nodes, ",") .. "|" .. table.concat(seen, ",") .. "|" .. table.concat(spells, ",") .. "|" .. tostring(loc) .. "|" .. tostring(inn)
+	end
+	local pending = places and W.Measure(tc, twx, twy, ghost, places, tz, news) or false
 	-- A completed batch for another floor (or without a checked price) is no
 	-- better than a pending batch. Replanning must not resurrect that ticket.
 	-- While the batch runs, the route is held for it (Travel.Waiting), but never again once that measure gave up
@@ -3265,7 +3279,7 @@ function Travel.Replan(now)
 		skipped = { hearth = false, spells = {}, transports = {}, taxi = {}, behind = {}, cross = {} }
 	end
 	-- The live route hearths for this target: the hearth stays while it saves any time (#1915, no flip back and forth).
-	local held = was and (was.kind == "hearth" or was.bind) and legsFor == target
+	local held = was and (was.kind == "hearth" and ns.Get("nav.hearth") or was.bind) and legsFor == target
 	local pc, px, py
 	legs, pc, px, py = plan(target, held)
 	if soft and keepLive(old, oldCi, oldProgress, legs, target, pc, px, py) then
@@ -3378,9 +3392,10 @@ function Travel.EstimateKey(from, to, noHearth)
 	local fz = from and from.z or nil
 	if from == nil and Nav.walk and Nav.walk.Floor then fz = Nav.walk.Floor(fc, fwx, fwy) end
 	local offer = from == nil and Travel.taxiOffer
-	local key = not offer and format("%d:%.17g:%.17g:%s>%d:%.17g:%.17g:%s:%d:%d:%d:%g", fc, fwx, fwy, fz and format("%.17g", fz) or "?",
+	local key = not offer and format("%d:%.17g:%.17g:%s>%d:%.17g:%.17g:%s:%d:%d:%d:%g:%d:%d", fc, fwx, fwy, fz and format("%.17g", fz) or "?",
 		tc, twx, twy, to.z and format("%.17g", to.z) or "?", from ~= nil and 0 or ghost and 5 or timed == "escort" and 4 or timed and 3 or noHearth and 2 or 1,
-		D and D.Level() or 0, playerFaction, Travel.GroundSpeed(ghost or timed == "escort")) -- the speed: riding learnt since
+		D and D.Level() or 0, playerFaction, Travel.GroundSpeed(ghost or timed == "escort"),
+		ns.Get("nav.hearth") and 1 or 0, ns.Get("nav.teleports") and 1 or 0)
 	return key, fc, fwx, fwy, tc, twx, twy, timed, ghost, fz, offer
 end
 
@@ -5028,8 +5043,10 @@ end
 
 function Travel:OnSettings()
 	local on = ns.Get("nav.travel") and true or false
-	if on ~= self.enabled then
-		self.enabled = on
+	local hearth = ns.Get("nav.hearth") and true or false
+	if on ~= self.enabled or hearth ~= self.hearthEnabled then
+		self.enabled, self.hearthEnabled = on, hearth
+		dirty = true
 		Travel.Replan()
 	end
 end

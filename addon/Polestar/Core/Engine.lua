@@ -1171,12 +1171,20 @@ function Own.samePlace(text, p)
 	return same(text, area) or same(text, p.name)
 end
 
+-- The guide stands on the character's XP (the PLAYER_XP_UPDATE handler near
+-- the end of the file weighs it again from now on).
+function Own.readsXP()
+	local reads = Compat().reads
+	if reads then reads.xp = true end
+end
+
 -- Whether the character has reached `level`, and with `frac` (0-1) that
 -- share of its XP: a `level 12.5` goal is done at level 12 with half the
 -- level's XP, or at any later level.
 function Own.levelReached(level, frac)
 	local lvl = player.level or 1
 	if lvl ~= level or not frac then return lvl >= level end
+	Own.readsXP()
 	local max = player.xpMax or 0
 	return max > 0 and (player.xp or 0) / max >= frac
 end
@@ -1186,6 +1194,7 @@ end
 -- the one the character is at) and its share of that level. nil once it is
 -- reached, or while the client tells no XP.
 function Own.xpLeft(goal)
+	Own.readsXP()
 	local lvl, xp, max = player.level or 1, player.xp or 0, player.xpMax or 0
 	if max <= 0 or Own.levelReached(goal.level, goal.frac) then return nil end
 	-- The share of a level as XP; the epsilon keeps 0.4 x 1400 at 560.
@@ -1549,6 +1558,7 @@ function Own.predicateHolds(p)
 		local level, n, op = player.level or 1, p.n, p.op
 		if p.frac then
 			-- A point inside a level: the level plus the share of it done.
+			Own.readsXP()
 			local max = player.xpMax or 0
 			if max > 0 then level = level + (player.xp or 0) / max end
 			n = n + p.frac
@@ -3957,6 +3967,12 @@ local Spots = {
 	WORK_SAME = 20, -- yards: a fight this close to the last one updates it
 	SETTLE = 5, -- seconds after a fight or progress the automatic picks hold
 	lastWork = -1e9, -- GetTime() of the last work noted (none yet: long ago)
+	-- One more each time work is noted (noteWork), a place is left, or a spot is chosen, pinned or unpinned. Not
+	-- counted: `seen`, which repick stamps for the spots the player stands within reach of (the look is kept only
+	-- while the player stands on the same point, so the same spots stay in reach and keep the stamp they have; the
+	-- waypoint's own goal is repicked on every poll outside the kept look). The poll's look at a step with several
+	-- open field goals is kept while this and the rest it reads hold (Own.nearTick).
+	rev = 0,
 	world = setmetatable({}, { __mode = "k" }), -- spot -> { c, wx, wy } | false
 	points = setmetatable({}, { __mode = "k" }), -- spot list -> whether its spots are exact points (Spots.exact)
 }
@@ -4757,12 +4773,35 @@ function Spots.busy(now)
 	return (now or GetTime()) - Spots.lastWork <= Spots.SETTLE
 end
 
+-- When (GetTime) the notes the picks weigh by their age next run out: the settling after the last fight or progress
+-- (Spots.busy), and a place left or ground worked on, FORGET seconds each (Spots.isLeft, Own.workedNear). math.huge
+-- with none still running. Until then the picks that read only these, the player's place and what Spots.rev counts
+-- come out as they did.
+-- Kept per Spots.rev (every change to these notes counts one) until its time comes: the scan over the places left
+-- (they stay in the table after their time) is made once for a miss of the poll's look, not for each.
+Spots.expires = { rev = -1, first = -math.huge }
+function Spots.expiry(now)
+	local kept = Spots.expires
+	if kept.rev == Spots.rev and now <= kept.first then return kept.first end
+	local first = math.huge
+	if now - Spots.lastWork <= Spots.SETTLE then first = Spots.lastWork + Spots.SETTLE end
+	for _, at in pairs(Spots.left) do
+		if now - at <= Spots.FORGET and at + Spots.FORGET < first then first = at + Spots.FORGET end
+	end
+	for _, e in ipairs(Spots.work) do
+		if now - e.t <= Spots.FORGET and e.t + Spots.FORGET < first then first = e.t + Spots.FORGET end
+	end
+	kept.rev, kept.first = Spots.rev, first
+	return first
+end
+
 -- Where the player worked (a fight, progress on the waypoint's goal): kept by
 -- position, not by place, so the ground counts for every goal whose places lie
 -- there (two goals' spots on the same camp; the arrow's replay of recorded sessions). The nearest
 -- entry within WORK_SAME yards is updated, else the oldest of WORK_KEEP reused.
 function Spots.noteWork(c, x, y, now)
 	Spots.lastWork = now
+	Spots.rev = Spots.rev + 1
 	local list, oldest, oldT = Spots.work, nil, nil
 	for i = 1, #list do
 		local e = list[i]
@@ -4849,6 +4888,7 @@ function Spots.repick(goal, c, px, py, moveOn)
 		if Spots.pinned[goal] == cur then
 			if not (curD and curD <= reach) then return false end
 			Spots.pinned[goal] = nil
+			Spots.rev = Spots.rev + 1
 		end
 		if spread and not exact and curD and curD <= reach + Spots.LEAVE then return false end
 	end
@@ -4899,6 +4939,7 @@ function Spots.repick(goal, c, px, py, moveOn)
 	new = new or spots[1]
 	if new == cur then return false end
 	Spots.chosen[goal] = new
+	Spots.rev = Spots.rev + 1
 	return true
 end
 
@@ -6355,6 +6396,9 @@ function Own.goalDoneLive(s, g, goal)
 	elseif t == "buy" or t == "auction" then
 		return countState(goal)
 	elseif t == "goto" then
+		-- The sewer mouth is outside the portal (#6137). Reaching it leaves the
+		-- directions up until the character zones in or ticks the goal.
+		if goal.enterMap then return C.GetInstanceMapID() == goal.enterMap end
 		if arrived[goal] then return true end
 		-- Done once any later goal of the step is. A later goto counts by its
 		-- own arrival or check-off only: whatever would make it done through
@@ -9411,7 +9455,10 @@ local function goalWorld(goal)
 	local w = worldOf[goal]
 	if not w then
 		local c, wx, wy = Compat().MapToWorld(goal.map, goal.x, goal.y, goal.f)
-		if not c then return nil end
+		if not c then
+			Own.worldFailed = true -- Own.nearTick looks again soon
+			return nil
+		end
 		w = { c, wx, wy }
 		worldOf[goal] = w
 	end
@@ -9802,7 +9849,10 @@ end
 -- objective's, the bags'), for a level goal the XP. A dwell starts again when
 -- it changes (Own.dwelt).
 function Own.workSign(s, g, goal)
-	if goal.t == "level" then return (UnitLevel and UnitLevel("player") or 0) * 1e7 + (UnitXP and UnitXP("player") or 0) end
+	if goal.t == "level" then
+		Own.readsXP()
+		return (UnitLevel and UnitLevel("player") or 0) * 1e7 + (UnitXP and UnitXP("player") or 0)
+	end
 	local done, cur = goalDone(s, g, goal)
 	if done then return -1 end
 	return tonumber(cur) or 0
@@ -9897,6 +9947,7 @@ function Own.dwelt(s, g, goal, c, px, py)
 	if Own.workedNear(goal, place, now) then return false end
 	if now - st.since < Spots.DWELL then return false end
 	Spots.left[place], Spots.seen[place] = now, now
+	Spots.rev = Spots.rev + 1
 	Spots.stay[goal] = nil
 	return true
 end
@@ -11772,7 +11823,7 @@ local function isArrivalGoal(goal)
 	local t = goal.t
 	if t == "die" then return not (UnitIsDeadOrGhost and UnitIsDeadOrGhost("player")) end
 	if t == "fly" then return Own.landingNode(goal) ~= nil and not Compat().IsOnTaxi() end
-	return t == "goto" or t == "explore"
+	return (t == "goto" and not goal.enterMap) or t == "explore"
 end
 
 -- The place a `fly` goal arrives at: its landing's taxi node, known or not
@@ -11979,6 +12030,40 @@ function Own.arriveLoaded(c, px, py)
 	return Own.arriveStep(current, c, px, py)
 end
 
+-- The poll's look at a step with several open field goals (Own.nearestField): the groups of the step, the goal the
+-- arrow is on, true when the pick moved. Standing on, with what it reads unchanged, it comes out the same and is not
+-- worked out again: the same evaluation (generation) and context, the same place for the player, the same notes of
+-- work, places left and spots (Spots.rev), none of the notes it weighs by age run out (Spots.expiry), and no fight
+-- (the pick holds in one). A step with a `wait` goal counts time itself and is looked at each poll. Other inputs
+-- have a time or an arrival of their own: an item's use hold (Own.useHolds), a field goal's place the client could not
+-- convert in this look (goalWorld asks again at the next one: NEAR_RETRY seconds), and quest data that comes late
+-- (QUEST_DATA_LOAD_RESULT: the quest's level, Own.fieldDelay), counted in Own.nearData.
+Own.nearMemo = {}
+Own.NEAR_RETRY, Own.nearData = 2, 0
+ns.RegisterEvent("QUEST_DATA_LOAD_RESULT", function() Own.nearData = Own.nearData + 1 end)
+function Own.nearTick(c, px, py)
+	local step, m, now = guide.steps[current], Own.nearMemo, GetTime()
+	local fighting = UnitAffectingCombat and UnitAffectingCombat("player")
+	if not fighting and m.step == step and m.gen == generation and m.ctx == contextGen and m.rev == Spots.rev
+		and m.data == Own.nearData and m.c == c and m.x == px and m.y == py and now < m.till then
+		return false
+	end
+	Own.nearMoved, Own.worldFailed = false, false
+	local groups, focus = stepGroups(current)
+	Own.currentGoal(current, groups, focus)
+	if Own.nearMoved then return true end
+	local till = fighting and -1 or Spots.expiry(now)
+	for _, goal in ipairs(step.goals) do
+		if goal.t == "wait" and goalApplies(goal) then till = -1 end
+	end
+	if Own.worldFailed then till = math.min(till, now + Own.NEAR_RETRY) end
+	for _, held in pairs(Own.useHeld) do
+		if now - held.at <= Own.USE_HOLD then till = math.min(till, held.at + Own.USE_HOLD) end
+	end
+	m.step, m.gen, m.ctx, m.rev, m.data, m.c, m.x, m.y, m.till = step, generation, contextGen, Spots.rev, Own.nearData, c, px, py, till
+	return false
+end
+
 local function checkArrival()
 	if #tabs == 0 then return end
 	local c, px, py = Compat().GetPlayerWorldPosition()
@@ -12008,12 +12093,7 @@ local function checkArrival()
 	-- The waypoint's gathering area (Own.areaTick): in or out of it, gathers there, mined out, the way in.
 	if wg and Own.isAreaGoal(wg) and not Own.takenFrom(wg) and Own.areaTick(wg, c, px, py) then hit = true end
 	-- A step with several open field goals: the nearest may have changed.
-	if guide and current and Own.nearPick[guide.steps[current]] then
-		Own.nearMoved = false
-		local groups, focus = stepGroups(current)
-		Own.currentGoal(current, groups, focus)
-		if Own.nearMoved then hit = true end
-	end
+	if guide and current and Own.nearPick[guide.steps[current]] and Own.nearTick(c, px, py) then hit = true end
 	-- "While you're here": the nearest quick objective of a later step.
 	if Own.hereTick(c, px, py) then hit = true end
 	-- A via the arrow goes by (#4467): reached, passed or left behind.
@@ -13098,6 +13178,7 @@ function Own.waitText(s, a)
 	local lvl = tonumber(a.minLevel) or 0
 	local back = false
 	if not guide.steps[s].feeder then
+		Own.readsXP() -- the run starts from the character's XP
 		local run = ns.Levels and ns.Levels.ForGuide and ns.Levels.ForGuide(guide.id, nil, s + 1)
 		if run and run.to then back = run.to.level >= lvl else back = Own.lastWork(s) ~= nil end
 	end
@@ -13958,6 +14039,45 @@ end
 Own.backgroundTabsDirty = false
 Own.backgroundDue = {} -- tab -> true: still to evaluate since the last evaluation
 Own.backgroundQueued = false
+-- tab -> true: left as it was by a pass asked for by something it does not read
+-- (Own.bgUnmoved), not evaluated since. A flag it reads that no event of the
+-- log carries (a quest flagged done, a hidden entry) may have moved, so a
+-- switch to it evaluates it first.
+Own.bgSkipped = setmetatable({}, { __mode = "k" })
+-- A `wait` goal counting down on the live step of a tab behind the active one
+-- (watchWait watches the shown tab's alone): one evaluation of that tab at its
+-- end, which the combat check of Own.backgroundNext defers. The tab is the
+-- one loaded.
+Own.bgWaitAt = setmetatable({}, { __mode = "k" })
+function Own.bgWait(tab)
+	if tab == tabs[activeIndex] or not guide then return end
+	-- Its flags as this evaluation found them (Own.bgRefs).
+	Own.bgRefSeen[tab] = Own.bgRefHash(tab, Own.bgNeeds(guide), computed or 0)
+	if not (computed and guide.steps[computed]) then return end
+	local at
+	for g, goal in ipairs(guide.steps[computed].goals) do
+		if goal.t == "wait" and Own.waitStart[goal] and not checked(computed, g) and not goalDone(computed, g, goal) then
+			local ends = Own.waitStart[goal] + (tonumber(goal.seconds) or 0)
+			if not at or ends < at then at = ends end
+		end
+	end
+	if not at or Own.bgWaitAt[tab] == at then return end
+	Own.bgWaitAt[tab] = at
+	ns.After(math.max(at - GetTime(), 0) + 0.05, function()
+		if Own.bgWaitAt[tab] == at then Own.bgWaitAt[tab] = nil end
+		if tab ~= tabs[activeIndex] and tabIndexOf(tab.guide.id) then
+			Own.backgroundDue[tab], Own.bgSkipped[tab] = true, nil
+			if not Own.backgroundQueued then
+				Own.backgroundQueued = true
+				ns.After(0, Own.backgroundNext)
+			end
+		end
+	end)
+end
+-- A tab shown next: evaluated first when a pass left it as it was (Own.bgSkipped) or owes it one.
+function Own.freshen(tab)
+	if tab and (Own.backgroundDue[tab] or Own.bgSkipped[tab]) then Own.evaluateTab(tab, true) end
+end
 -- One tab behind the active one evaluated now (it owes nothing more to the
 -- frames after); `quiet`: what it has to say waits for the evaluation that
 -- follows (Engine.SelectTab's). An evaluation of its own: what the last one
@@ -13965,6 +14085,10 @@ Own.backgroundQueued = false
 Own.progVer = 0
 Own.keptVer = 0
 Own.nonTickDirty = true
+-- What asked for the evaluation that is due, as the tabs behind the active one weigh it: Own.bgLoud once anything
+-- did that one of them may read (every ask but the ones with a kind: Own.requestTickUpdate), else the kinds
+-- of the quiet ones ("log", "xp", "money").
+Own.bgLoud, Own.bgKinds, Own.bgPass = true, {}, {}
 Own.logTicked = false
 Own.xpTicked = false
 Own.bagTicked = false
@@ -14102,6 +14226,7 @@ function Own.scanLogStruct()
 	local ticked, tickedN = Own.logSnapTicked, 0
 	local structChanged = not Own.logSnapValid
 	local count = 0
+	local behind = #tabs > 1 -- the line names only matter to the tabs behind the active one
 	for i = 1, n do
 		local rawInfo = QL.GetInfo(i)
 		if C.IsSecret(rawInfo) then
@@ -14126,8 +14251,8 @@ function Own.scanLogStruct()
 					prev = { on }
 					for k = 1, on do
 						local o = objs[k]
-						local b = 1 + (k - 1) * 3
-						prev[b + 1], prev[b + 2], prev[b + 3] = o.finished and 1 or 0, o.numFulfilled or 0, o.numRequired or 0
+						local b = 1 + (k - 1) * 4
+						prev[b + 1], prev[b + 2], prev[b + 3], prev[b + 4] = o.finished and 1 or 0, o.numFulfilled or 0, o.numRequired or 0, behind and Own.labelId(o.text or "") or 0
 					end
 					objsMap[q] = prev
 					structChanged = true
@@ -14139,15 +14264,16 @@ function Own.scanLogStruct()
 					local progChanged = false
 					for k = 1, on do
 						local o = objs[k]
-						local b = 1 + (k - 1) * 3
+						local b = 1 + (k - 1) * 4
 						local fin = o.finished and 1 or 0
 						local cur, req = o.numFulfilled or 0, o.numRequired or 0
+						local label = behind and Own.labelId(o.text or "") or 0 -- another line named: a change of its counts' meaning
 						if prev[b + 1] ~= fin then
 							prev[b + 1] = fin
 							structChanged = true
 						end
-						if prev[b + 2] ~= cur or prev[b + 3] ~= req then
-							prev[b + 2], prev[b + 3] = cur, req
+						if prev[b + 2] ~= cur or prev[b + 3] ~= req or prev[b + 4] ~= label then
+							prev[b + 2], prev[b + 3], prev[b + 4] = cur, req, label
 							progChanged = true
 						end
 					end
@@ -14176,7 +14302,7 @@ function Own.scanLogStruct()
 end
 
 function Own.evaluateTab(tab, quiet)
-	Own.backgroundDue[tab] = nil
+	Own.backgroundDue[tab], Own.bgSkipped[tab] = nil, nil
 	generation = generation + 1
 	Own.progVer = Own.progVer + 1
 	Own.keptVer = Own.keptVer + 1
@@ -14184,6 +14310,7 @@ function Own.evaluateTab(tab, quiet)
 	refreshPlayer()
 	use(tab)
 	evaluateLoaded(false)
+	Own.bgWait(tab)
 	useActive()
 	if quiet then return end
 	updateTicker()
@@ -14216,6 +14343,155 @@ function Own.backgroundNext()
 	end
 end
 
+-- What an evaluation of a tab behind the active one stands on, among the
+-- inputs that come with much traffic and often change nothing a guide reads:
+-- the quest log's lines (a kill's count moves one line of one quest), the
+-- level's XP share (only a `level` goal or a `frac` reads it) and the money
+-- (only a `money` goal or predicate). A pass asked for by these alone
+-- (Own.bgKinds) leaves a tab behind the active one as it is when what
+-- changed is not what its guide reads; any other ask is a full pass, as ever.
+-- `preds`: the quests its predicates name, in a list (their flags are read
+-- apart from the log: Own.bgRefs).
+-- `list`: the quests of `quests`, to walk them.
+-- -> { quests = { [questID] = true }, list = { questID, ... }, preds = { questID, ... }, xp = bool, money = bool }
+Own.bgNeedsOf = setmetatable({}, { __mode = "k" })
+function Own.bgNeeds(g)
+	local n = Own.bgNeedsOf[g]
+	if n then return n end
+	n = { quests = {}, list = {}, preds = {}, xp = false, money = false }
+	local seen = {}
+	local function flag(q)
+		if type(q) == "number" and not seen[q] then
+			seen[q] = true
+			n.preds[#n.preds + 1] = q
+		end
+	end
+	-- The quests whose flags (done, in the log) a gate stands on: its own, its closedBy, parent and prerequisites
+	-- (Own.availableNow, missingPre, unavailableFor).
+	local function gate(p)
+		if type(p.q) == "table" then
+			for _, q in ipairs(p.q) do flag(q) end
+		else
+			flag(p.q)
+		end
+		flag(tonumber(p.parent))
+		for _, key in ipairs({ "closedBy", "preAll", "pre", "crumbs" }) do
+			if type(p[key]) == "table" then
+				for _, q in ipairs(p[key]) do flag(q) end
+			end
+		end
+	end
+	local function preds(list)
+		for _, p in ipairs(list) do
+			if p.k == "money" then n.money = true end
+			if p.k == "level" and p.frac then n.xp = true end
+			gate(p)
+		end
+	end
+	local needs = layoutOf(g).needs
+	for _, step in ipairs(g.steps) do
+		for _, goal in ipairs(step.goals) do
+			if goal.quest then
+				if not n.quests[goal.quest] then
+					n.quests[goal.quest] = true
+					n.list[#n.list + 1] = goal.quest
+				end
+				for _, by in ipairs(needs[goal.quest] or NONE) do flag(by) end
+			end
+			if goal.t == "accept" or goal.direct then gate({ parent = goal.parent, closedBy = goal.closedBy, preAll = goal.preAll, pre = goal.pre, crumbs = goal.crumbs }) end
+			if goal.t == "level" or goal.frac then n.xp = true end
+			if goal.money then n.money = true end
+		end
+		preds(step.when or NONE)
+		for _, k in ipairs(step.skipto or NONE) do preds(k.when and { k.when } or NONE) end
+	end
+	Own.bgNeedsOf[g] = n
+	return n
+end
+
+-- A line's label (its text without the counts) as a number, kept per text;
+-- the numbers only go up, so a label never takes another's. Own.scanLogStruct
+-- keeps each line's, so a line named another thing counts as its counts moved.
+Own.labelOf, Own.labelNum, Own.labelN, Own.labelKept = {}, {}, 0, 0
+function Own.labelId(text)
+	local id = Own.labelOf[text]
+	if id then return id end
+	if Own.labelKept >= 512 then Own.labelOf, Own.labelNum, Own.labelKept = {}, {}, 0 end
+	local label = Compat().ObjectiveLabel(text)
+	id = Own.labelNum[label]
+	if not id then
+		Own.labelN = Own.labelN + 1
+		id = Own.labelN
+		Own.labelNum[label] = id
+	end
+	Own.labelOf[text], Own.labelKept = id, Own.labelKept + 1
+	return id
+end
+function Own.foldHash(h, v) return (h * 1000003 + v + 1) % 2147483629 end
+
+-- The flags the tab's live step and its guide's predicates stand on that the
+-- log does not carry (a quest flagged done, an entry the log hides), as the
+-- last quiet pass read them. -> true when they read differently now (or never
+-- were read).
+Own.bgRefSeen = setmetatable({}, { __mode = "k" })
+function Own.bgRefHash(t, needs, live)
+	local C, h = Compat(), 0
+	local function read(q)
+		local held = C.IsOnQuest(q)
+		h = Own.foldHash(h, (C.IsQuestCompleted(q) and 1 or 0) + (held and 2 or 0))
+		-- A quest held under a collapsed header is not in the log scan (Own.scanLogStruct): its readiness and
+		-- objectives are read here, one quest at a time.
+		if held and Own.logSnapSeen[q] ~= Own.logSnapStamp then
+			h = Own.foldHash(h, (C.IsQuestReadyForTurnIn(q) and 1 or 0) + (C.IsQuestFailed(q) and 2 or 0))
+			for _, o in ipairs(C.GetQuestObjectives(q) or NONE) do
+				h = Own.foldHash(h, o.finished and 1 or 0)
+				h = Own.foldHash(h, o.numFulfilled or 0)
+				h = Own.foldHash(h, Own.labelId(o.text or "")) -- late labels move which line a goal reads (Own.objectiveLine)
+			end
+		end
+	end
+	local step = (live or t.computed) and t.guide.steps[live or t.computed]
+	for _, goal in ipairs(step and step.goals or NONE) do
+		if goal.quest then read(goal.quest) end
+	end
+	for _, q in ipairs(needs.preds) do read(q) end
+	return h
+end
+function Own.bgRefs(t, needs)
+	local h = Own.bgRefHash(t, needs)
+	if Own.bgRefSeen[t] == h then return false end
+	Own.bgRefSeen[t] = h
+	return true
+end
+
+-- Whether a pass asked for by `kinds` alone ({ xp, money = true }, and the quest
+-- log's lines) leaves the tab behind the active one as it is: nothing that
+-- moved is read by its guide. `structural`, `movedN`: Own.scanLogStruct's
+-- (the log's shape moved; how many of Own.logSnapTicked's quests had their
+-- counts move), whatever the kinds say: the snapshot keeps what moved until
+-- its next read, so a count moved before an XP tick is moved for the log
+-- update after it.
+function Own.bgUnmoved(t, kinds, structural, movedN)
+	local needs = Own.bgNeeds(t.guide)
+	-- Read first: a pass that finds the tab moved anyway keeps them as they are now.
+	local flags = Own.bgRefs(t, needs)
+	if t.placing or structural or flags then return false end
+	local ticked = Own.logSnapTicked
+	for i = 1, movedN do
+		if needs.quests[ticked[i]] then return false end
+	end
+	-- A quest of the guide held but not in the log's scan (a collapsed header, a hidden entry): whether it moved or
+	-- failed is not known, and any step may read it (the guide's end, a pinned step), so the tab is weighed as ever.
+	-- (By the last scan's stamp: an entry no longer listed stays in logSnapQuests while the count is the same.)
+	local C, listed, stamp = Compat(), Own.logSnapSeen, Own.logSnapStamp
+	for _, q in ipairs(needs.list) do
+		if listed[q] ~= stamp and C.IsOnQuest(q) then return false end
+	end
+	if kinds.xp and needs.xp then return false end
+	if kinds.money and needs.money then return false end
+	return true
+end
+
 -- Evaluate the active tab; the tabs behind it follow, one a frame. In this
 -- pass all the same: a tab behind not evaluated since it was opened, reloaded
 -- or its steps replaced (no lastSig: its first look at the quest log and bags
@@ -14226,6 +14502,7 @@ local function evaluate(now, fromFlush)
 	lastEval = GetTime()
 	generation = generation + 1
 	if not fromFlush or now ~= nil then Own.nonTickDirty = true end
+	local loud = Own.bgLoud or not fromFlush or now ~= nil or Own.bagTicked
 	local prevLevel = player and player.level
 	local prevRace = player and player.race
 	local prevClass = player and player.class
@@ -14233,8 +14510,26 @@ local function evaluate(now, fromFlush)
 	local nonTick = Own.nonTickDirty
 	local logTicked, xpTicked, bagTicked = Own.logTicked, Own.xpTicked, Own.bagTicked
 	Own.nonTickDirty, Own.logTicked, Own.xpTicked, Own.bagTicked = false, false, false, false
+	-- What the tabs behind the active one weigh: nil for a full pass (Own.bgUnmoved).
+	local kinds
+	if not loud then
+		kinds = Own.bgPass
+		kinds.xp, kinds.money = Own.bgKinds.xp, Own.bgKinds.money
+	end
+	Own.bgLoud = false
+	Own.bgKinds.log, Own.bgKinds.xp, Own.bgKinds.money = nil, nil, nil
 	Own.evalMutated = false
 	refreshPlayer()
+	-- A safety net: the XP handler already goes loud on a level it has not seen.
+	-- A level seen through an XP tick alone gates guides (`when level`, minimum levels, greys): a full pass.
+	if player.level ~= Own.evalLevel then kinds = nil end
+	Own.evalLevel = player.level -- what this evaluation saw (the XP events compare the client's level with it)
+	-- The quest log's snapshot is read once, for the active guide and the tabs behind it.
+	local logStruct = false
+	if logTicked or not Own.logSnapValid then
+		logStruct = Own.scanLogStruct()
+	end
+	local movedN = logTicked and Own.logSnapTickedN or 0
 	if not Compat().InCombat() then
 		for i = 1, #tabs do
 			local t = tabs[i]
@@ -14242,11 +14537,14 @@ local function evaluate(now, fromFlush)
 				local sig = t.lastSig
 				if loaded == t then sig = lastSig end
 				if t == now or sig == nil then
-					Own.backgroundDue[t] = nil
+					Own.backgroundDue[t], Own.bgSkipped[t] = nil, nil
 					use(t)
 					evaluateLoaded(false)
+					Own.bgWait(t)
+				elseif not (kinds and Own.bgUnmoved(t, kinds, logStruct, movedN)) then
+					Own.backgroundDue[t], Own.bgSkipped[t] = true, nil
 				else
-					Own.backgroundDue[t] = true
+					Own.bgSkipped[t] = true
 				end
 			end
 		end
@@ -14260,10 +14558,6 @@ local function evaluate(now, fromFlush)
 	useActive()
 	local playerChanged = not player or player.level ~= prevLevel or player.race ~= prevRace
 		or player.class ~= prevClass or player.faction ~= prevFaction
-	local logStruct = false
-	if logTicked or not Own.logSnapValid then
-		logStruct = Own.scanLogStruct()
-	end
 	local meta = guide and Own.guideMeta(guide)
 	local xpStruct = xpTicked and meta ~= nil and player ~= nil and meta.fracLevels[player.level] == true
 	local uptoTicked = false
@@ -14384,7 +14678,10 @@ flushWatch:SetScript("OnUpdate", ns.Safe(function(self)
 	end
 end))
 
-function Own.requestTickUpdate()
+-- `kind`: what asked, when it is something only the tabs behind the active one that read it weigh
+-- (Own.bgUnmoved): "log" (the quest log's lines), "xp", "money". A tick without one is a full pass for them.
+function Own.requestTickUpdate(kind)
+	if kind then Own.bgKinds[kind] = true else Own.bgLoud = true end
 	ns.NewMoment() -- a shared step view (Engine.GetStepView) is read again
 	if #tabs == 0 or not ns.IsLoggedIn() then return end
 	if scheduled and GetTime() - scheduled < FLUSH_LATE then return end
@@ -14500,7 +14797,7 @@ end
 function Engine.SelectTab(index)
 	if type(index) ~= "number" or not tabs[index] or index == activeIndex then return end
 	-- A tab still waiting for its evaluation of the last change (Own.backgroundNext) has it now, before it is shown.
-	if Own.backgroundDue[tabs[index]] then Own.evaluateTab(tabs[index], true) end
+	Own.freshen(tabs[index])
 	activeIndex = index
 	useActive()
 	persist()
@@ -14523,6 +14820,7 @@ function Engine.CloseTab(index, quiet)
 	tabsDirty = true
 	if index == activeIndex then
 		activeIndex = math.min(index, #tabs)
+		Own.freshen(tabs[activeIndex])
 		useActive()
 		persist()
 		announceActive()
@@ -20069,7 +20367,10 @@ function Engine.AimWhileHere(i)
 	if not (cur and guide and current) then return false end
 	cur.seenAt = Own.hereSeenAt(cur)
 	-- The arrow leads to the spot the row measures to, until it is reached.
-	if not cur.seenAt and cur.spot and cur.goal.spots then Spots.chosen[cur.goal], Spots.pinned[cur.goal] = cur.spot, cur.spot end
+	if not cur.seenAt and cur.spot and cur.goal.spots then
+		Spots.chosen[cur.goal], Spots.pinned[cur.goal] = cur.spot, cur.spot
+		Spots.rev = Spots.rev + 1
+	end
 	if not waypointOf(cur.g, cur.goal, cur.seenAt, cur.s) then return false end
 	aim, cur.since = cur.goal, GetTime()
 	evaluate()
@@ -20661,8 +20962,10 @@ function Own.hereTabOf(id, item)
 end
 
 -- The places of goal's item at most `top` levels up, as a list (the goal's candidates, else the goal), and the
--- creatures that drop it there (Own.hereNpcsOf's with the candidates'), or nil.
+-- creatures that drop it there (Own.hereNpcsOf's with the candidates'), or nil. An inside-instance collect
+-- goal's map/x/y point only at its entrance door (#5844), so leave it out of outdoor While-here lines.
 function Own.hereTabWhere(goal, top)
+	if goal.inside then return nil end
 	local where, npcs = {}, {}
 	local function level(p)
 		local l = p.lvl
@@ -20677,6 +20980,13 @@ function Own.hereTabWhere(goal, top)
 			end
 		end
 	elseif goal.map and goal.x and goal.y and level(goal) then
+		local X = ns.Codex
+		if (goal.npc or goal.fromId or goal.object) and X and X.IsLoaded and X.IsLoaded() then
+			local rec = (goal.npc and X.Npc and X.Npc(goal.npc))
+				or (goal.fromKind == "npc" and goal.fromId and X.Npc and X.Npc(goal.fromId))
+				or ((goal.object or (goal.fromKind == "object" and goal.fromId)) and X.Object and X.Object(goal.object or goal.fromId))
+			if rec and rec.instance then return nil end
+		end
 		where[1] = goal
 		for _, id in ipairs(Own.hereNpcsOf(goal) or NONE) do npcs[#npcs + 1] = id end
 	end
@@ -22783,6 +23093,7 @@ function Engine.CycleSpot(stepIndex, goalIndex, index)
 		Spots.repick(goal, c, px, py, true)
 	end
 	Spots.pinned[goal] = Spots.chosen[goal]
+	Spots.rev = Spots.rev + 1
 	if stepIndex == current then aim = goal else ns.Fire("STEP_UPDATED", current) end
 	evaluate()
 	return Spots.index(goal)
@@ -22953,28 +23264,76 @@ end
 -- skips any a client build does not know.
 for _, event in ipairs({
 	"QUEST_ACCEPTED", "QUEST_REMOVED",
-	"PLAYER_ENTERING_WORLD", "PLAYER_MONEY", -- the bags: Own.bagsChanged
+	"PLAYER_ENTERING_WORLD", -- the bags: Own.bagsChanged
 	-- skill / craft
 	"SKILL_LINES_CHANGED", "CHAT_MSG_SKILL", "TRADE_SKILL_SHOW", "TRADE_SKILL_LIST_UPDATE",
 	-- learn
 	"LEARNED_SPELL_IN_SKILL_LINE", "SPELLS_CHANGED", "NEW_RECIPE_LEARNED",
-	-- rep
-	"UPDATE_FACTION", "CHAT_MSG_COMBAT_FACTION_CHANGE",
-	-- explore
-	"MAP_EXPLORATION_UPDATED",
-	-- achieve (and Legacy Challenges)
-	"ACHIEVEMENT_EARNED", "CRITERIA_UPDATE", "CRITERIA_EARNED",
 }) do
 	ns.RegisterEvent(event, onUpdateEvent)
 end
 ns.RegisterEvent("QUEST_WATCH_UPDATE", function()
 	Own.logTicked = true
-	Own.requestTickUpdate()
+	Own.requestTickUpdate("log")
 end)
--- level (a point inside a level: `level 12.5`)
+-- Events that bring one kind of fact only some steps read: money (a `money`
+-- goal, `when money`), reputation, exploration, achievements (and Legacy
+-- Challenges), and the XP inside a level (`level 12.5`, the XP a level goal
+-- still takes). An update only once something has read a fact of that kind
+-- (Compat.reads): a loot, a kill or a rep tick no step looks at costs no
+-- evaluation. The first read finds the fact as it is, so nothing waits on an
+-- event passed over before it. (Skills and spells stay as they were: the
+-- spellbook and skill ranks are read by the first evaluation of nearly every
+-- guide, and by the other modules too.) `kinds.quiet`: the kind of ask
+-- (Own.requestTickUpdate's) the update is, when only the tabs behind the active
+-- one that read that fact weigh it (Own.bgUnmoved); the active guide takes the
+-- full pass either way.
+function Own.readEvents(kinds, ...)
+	local quiet = kinds.quiet
+	local ask = requestUpdate
+	if quiet then
+		ask = function()
+			Own.nonTickDirty = true
+			Own.requestTickUpdate(quiet)
+		end
+	end
+	local function update()
+		local reads = Compat().reads
+		if reads then
+			for i = 1, #kinds do
+				if reads[kinds[i]] then return ask() end
+			end
+			return
+		end
+		ask()
+	end
+	for _, event in ipairs({ ... }) do ns.RegisterEvent(event, update) end
+end
+Own.readEvents({ "money", quiet = "money" }, "PLAYER_MONEY")
+Own.readEvents({ "faction" }, "UPDATE_FACTION", "CHAT_MSG_COMBAT_FACTION_CHANGE")
+Own.readEvents({ "explored" }, "MAP_EXPLORATION_UPDATED")
+Own.readEvents({ "achievement" }, "ACHIEVEMENT_EARNED", "CRITERIA_UPDATE", "CRITERIA_EARNED")
+-- Also when the client's level is not the one the last evaluation saw
+-- (PLAYER_LEVEL_UP can come before UnitLevel catches up): the level of the last
+-- evaluation (Own.evalLevel), not `player`'s, which other readers refresh
+-- without evaluating (Engine.SkipWarning). One passed over still keeps the
+-- last evaluation's XP current, as Compat.GetPlayerInfo reads it (none readable
+-- is none), for a first read outside an evaluation (a step view's "XP to
+-- go"). The others are an XP tick
+-- (Own.xpTicked: a level point, `level 12.5`, is what it asks about).
 ns.RegisterEvent("PLAYER_XP_UPDATE", function()
-	Own.xpTicked = true
-	Own.requestTickUpdate()
+	local reads = Compat().reads
+	if not reads or not player or Compat().GetPlayerLevel() ~= Own.evalLevel then
+		Own.xpTicked = true
+		return Own.requestTickUpdate()
+	end
+	if reads.xp then
+		Own.xpTicked = true
+		return Own.requestTickUpdate("xp")
+	end
+	local C = Compat()
+	player.xp = C.Readable(UnitXP and UnitXP("player")) or 0
+	player.xpMax = C.Readable(UnitXPMax and UnitXPMax("player")) or 0
 end)
 -- Events only a few guides ask about: an update only while a tab's guide does.
 local function askedUpdate(kind)
@@ -23179,7 +23538,7 @@ end)
 ns.RegisterEvent("UNIT_QUEST_LOG_CHANGED", function(_, unit)
 	if unit == "player" then
 		Own.logTicked = true
-		Own.requestTickUpdate()
+		Own.requestTickUpdate("log")
 	end
 end)
 
@@ -24045,10 +24404,10 @@ ns.RegisterEvent("QUEST_LOG_UPDATE", function()
 	-- the tabs and While-you're-here candidates together.
 	Own.logStamp = Own.logStamp + 1
 	if not logReady then
-		logReady, Own.hereDirty, Own.nonTickDirty = true, true, true
+		logReady, Own.hereDirty, Own.nonTickDirty, Own.bgLoud = true, true, true, true
 	end
 	Own.logTicked = true
-	Own.requestTickUpdate()
+	Own.requestTickUpdate("log")
 	if not ns.IsLoggedIn() then return end
 	if next(Own.reworkedTabs) ~= nil then Own.followReworked() end
 	if not Own.feedSwept then
@@ -24275,6 +24634,7 @@ ns.On("GUIDE_RELEASED", function(def, oldSteps)
 	Own.focusCache[def] = nil
 	Own.grindPoints[def] = nil
 	Own.objectiveGoals[def] = nil
+	Own.nearMemo.step = nil -- the poll's kept look holds the step it was made for
 	for _, step in ipairs(oldSteps) do
 		Own.travelSteps[step] = nil
 		Own.ledAsTravel[step] = nil
