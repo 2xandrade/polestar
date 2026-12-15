@@ -482,11 +482,18 @@ test('class guides: every step waits on its own level for mobs and quests at mos
 			for (const goal of step.goals) if (goal.quest && timedAt[goal.quest] && goal.t !== 'accept') own = Math.max(own, timedAt[goal.quest]);
 			for (const goal of step.goals) {
 				const q = goal.quest && refData().quests[goal.quest];
-				if (goal.t === 'accept' && q && fights(goal.quest) && !groupChoice.has(goal.quest)) assert.ok(q.level <= own + 1, `${G}, ${step.title}: accept ${goal.quest} (level ${q.level}) waits only for ${own}`);
-				if (q && !['accept', 'turnin'].includes(goal.t)) assert.ok(q.level <= own + 1, `${G}, ${step.title}: ${goal.t} for ${goal.quest} (level ${q.level}) waits only for ${own}`);
+				// Dungeon Set 2 (#6345): every Tier 0.5 quest is stamped level 60 with minLevel 58,
+				// but the opening solo chain (samples, ash, Ectoplasm ghosts 54-59) is genuinely
+				// playable at 58; line 494 still checks actual outdoor mobs are <= own + 1 (so
+				// Magma Lord Bokk, level 60, still requires 59).
+				const t05Solo58 = G.endsWith('/dungeon-set-2.guide') && q && q.level === 60 && (q.minLevel || 60) <= own && own >= 58;
+				if (!t05Solo58 && goal.t === 'accept' && q && fights(goal.quest) && !groupChoice.has(goal.quest)) assert.ok(q.level <= own + 1, `${G}, ${step.title}: accept ${goal.quest} (level ${q.level}) waits only for ${own}`);
+				if (!t05Solo58 && q && !['accept', 'turnin'].includes(goal.t)) assert.ok(q.level <= own + 1, `${G}, ${step.title}: ${goal.t} for ${goal.quest} (level ${q.level}) waits only for ${own}`);
 				const item = goal.t === 'collect' ? refData().items[goal.item] : null;
+				// Capital trade-in of a BoE Dungeon Set 1 bracer at Deliana/Mokvar is not an outdoor mob fight.
+				const t0TradeIn = t05Solo58 && goal.t === 'collect' && step.title.includes('A Supernatural Device');
 				// Droppers with a real chance (1% or more): a quest giver "drops" the item he hands out.
-				const droppers = item && item.drops && !(item.vendors || []).length ? Object.entries(item.drops.npc || {}).filter(([, chance]) => typeof chance === 'number' && chance >= 1).map(([id]) => top(id)).filter(Boolean) : [];
+				const droppers = !t0TradeIn && item && item.drops && !(item.vendors || []).length ? Object.entries(item.drops.npc || {}).filter(([, chance]) => typeof chance === 'number' && chance >= 1).map(([id]) => top(id)).filter(Boolean) : [];
 				// A kill objective on a side's own NPC is a heal or a talk (the priest robes' wounded guards); raid bosses
 				// (63, the game's boss sentinel) and anything at the level cap are past what a hold can wait for.
 				const friend = goal.t === 'kill' && refData().npcs[goal.npc] && refData().npcs[goal.npc].faction;
@@ -1534,4 +1541,50 @@ test("forever/class/rogue/poisons-alliance.guide: both ways through Klaven's Tow
 		assert.match(text, /80 Lockpicking/, `${step.title} names the 80 Lockpicking`);
 		assert.doesNotMatch(text, /70-75/, `${step.title} no longer says 70-75`);
 	}
+});
+
+// #5213 (Synn, #5662): Vendor-Tron 1000 (12245) and Super-Seller 680 (12246) travel with Desolace's Gizelton Caravan
+// and despawn, so Fishing and Cooking guides must route to permanent town vendors instead.
+test('#5213: Fishing and Cooking guides do not route to Gizelton Caravan vendors (Vendor-Tron 1000 / Super-Seller 680)', { skip }, () => {
+	const caravan = new Set([12245, 12246]);
+	for (const file of [
+		'forever/professions/fishing.guide',
+		'forever/professions/fishing-cooking.guide',
+		'forever/professions/cooking.guide',
+		'forever/professions/skinning-cooking.guide',
+	]) {
+		const text = fs.readFileSync(path.join(OFFICIAL_DIR, file), 'utf8');
+		assert.doesNotMatch(text, /Vendor-Tron 1000|Super-Seller 680/, `${file} should not name caravan vendors`);
+		for (const { goal } of goals(file)) {
+			if (goal.t !== 'buy') continue;
+			assert.ok(!caravan.has(goal.npc), `${file}: buy ${goal.item} targets caravan npc ${goal.npc}`);
+			for (const c of goal.candidates || []) {
+				assert.ok(!caravan.has(c.npc), `${file}: buy ${goal.item} candidate includes caravan npc ${c.npc}`);
+			}
+		}
+	}
+	const route = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'tools', 'lib', 'professions', 'routes', 'cooking.json'), 'utf8'));
+	for (const [id, bySide] of Object.entries(route.recipes || {})) {
+		for (const [side, ids] of Object.entries(bySide)) {
+			assert.ok(!ids.some((n) => caravan.has(n)), `cooking.json recipe ${id} (${side}) includes caravan vendor: ${ids}`);
+		}
+	}
+});
+
+// #6299 (Dr3amlezz, 4.5.2 Beta): Conjure Water (Arcane Refreshment) sent every step to the outdoor Dire Maul
+// Meeting Stone (58.0, 44.5), pulling players standing inside the Eldre'Thalas courtyard back out through the
+// gate. Point Lorekeeper Lydros at the Dire Maul North portal (62.5, 24.9) and Hydrospawn at the East portal (64.8, 30.0).
+test('forever/class/mage/arcane-refreshment.guide: points to the Dire Maul courtyard portals instead of the Meeting Stone (#6299)', () => {
+	const file = path.join(OFFICIAL_DIR, 'forever/class/mage/arcane-refreshment.guide');
+	const text = fs.readFileSync(file, 'utf8');
+	const diag = new Diagnostics();
+	const ast = parseGuide(text, file, diag);
+	assert.deepEqual(diag.errors, []);
+	const allGoals = ast.steps.flatMap((s) => s.goals);
+	const accept = allGoals.find((g) => g.verb === 'accept' && g.quest === 7463);
+	const collect = allGoals.find((g) => g.verb === 'collect' && g.item === 18299);
+	const turnin = allGoals.find((g) => g.verb === 'turnin' && g.quest === 7463);
+	assert.deepEqual([accept.x, accept.y], [62.5, 24.9]);
+	assert.deepEqual([collect.x, collect.y], [64.8, 30.0]);
+	assert.deepEqual([turnin.x, turnin.y], [62.5, 24.9]);
 });
