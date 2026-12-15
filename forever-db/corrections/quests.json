@@ -675,6 +675,16 @@
 		],
 		"note": "Escape Through Force (Darkshore; Volcor gives it) is an escort: you protect Volcor until he reaches the road. Its text never says escort, so the guide compiler's escort rule misses it; CMaNGOS scripts it as an escort with a waypoint path, and QuestieDB flags it PARTY_ACCEPT like the other escorts."
 	},
+	"995": {
+		"set": {
+			"escort": true
+		},
+		"source": {
+			"kind": "tdb",
+			"ref": "classic_npc_volcor (3692), OnQuestAccept calls StartEscort for both 994 and 995"
+		},
+		"note": "Escape Through Stealth starts Volcor on his way just as Escape Through Force does. The event credits the group when Volcor leaves the cave."
+	},
 	"996": {
 		"set": {
 			"start": {
@@ -2214,6 +2224,22 @@
 		],
 		"note": "Corrupted Windblossom: starts with Corrupted Windblossom (object 174603) and ends with Corrupted Windblossom (object 174603); as its giver the merged data also listed Corrupted Windblossom (object 174600); as its ender the merged data also listed Corrupted Windblossom (object 174600)."
 	},
+	"4322": {
+		"set": {
+			"escort": true
+		},
+		"source": [
+			{
+				"kind": "in-game-check",
+				"ref": "#5767 (imp, Blackrock Depths)"
+			},
+			{
+				"kind": "tdb",
+				"ref": "classic_npc_marshal_windsor (9023), OnQuestAccept starts the escort for quest 4322"
+			}
+		],
+		"note": "Jail Break! starts Marshal Windsor's escort on acceptance. The objective asks the party to help him get his gear and free his friends without using the word escort."
+	},
 	"4343": {
 		"set": {
 			"start": {
@@ -2988,6 +3014,16 @@
 			}
 		],
 		"note": "The Ashenvale Hunt has no prerequisite on Forever: Senani Thunderheart at Splintertree Post offers it to any Horde player from level 20. The merged data listed Thork's breadcrumb (6382) as a prerequisite beside the two breadcrumbs it already marked, so a player who never took the breadcrumb was told to fetch it first, and Ursangous, Sharptalon and Shadumbra drop their trophies only once 6383 is handed in (#1531)."
+	},
+	"6403": {
+		"set": {
+			"escort": true
+		},
+		"source": {
+			"kind": "tdb",
+			"ref": "quest_template 6403, LogDescription and Flags 66 (includes PARTY_ACCEPT)"
+		},
+		"note": "The Great Masquerade asks the player to follow and protect Reginald Windsor through Stormwind. The march is an escort even though the objective does not use that word."
 	},
 	"6564": {
 		"set": {
