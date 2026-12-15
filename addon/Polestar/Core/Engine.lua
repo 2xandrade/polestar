@@ -3680,6 +3680,9 @@ local function pickFor(goal)
 			-- every other choice, other continents included.
 			local zoneMin = not farm and zoneLevels and zoneLevels(c.map)
 			if zoneMin and zoneMin > (player.level or 1) + 10 then tier[c] = tier[c] + 2 end
+			-- Desolace's Gizelton Caravan vendors (Vendor-Tron 1000, Super-Seller 680) despawn on the road (#5213):
+			-- always come after every permanent vendor.
+			if not farm and (c.npc == 12245 or c.npc == 12246) then tier[c] = tier[c] + 4 end
 			cost[c] = line or ((here and c.map == here.map) and 0 or Own.UNMEASURED)
 		end
 	end
@@ -5309,6 +5312,7 @@ end
 -- which the game does not count, does not tick it. Without `oi` the talk
 -- counts. (On Own: the main chunk is at 200 locals.)
 function Own.talkCounts(goal)
+	if goal.talkFor then return Compat().IsOnQuest(goal.talkFor) end
 	local q, oi = goal.quest, goal.oi
 	if not (q and oi) then return true end
 	local C = Compat()
@@ -6500,6 +6504,9 @@ function Own.goalDoneLive(s, g, goal)
 		-- (Own.talkCounts).
 		return objectiveState(goal)
 	elseif t == "talk" or t == "train" or t == "vendor" then
+		-- A talk before handing a quest in (`talkFor`, Lookup: Stormwind Rendezvous's Squire Rowe, #5836):
+		-- done once the quest is handed in; before that, talking to the NPC while holding the quest latches it.
+		if t == "talk" and goal.talkFor and questDone(goal.talkFor) then return true end
 		-- Interactions during the step are stored as check-offs (see latch).
 		return false
 	elseif t == "task" then

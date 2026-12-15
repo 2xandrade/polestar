@@ -463,6 +463,31 @@ test('a target whose walking-map chunk lies in an unconnected neighbouring zone 
 	assert.deepEqual([out.kargathN, out.kargathKind], [1, 'walk']);
 });
 
+// #5063 (gidi_): at the Summit of Eternity in Mount Hyjal (2482 @69.26,44.74) heading for Tirisfal Glades,
+// a Horde player who knows Mount Hyjal's flight masters must fly out of Summit of Eternity (559 -> 3242 -> 53 -> 23)
+// rather than walking over the mountain straight to Valormok in Azshara (what happened while Mount Hyjal was still
+// wild before its Winterspring crossing landed).
+test('from Summit of Eternity in Mount Hyjal, Horde flies out of Summit of Eternity instead of walking to Valormok (#5063)', () => {
+	const { emitted: [out] } = runAddon({ script: plannerLua() + `
+		local known = {}
+		for _, id in ipairs({48, 55, 42, 77, 25, 53, 30, 40, 79, 69, 23, 80, 38, 61, 559, 29, 3242, 22, 44, 58}) do
+			known[id] = true
+		end
+		local legs = Polestar.Nav.PlanRoute({
+			c = 1, map = 2482, wx = 5268.6, wy = -3328.3, z = 1654,
+			target = { c = 0, map = 1420, wx = 1850, wy = -1300, label = "Fire Plume Forged" },
+			faction = 2, level = 60, speed = 12.04, known = known,
+		})
+		emit({
+			firstKind = legs and legs[1] and legs[1].kind,
+			firstTo = legs and legs[1] and legs[1].to and legs[1].to.id,
+			flyFrom = legs and legs[2] and legs[2].from and legs[2].from.id,
+			flyTo = legs and legs[2] and legs[2].to and legs[2].to.id,
+		})
+	` });
+	assert.deepEqual(out, { firstKind: 'walk', firstTo: 559, flyFrom: 559, flyTo: 23 });
+});
+
 // #6210: from inside Azshara, both alive (with Sanath/Azshara Tower cached and start unmeasured) and ghost
 // (returning to Blackmaw Hold) must walk directly to the entrance in Azshara instead of routing through Sanath
 // Lim-yo or out through Ashenvale, Felwood, and Winterspring.

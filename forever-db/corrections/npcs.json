@@ -5330,6 +5330,26 @@
 		],
 		"note": "Wandering Swordsman is not a rare players meet on Forever: no recorded player saw it, and only QuestieDB 1.1.5 ranks it rare, so it stays out of the rares list."
 	},
+	"228619": {
+		"set": {
+			"spawns": {
+				"1423": {
+					"f": "l",
+					"pts": [
+						[
+							23.0,
+							73.5
+						]
+					]
+				}
+			}
+		},
+		"source": [
+			{ "kind": "recording", "ref": "players' in-game recordings meet Orthas near the Undercroft in south-western Eastern Plaguelands among the Slack-Jawed Ghouls (npc 228620), matching Orthas 228622 (22.99,73.54) and Rotting Dwarf Corpse 229018 (23.05,73.52)" },
+			{ "kind": "in-game-check", "ref": "#5298" }
+		],
+		"note": "Orthas (npc 228619), giver of the Paladin chain starting with Oi! (84318) and continuing through A Wee Bit O' Necromancy (84330), appears when a Slack-Jawed Ghoul (228620) near the Undercroft (Eastern Plaguelands 23.0,73.5, live frame) is killed. The imported spawns put him in Corin's Crossing and Ironforge where players later summoned him with Orthas' Favorite Gold Tooth (#5298)."
+	},
 	"228721": {
 		"set": { "rank": 0 },
 		"source": [
