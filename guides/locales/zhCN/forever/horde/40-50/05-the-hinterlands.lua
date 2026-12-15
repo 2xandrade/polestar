@@ -91,7 +91,7 @@ return {
 	["{zone:1427}: Hearts of Flame"] = "{zone:1427}：烈焰之心",
 	-- {area:1443} Slag Pit
 	-- plural, as words: Blazing Elementals = {npc:5850} Blazing Elemental · Infernus Siege Giants = {npc:228722} Infernus Siege Giant
-	["Magma and Blazing Elementals roam the open lava floor east of the Cauldron along this loop and drop Hearts of Flame, staying away from the {area:1443} elites and patrolling Infernus Siege Giants."] = "",
+	["Magma and Blazing Elementals roam the open lava floor east of the Cauldron along this loop and drop Hearts of Flame, staying away from the {area:1443} elites and patrolling Infernus Siege Giants."] = "沿这条路线在大熔炉东边开阔的熔岩地带绕一圈，击杀游荡的熔岩元素和炽热元素，收集烈焰之心。避开{area:1443}的精英怪和巡逻的炼狱攻城巨人。",
 
 	-- Step 19: Searing Gorge: kill these as you meet them
 	-- {zone:1427} Searing Gorge
