@@ -125,7 +125,7 @@ return {
 	-- Step 28: Buy Expert Fishing - The Bass and You · Old Man Heming, Stranglethorn Vale
 	-- {item:16083} Expert Fishing - The Bass and You · {npc:2626} Old Man Heming · {zone:1434} Stranglethorn Vale
 	["Buy {item:16083} · {npc:2626}, {zone:1434}"] = "",
-	["Sold there only, or at the Auction House."] = "",
+	["Sold there only, or at the Auction House."] = "Solo se vende ahí, o en la casa de subastas.",
 
 	-- Step 29: Read Expert Fishing - The Bass and You
 	-- {item:16083} Expert Fishing - The Bass and You
@@ -172,11 +172,11 @@ return {
 
 	-- Step 40: Buy Expert Cookbook · Shandrina
 	-- {item:16072} Expert Cookbook · {npc:3955} Shandrina
-	["Buy {item:16072} · {npc:3955}"] = "",
+	["Buy {item:16072} · {npc:3955}"] = "Compra {item:16072} · {npc:3955}",
 
 	-- Step 41: Buy Expert Cookbook · Wulan
 	-- {item:16072} Expert Cookbook · {npc:12033} Wulan
-	["Buy {item:16072} · {npc:12033}"] = "",
+	["Buy {item:16072} · {npc:12033}"] = "Compra {item:16072} · {npc:12033}",
 
 	-- Step 42: Read Expert Cookbook
 	-- {item:16072} Expert Cookbook
