@@ -70,7 +70,7 @@ return {
 
 	-- Step 10: Nesingwary's camp: Raptor Mastery
 	-- {quest:195} Raptor Mastery
-	["Nesingwary's camp: {quest:195}"] = "",
+	["Nesingwary's camp: {quest:195}"] = "奈辛瓦里营地：“{quest:195}”",
 	-- {npc:715} Hemet Nesingwary
 	["{npc:715} (catch-up if not handed in on 30-40/05)"] = "",
 
